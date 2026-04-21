@@ -13,3 +13,18 @@
 5. Build and run!
 
 If you get DLL errors, copy SFML DLLs from SFML\bin to your executable folder.
+// FOR CLONING AND PULLING 
+
+//this is to open the project in the repo (Only do this the first time)
+Open Visual Studio
+On the start window, click "Clone a repository"
+Enter the repository URL (e.g., https://github.com/username/repo.git)
+Choose a local path (where to save it)
+Click "Clone"
+
+//this is the "flow"
+first pull the changes (first icon at bottom right two arrows in opposite directions)
+click
+make whatever changes you want 
+then push (same icon as pull)
+
