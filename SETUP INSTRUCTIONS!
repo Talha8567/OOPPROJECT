@@ -1,0 +1,15 @@
+== SETUP INSTRUCTIONS ==
+
+1. Clone this repository
+2. Open OOPPROJECT.slnx in Visual Studio
+3. Update SFML paths (since your SFML is in a different location):
+   - Right-click project → Properties
+   - VC++ Directories:
+     * Include Directories: add your SFML\include path
+     * Library Directories: add your SFML\lib path
+   - Linker → Input → Additional Dependencies:
+     * Already configured with: sfml-graphics-s-d.lib, sfml-window-s-d.lib, etc.
+4. Extract Sprites.zip to project folder (or update asset paths in code)
+5. Build and run!
+
+If you get DLL errors, copy SFML DLLs from SFML\bin to your executable folder.
