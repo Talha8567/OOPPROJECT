@@ -44,7 +44,7 @@ int main()
     lvl[11][6] = 'g';
     lvl[11][7] = 'g';
     lvl[11][8] = 'g';
-
+    //
     Texture wallTex1;
     Sprite wallSprite1;
 
