@@ -4,7 +4,6 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <SFML/Window.hpp>
-#include<filesystem>
 
 #include "menu.h"
 using namespace sf;
@@ -19,7 +18,7 @@ void display_level(RenderWindow& window, const int height, const int width, char
 
 int main()
 {
-    cout << std::filesystem::current_path();
+
     RenderWindow window(VideoMode(screen_x, screen_y), "Metal Slug", Style::Close);
     window.setVerticalSyncEnabled(true);
     window.setFramerateLimit(60);
