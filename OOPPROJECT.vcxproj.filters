@@ -23,10 +23,14 @@
     <ClInclude Include="menu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+<<<<<<< HEAD
+    <ClInclude Include="TEST.h">
+=======
     <ClInclude Include="metalSlug.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="player.h">
+>>>>>>> 3bb6496eb0d643322a56b704a11a95439247c681
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
