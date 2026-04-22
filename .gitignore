@@ -361,3 +361,17 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Ignore DLLs
+*.dll
+
+# Ignore build folders
+Debug/
+Release/
+x64/
+
+# Visual Studio temp files
+.vs/
+
+# User-specific files
+*.vcxproj.user
