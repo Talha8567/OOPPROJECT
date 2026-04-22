@@ -23,7 +23,10 @@ private:
 	Music music;
 	Texture wallTex1;
 	Sprite wallSprite1;
-
+	int screenOffset = 0;
+	int screen_x = 1600;
+	int screen_y = 900;
+	int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
 public:
 	void run();
 	metalSlug();
@@ -90,7 +93,39 @@ void metalSlug::run()
 		player.update();
 
 		window.clear();
-		player.draw(window);
+		int offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
+		player.draw(window,offset);
 		window.display();
 	}
+}
+int metalSlug::getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size)
+{
+    static float offset = 0;
+    //keep track of offset
+    int playerCol = player_x;
+    //track everything in pixels not columns
+
+    if (playerCol < (screen_x) / 2.0f)
+	   offset = 0;
+
+
+    //center around player
+    float sightDist = 2;
+    //controls how far ahead player can see once it starts moving
+    int deltaOffset = playerCol - (screen_x) / sightDist;
+
+    if (deltaOffset < 0)
+	   deltaOffset = 0;
+    //clamping
+
+    if (deltaOffset + screen_x > width*cell_size)
+	   deltaOffset = width*cell_size - (screen_x);
+
+
+    deltaOffset = deltaOffset - offset;
+
+    offset += (deltaOffset) * 0.2f;
+
+    return (int)offset;
+
 }

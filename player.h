@@ -75,7 +75,7 @@ public:
 	void jump();
 	void update();
 	void gravity();
-	void draw(RenderWindow& window);
+	void draw(RenderWindow& window,int offset);
 };
 
 
@@ -106,9 +106,9 @@ void Player::update()
 	y += velocityY;
 	velocityX *= 0.9f;
 }
-void Player::draw(RenderWindow& window)
+void Player::draw(RenderWindow& window,int offset)
 {
-	playerSprite.setPosition(x, y);
+	playerSprite.setPosition(x-offset, y);
 	window.draw(playerSprite);
 }
 
