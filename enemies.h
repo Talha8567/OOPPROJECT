@@ -71,9 +71,7 @@ protected:
 	char type[20];
 public:
 	infantry(float xx, float yy, int hp, int batch, int speed, int ac, int rc, bool hasSh, bool hasBa, bool hasGe, int gc)
-		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc)
-	{
-	}
+		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc) { }
 };
 
 class RebelSoldier : public infantry
@@ -184,6 +182,8 @@ public:
 
 class undead : public enemies
 {
+protected:
+	char type[20];
 public:
 	undead(float xx = 0, float yy = 0, int hp = 0, int batch = 0, int speed = 0)
 		: enemies(xx, yy, hp, batch, 0, speed, 0, 0, false, false, false, 0) { }
@@ -196,7 +196,10 @@ private:
 	float resurrectionTimer;
 
 public:
-	MummyWarrior(float xx = 0, float yy = 0) : undead(xx, yy, 5, 1, 2), resurrectionTimer(0.0f), isDead(false) {}
+	MummyWarrior(float xx = 0, float yy = 0) : undead(xx, yy, 5, 1, 2), resurrectionTimer(0.0f), isDead(false) 
+	{
+		strCpy("MummyWarrior", type);
+	}
 
 	void move() override;
 	void attack() override;
@@ -207,7 +210,10 @@ public:
 class Zombie : public undead
 {
 public:
-	Zombie(float xx = 0, float yy = 0) : undead(xx, yy, 5, rand() % 3 + 3, 2)  {}
+	Zombie(float xx = 0, float yy = 0) : undead(xx, yy, 5, rand() % 3 + 3, 2)  
+	{ 
+		strCpy("Zombie", type); 
+	}
 
 	void move() override;
 	void attack() override;
