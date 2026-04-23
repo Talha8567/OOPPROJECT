@@ -168,6 +168,7 @@ ws2_32.lib;
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="enemies.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="metalSlug.h" />
     <ClInclude Include="player.h" />

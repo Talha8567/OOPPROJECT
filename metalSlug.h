@@ -23,13 +23,20 @@ private:
 	Music music;
 	Texture wallTex1;
 	Sprite wallSprite1;
+	Sprite wallSprite2;
+	Texture wallTex2;
+	Sprite bgSprite1;
+	Sprite bgSprite2;
+	Texture bgDirt1;
+	Texture bgPlains1;
 	int screenOffset = 0;
 	int screen_x = 1600;
 	int screen_y = 900;
+	int offset = 0;
 	//int offset;
 	int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
-	
-	void drawTiles(int offset);
+	void drawBackground();
+	void drawTiles();
 public:
 	void run();
 	metalSlug();
@@ -43,27 +50,43 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 	{
 		lvl[i] = new char[width] {'\0'};
 	}
-
+/*
 	for (int i = 0; i < width; i++)
 	{
 	    if (i % 8 == 0)
 		   continue;
 	    lvl[2][i] = 'g';
+	}*/
+	for (int i = 0; i < width; i++)
+	{
+	    for (int j = height / 2; j < height; j++)
+		   lvl[j][i] = 'g';
+	    for(int j=height/2+1;j<height;j++)
+	    lvl[j][i] = 'd';
 	}
 
 
-	lvl[11][5] = 'g';
-	lvl[11][6] = 'g';
-	lvl[11][7] = 'g';
-	lvl[11][8] = 'g';
-
+	//background sprite
+	bgPlains1.loadFromFile("Sprites\\BackgroundSprites\\Plain1.png");
+	bgSprite1.setTexture(bgPlains1);
+	bgSprite1.setScale((width * cell_size) / (bgPlains1.getSize().x), (screen_y/2) / ( (bgPlains1.getSize().y)));
+	
+	bgDirt1.loadFromFile("Sprites\\BackgroundSprites\\DirtTile.png");
+	bgSprite2.setTexture(bgDirt1);
+	bgSprite2.setScale((width * cell_size) / (bgDirt1.getSize().x), (screen_y) / ( (bgDirt1.getSize().y)));
+	//grass block
 	wallTex1.loadFromFile("Sprites/blocks/grass_block_side.png");
 	wallSprite1.setTexture(wallTex1);
+	//dirt block
+	wallTex2.loadFromFile("Sprites/blocks/deepslate_top.png");
+	wallSprite2.setTexture(wallTex2);
 
+	//music
 	music.openFromFile("Sprites\\Music\\2.ogg");
 	music.setVolume(25);
 	music.play();
 	music.setLoop(true);
+	offset = 0;
 	
 }
 
@@ -77,7 +100,7 @@ void metalSlug::run()
 	{
 		survivalMenu(window, currentPlayer);
 	}
-
+	
 	Event ev;
 	while (window.isOpen())
 	{	
@@ -105,9 +128,13 @@ void metalSlug::run()
 		player.update();
 
 		window.clear();
-		int offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
-		player.draw(window,offset);
-		drawTiles(offset);
+		 offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
+		drawBackground();
+	
+
+		drawTiles();	
+		player.draw(window, offset);
+		
 		window.display();
 	}
 }
@@ -142,22 +169,40 @@ int metalSlug::getScreenOffset(const float player_x, const float player_y, const
     return (int)offset;
 
 }
-void metalSlug::drawTiles(int offset)
+void metalSlug::drawTiles()
 {
     for (int i = 0; i < height; i++)
     {
 	   for (int j = 0; j < width; j++)
 	   {
-		 if (j + offset/cell_size > width)
+		 if (j + offset/cell_size > width) //not sure this is necessary (will look into it later)
 			 continue;
-		  if (lvl[i][j + offset/cell_size] == 'g')
+		  if (lvl[i][j + offset/cell_size] == 'g' )
 		  {
 			 wallSprite1.setPosition(j * cell_size, i * cell_size);
 			 window.draw(wallSprite1);
+		  }
+		  else if (lvl[i][j + offset / cell_size] == 'd')
+		  {
+	
+			 wallSprite2.setPosition(j * cell_size, i * cell_size);
+			 window.draw(wallSprite2);
+
 		  }
 
 	   }
     }
 
+
+}
+void metalSlug::drawBackground()
+{
+    bgSprite1.setPosition(0,0);
+    IntRect visibleBg(offset * 0.5f, 0, screen_x, screen_y);
+    bgSprite1.setTextureRect(visibleBg);
+    window.draw(bgSprite1);
+
+    bgSprite2.setPosition(0, screen_y/2 );
+    window.draw(bgSprite2);
 
 }
