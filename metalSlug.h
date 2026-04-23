@@ -18,7 +18,7 @@ private:
 	RenderWindow window;
 	const int cell_size = 64;
 	const int height = 14;
-	const int width = 110;
+	const int width = 110;//should change to 160 and height to 40
 	char** lvl;
 	Music music;
 	Texture wallTex1;
@@ -26,7 +26,10 @@ private:
 	int screenOffset = 0;
 	int screen_x = 1600;
 	int screen_y = 900;
+	//int offset;
 	int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
+	
+	void drawTiles(int offset);
 public:
 	void run();
 	metalSlug();
@@ -41,6 +44,14 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 		lvl[i] = new char[width] {'\0'};
 	}
 
+	for (int i = 0; i < width; i++)
+	{
+	    if (i % 8 == 0)
+		   continue;
+	    lvl[2][i] = 'g';
+	}
+
+
 	lvl[11][5] = 'g';
 	lvl[11][6] = 'g';
 	lvl[11][7] = 'g';
@@ -53,6 +64,7 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 	music.setVolume(25);
 	music.play();
 	music.setLoop(true);
+	
 }
 
 void metalSlug::run()
@@ -95,6 +107,7 @@ void metalSlug::run()
 		window.clear();
 		int offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
 		player.draw(window,offset);
+		drawTiles(offset);
 		window.display();
 	}
 }
@@ -124,8 +137,27 @@ int metalSlug::getScreenOffset(const float player_x, const float player_y, const
 
     deltaOffset = deltaOffset - offset;
 
-    offset += (deltaOffset) * 0.2f;
+    offset += (deltaOffset) * 0.1f;
 
     return (int)offset;
+
+}
+void metalSlug::drawTiles(int offset)
+{
+    for (int i = 0; i < height; i++)
+    {
+	   for (int j = 0; j < width; j++)
+	   {
+		 if (j + offset/cell_size > width)
+			 continue;
+		  if (lvl[i][j + offset/cell_size] == 'g')
+		  {
+			 wallSprite1.setPosition(j * cell_size, i * cell_size);
+			 window.draw(wallSprite1);
+		  }
+
+	   }
+    }
+
 
 }
