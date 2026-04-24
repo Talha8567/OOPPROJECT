@@ -43,6 +43,9 @@ private:
 public:
 	void run();
 	metalSlug();
+	void applyGravity(char** lvl, int cell_size, int height, int width);
+	void updateWorld();
+	void drawWorld(RenderWindow& window, int offset);
 };
 
 metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close)
@@ -66,10 +69,8 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 
 	for (int i = 0; i < width; i++)
 	{
-	    for (int j = height / 2; j < height; j++)
-		   lvl[j][i] = 'g';
-	    for(int j=height/2+1;j<height;j++)
-	    lvl[j][i] = 'd';
+		lvl[height - 2][i] = 'g';  
+		lvl[height - 1][i] = 'd';  
 	}
 
 
@@ -97,6 +98,23 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 	
 }
 
+void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
+{
+	player.gravity(lvl, cell_size, height, width);
+}
+
+void metalSlug::updateWorld()
+{
+	player.update();
+}
+
+void metalSlug::drawWorld(RenderWindow& window, int offset)
+{
+	drawBackground();
+	drawTiles();
+	player.draw(window, offset);
+}
+
 void metalSlug::run()
 {	
 	int currentMenu = 1; //1 for survival, 2 for campaign, 3 for exit
@@ -121,37 +139,30 @@ void metalSlug::run()
 		if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
 		if (Keyboard::isKeyPressed(Keyboard::Right))
 		{
-			player.moveRight();
+			player.moveRight(width, cell_size, lvl);
 		}
 		if (Keyboard::isKeyPressed(Keyboard::Left))
 		{
-			player.moveLeft();
+			player.moveLeft(width, cell_size, lvl);
 		}
 		if (Keyboard::isKeyPressed(Keyboard::Up))
 		{
 			player.jump();
 		}
 		
-		
-		
-		player.gravity();
+		applyGravity(lvl, cell_size, height, width);
 
 		if (upCollide(player.getX(), player.getY(), player.getvelX(), player.getvelY(), player.getWidth(), player.getHeight()))
 		{
 		    player.setVelY(0);
 		}
 
-
-
-		player.update();
+		updateWorld();
 
 		window.clear();
-		 offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
-		drawBackground();
-	
+		offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
 
-		drawTiles();	
-		player.draw(window, offset);
+		drawWorld(window, offset);
 		
 		window.display();
 	}
