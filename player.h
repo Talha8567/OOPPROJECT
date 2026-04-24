@@ -25,13 +25,43 @@ private:
 	float accelerationY;
 	float jumpStrength;
 	Sprite playerSprite;
+	float pWidth;
+	float pHeight;//both in pixels
+
+
 public:
+    void setVelX(float x)
+    {
+	   velocityX = x;
+    }
+    void setVelY(float y)
+    {
+	   velocityY = y;
+    }
+
+    float getWidth(){
+	   return pWidth;
+    }
+    float getHeight()
+    {
+	   return pHeight;
+    }
+    float getvelX()
+    {
+	   return velocityX;
+    }
+    float getvelY()
+    {
+	   return velocityY;
+    }
 	Player(int xx = 380, int yy = 300, int h = 50, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(true), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
 		, accelerationX(1.0f), accelerationY(0.5f), velocityX(0)
 	{
 		playerTexture.loadFromFile("Sprites\\Character.png");
 		playerSprite.setTexture(playerTexture);
 		playerSprite.setScale(0.2f, 0.2f);
+		pWidth = playerTexture.getSize().x;
+		pHeight = playerTexture.getSize().y;
 	}
 	void setX(float xx)
 	{
@@ -102,6 +132,10 @@ void Player::jump()
 
 void Player::update()
 {
+    //upward collision
+
+
+    
 	x+=velocityX;
 	y += velocityY;
 	velocityX *= 0.9f;
@@ -131,3 +165,4 @@ void Player::gravity()
 		velocityY = 0;
 	}
 }
+

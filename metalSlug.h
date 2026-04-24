@@ -37,6 +37,9 @@ private:
 	int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
 	void drawBackground();
 	void drawTiles();
+
+	bool upCollide(float x, float y, float dx, float dy,float width,float height);
+
 public:
 	void run();
 	metalSlug();
@@ -50,13 +53,17 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 	{
 		lvl[i] = new char[width] {'\0'};
 	}
-/*
 	for (int i = 0; i < width; i++)
 	{
-	    if (i % 8 == 0)
-		   continue;
-	    lvl[2][i] = 'g';
-	}*/
+	    for (int j = 0; j < height; j++)
+	    {
+		   lvl[j][i] = 'a';
+		   //air
+	    }
+	}
+
+
+
 	for (int i = 0; i < width; i++)
 	{
 	    for (int j = height / 2; j < height; j++)
@@ -124,7 +131,18 @@ void metalSlug::run()
 		{
 			player.jump();
 		}
+		
+		
+		
 		player.gravity();
+
+		if (upCollide(player.getX(), player.getY(), player.getvelX(), player.getvelY(), player.getWidth(), player.getHeight()))
+		{
+		    player.setVelY(0);
+		}
+
+
+
 		player.update();
 
 		window.clear();
@@ -205,4 +223,52 @@ void metalSlug::drawBackground()
     bgSprite2.setPosition(0, screen_y/2 );
     window.draw(bgSprite2);
 
+}
+
+bool metalSlug::upCollide(float x, float y, float dx, float dy,float width,float height)
+{
+
+    //dy has to be negative here otherwise upcollision is useless
+    if (dy >= 0)
+	   return 0;
+
+    float finalY = y + dy;
+
+
+    if (y + dy < 0)
+	   dy = 0;
+    //bound for height
+
+    //find all relevant tiles (indexes)
+    int topLeftX = x/cell_size;
+
+
+    int topRightX = (x + width)/cell_size; 
+
+
+    for (int i = topLeftX; i <= topRightX; i++)
+    {
+	   if (lvl[(int)(finalY/cell_size)][i] == 'a')
+		  continue;
+	   //lower edge of block
+	   float bx = i * cell_size;
+	   float byD = (int)(finalY/cell_size) * cell_size + cell_size;//move down by one unit size
+	   float by = (int)(finalY / cell_size) * cell_size;
+
+	   //add cellSize to bx for right corner of block
+	   float bxR = (bx + cell_size);
+
+
+	   bool overlap = (x < bxR) && (x + width > bx) && (finalY < byD) && (finalY + height > by);
+
+	   if (overlap)
+	   {
+		  return 1;
+	   }
+	   
+	
+
+
+    }
+    return 0;
 }
