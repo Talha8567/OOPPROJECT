@@ -1,4 +1,6 @@
 #pragma once
+#include"metalSlug.h"
+using namespace sf;
 void strCpy(const char* name, char arr[])
 {
     int i = 0;
@@ -50,17 +52,11 @@ public:
     int maxAmmo;
     int fireRate = 4;
     int damageperBullet = 3;
+    Clock shootTracker;
     //defaults for pistol
-    fireArms(int ammoCount,int fireRate,int damageperBullet,const char* type):maxAmmo(ammoCount),ammoCount(ammoCount),fireRate(fireRate),damageperBullet(damageperBullet)
-    ,Weapon(type)
+    fireArms(int ammoCount, int fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
+	   , Weapon(type)
     {
-	   if (strCmp("Pistol", type) == 1)
-	   {
-		  ammoCount = 1000000;
-		  maxAmmo = 1000000;
-		  //prob some better way to do this
-	   }
-	   
     }
 
 
@@ -69,6 +65,36 @@ public:
 	   ammoCount = maxAmmo;
 
     }
+    virtual bool shoot()
+    {
+	   static bool firstShoot = true;
+	   if (firstShoot)
+	   {
+		  shootTracker.restart();
+		  firstShoot = false;
+		  return 1;
+
+	   }
+	   Time t = shootTracker.getElapsedTime();
+	   if (t.asMilliseconds() < (100 / fireRate))
+	   {
+		  return 0;
+	   }
+
+	   shootTracker.restart();
+	   return 1;
+    }
+};
 
 
+class Pistol :public fireArms
+{
+public:
+    
+
+    Pistol():fireArms(100000,4,3,"Pistol"){
+    
+    }
+
+   
 };

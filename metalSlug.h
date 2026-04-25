@@ -4,6 +4,7 @@
 #include <cmath>
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
+#include <SFML/System.hpp>
 #include <SFML/Window.hpp>
 #include "player.h"
 #include "menu.h"
@@ -90,10 +91,10 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 	wallSprite2.setTexture(wallTex2);
 
 	//music
-	music.openFromFile("Sprites\\Music\\2.ogg");
+	/*music.openFromFile("Sprites\\Music\\2.ogg");
 	music.setVolume(25);
 	music.play();
-	music.setLoop(true);
+	music.setLoop(true);*/
 	offset = 0;
 	
 }
@@ -156,6 +157,8 @@ void metalSlug::run()
 		{
 		    player.setVelY(0);
 		}
+
+		player.updateSprite();
 
 		updateWorld();
 

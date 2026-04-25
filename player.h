@@ -17,7 +17,7 @@ private:
 	float speed;
 	float hp;
 	bool onGround;
-	Texture playerTexture;
+	Texture playerTextureSheet;
 	float velocityY;
 	float velocityX;
 	float maxSpeedX;
@@ -25,7 +25,12 @@ private:
 	float accelerationX;
 	float accelerationY;
 	float jumpStrength;
-	Sprite playerSprite;
+	Sprite playerSpriteUpper;
+	Sprite playerSpriteLower;
+	IntRect defaultUpper;
+	IntRect defaultLower;
+	int upperFrameWidth;
+	int lowerFrameWidth;
 	float pWidth;
 	float pHeight;//both in pixels
 	int direction; //1 for right, 2 for left
@@ -59,11 +64,31 @@ public:
 	Player(int xx = 380, int yy = 300, int h = 50, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
 		, accelerationX(1.5f), accelerationY(0.5f), velocityX(0)
 	{
-		playerTexture.loadFromFile("Sprites\\Character.png");
-		playerSprite.setTexture(playerTexture);
-		playerSprite.setScale(0.2f, 0.2f);
-		pWidth = playerTexture.getSize().x * 0.2f;
-		pHeight = playerTexture.getSize().y * 0.2f;
+		playerTextureSheet.loadFromFile("Sprites\\Marco Russi clear.png");
+		playerSpriteUpper.setTexture(playerTextureSheet);
+		
+		defaultUpper.left = 79;
+		defaultUpper.top = 2338;
+		defaultUpper.width = 38;
+		defaultUpper.height = 24;
+		
+		playerSpriteUpper.setTextureRect(defaultUpper);
+		playerSpriteUpper.setScale(64.0f/38.0f, 64.0f/24.0f);
+		pWidth = defaultUpper.getSize().x *playerSpriteUpper.getScale().x ;
+		pHeight = defaultUpper.getSize().y * playerSpriteUpper.getScale().y *2 -10;
+
+		defaultLower.left = 12;
+		defaultLower.top = 594;
+		defaultLower.width = 147.0f/6.0f;
+		defaultLower.height = 22;
+
+		playerSpriteLower.setTexture(playerTextureSheet);
+		playerSpriteLower.setTextureRect(defaultLower);
+		playerSpriteLower.setScale(64.0f / (147.0f / 6.0f), 64.0f / 22.0f);
+
+		upperFrameWidth = 38.0f;
+		lowerFrameWidth = 147.0f / 6.0f;
+		//upper body is half of height
 	}
 	void setX(float xx)
 	{
@@ -108,6 +133,7 @@ public:
 	void update();
 	void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
 	void draw(RenderWindow& window,int offset);
+	void updateSprite();
 };
 
 
@@ -179,8 +205,22 @@ void Player::update()
 }
 void Player::draw(RenderWindow& window,int offset)
 {
-	playerSprite.setPosition(x-offset, y);
-	window.draw(playerSprite);
+    int negativeOffset = 0;
+    if (playerSpriteLower.getScale().x < 0)
+    {
+	   negativeOffset = pWidth;
+    }
+
+    playerSpriteLower.setPosition(x - offset+negativeOffset , y + pHeight/2-10);
+    window.draw(playerSpriteLower);
+
+
+    playerSpriteUpper.setPosition(x - offset, y);
+    window.draw(playerSpriteUpper);
+
+
+
+
 }
 
 void Player::gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth)
@@ -234,3 +274,49 @@ void Player::gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth)
 	}
 }
 
+void Player::updateSprite()
+{
+
+    float absScaleLower = (playerSpriteLower.getScale().x < 0) ? -playerSpriteLower.getScale().x : playerSpriteLower.getScale().x;
+    float absScaleUpper = (playerSpriteUpper.getScale().x < 0) ? -playerSpriteUpper.getScale().x : playerSpriteUpper.getScale().x;
+
+
+    int offset = 0;
+    if (velocityX < 0)
+    {   
+	   //if towards left, mirror across y axis 
+	   offset = lowerFrameWidth;
+	   playerSpriteLower.setScale(-absScaleLower, playerSpriteLower.getScale().y);
+	   playerSpriteUpper.setScale(-absScaleUpper, playerSpriteUpper.getScale().y);
+    }
+    else if (velocityX > 0)
+    {
+
+	playerSpriteLower.setScale( absScaleLower, playerSpriteLower.getScale().y);
+	playerSpriteUpper.setScale( absScaleUpper, playerSpriteUpper.getScale().y);
+
+
+    }
+
+
+
+    static int count = 0;
+
+
+    int controlSpeed = 6;
+    int multiplier = (count/controlSpeed) % 6;
+    if (velocityX < 1 && velocityX>-1)
+    {
+	   multiplier = 3;
+    }
+    playerSpriteLower.setTextureRect(IntRect(defaultLower.left + multiplier*lowerFrameWidth +offset, defaultLower.top, defaultLower.width, defaultLower.height));
+    
+    if(velocityX>1 || velocityX<-1)
+    count++;
+    if (count >= 30)
+	   count = 0;
+
+    
+
+
+}
