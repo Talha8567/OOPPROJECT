@@ -34,8 +34,10 @@ private:
 	float pWidth;
 	float pHeight;//both in pixels
 	int direction; //1 for right, 2 for left
-
+	int aimDir;
+	
 public:
+    float updateAim(float x, float y);
     void setVelX(float x)
     {
 	   velocityX = x;
@@ -133,7 +135,7 @@ public:
 	void update();
 	void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
 	void draw(RenderWindow& window,int offset);
-	void updateSprite();
+	void updateSprite(float x,float y);
 };
 
 
@@ -274,22 +276,27 @@ void Player::gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth)
 	}
 }
 
-void Player::updateSprite()
+void Player::updateSprite(float MouseX,float MouseY)
 {
+
+    float angle = updateAim(MouseX, MouseY);
+
+
+
 
     float absScaleLower = (playerSpriteLower.getScale().x < 0) ? -playerSpriteLower.getScale().x : playerSpriteLower.getScale().x;
     float absScaleUpper = (playerSpriteUpper.getScale().x < 0) ? -playerSpriteUpper.getScale().x : playerSpriteUpper.getScale().x;
 
 
     int offset = 0;
-    if (velocityX < 0)
+    if (velocityX < 0||direction==2)
     {   
 	   //if towards left, mirror across y axis 
 	   offset = lowerFrameWidth;
 	   playerSpriteLower.setScale(-absScaleLower, playerSpriteLower.getScale().y);
 	   playerSpriteUpper.setScale(-absScaleUpper, playerSpriteUpper.getScale().y);
     }
-    else if (velocityX > 0)
+    else if (velocityX > 0 || direction==1)
     {
 
 	playerSpriteLower.setScale( absScaleLower, playerSpriteLower.getScale().y);
@@ -318,5 +325,32 @@ void Player::updateSprite()
 
     
 
+
+}
+
+float Player::updateAim(float mouseX, float mouseY)
+{
+    float run = (x+pWidth/2) - mouseX;
+    float rise = (y+pHeight/2)-mouseY;
+
+  
+
+
+    if (run == 0)
+	   run = 1;
+    if (run < 0)
+	   direction = 2;
+    else direction = 1;
+
+    if (rise < 0)
+	   rise = 0;
+
+    float angle = atan2(rise, run);
+ 
+
+
+
+
+    return angle;
 
 }

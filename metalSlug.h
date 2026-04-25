@@ -34,6 +34,8 @@ private:
 	int screen_x = 1600;
 	int screen_y = 900;
 	int offset = 0;
+	float MouseX = 0;
+	float MouseY = 0;
 	//int offset;
 	int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
 	void drawBackground();
@@ -136,6 +138,11 @@ void metalSlug::run()
 			{
 				window.close();
 			}
+			if (ev.type == Event::MouseMoved)
+			{
+			    MouseX = ev.mouseMove.x;
+			    MouseY = ev.mouseMove.y;
+			}
 		}
 		if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
 		if (Keyboard::isKeyPressed(Keyboard::Right))
@@ -158,7 +165,10 @@ void metalSlug::run()
 		    player.setVelY(0);
 		}
 
-		player.updateSprite();
+
+
+		player.updateSprite(MouseX,MouseY);
+		
 
 		updateWorld();
 
