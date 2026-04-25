@@ -215,7 +215,7 @@ void Player::draw(RenderWindow& window,int offset)
     window.draw(playerSpriteLower);
 
 
-    playerSpriteUpper.setPosition(x - offset, y);
+    playerSpriteUpper.setPosition(x - offset+negativeOffset, y);
     window.draw(playerSpriteUpper);
 
 
