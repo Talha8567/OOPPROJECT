@@ -1,5 +1,6 @@
 ﻿#pragma once
 using namespace std;
+#include"Weapons.h"
 #include <iostream>
 #include <fstream>
 #include <cmath>
