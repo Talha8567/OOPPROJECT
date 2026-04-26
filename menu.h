@@ -57,7 +57,7 @@ void menu(RenderWindow& window, int& currentMenu)
 }
 
 void survivalMenu(RenderWindow& window, int& currentPlayer)
-{	
+{
 	window.clear();
 	Texture spriteMarco, spriteTarma, spriteEri, spriteFio;
 	Sprite marco, tarma, fio, eri;
@@ -105,3 +105,4 @@ void survivalMenu(RenderWindow& window, int& currentPlayer)
 		window.display();
 	}
 }
+
