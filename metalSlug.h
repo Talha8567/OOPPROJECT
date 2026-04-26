@@ -137,7 +137,7 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
     drawTiles();
 
 
-    players[currentPlayer]->updateAim(MouseX, MouseY);
+    players[currentPlayer]->updateAim(MouseX, MouseY,offset);
     players[currentPlayer]->draw(window, offset);
 }
 

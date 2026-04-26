@@ -113,7 +113,7 @@ public:
     virtual void update();
     void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
     virtual void draw(RenderWindow& window, int offset);
-    float updateAim(float x, float y);
+    float updateAim(float x, float y,int offset);
 };
 
 void Player::update()
@@ -308,6 +308,8 @@ public:
         marco_movingRightTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopRight.png");// hieght = 22, width = 37
         marco_movingLeftTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopLeft.png");
 
+       
+
     }
 
     void update() override
@@ -327,20 +329,34 @@ public:
             }
         }
 
+        float upperSize = 0;
+        float lowerSize = 0;
         if (direction == 1)
         {
             playerSprite.setTexture(marco_movingRightLegs);
             playerSprite.setTextureRect(IntRect(marco_frameXLegsRight[currentFrameLegs], 0, marco_widthLegsRight[currentFrameLegs], marco_frameHeightLegs));
             topSprite.setTexture(marco_movingRightTop);
+            upperSize += marco_movingRightTop.getSize().y;
+            lowerSize += marco_frameHeightLegs;
         }
         else
         {
             playerSprite.setTexture(marco_movingLeftLegs);
             playerSprite.setTextureRect(IntRect(marco_frameXLegsLeft[currentFrameLegs], 0, marco_widthLegsLeft[currentFrameLegs], marco_frameHeightLegs));
             topSprite.setTexture(marco_movingLeftTop);
+            upperSize += marco_movingLeftTop.getSize().y;
+            lowerSize += marco_frameHeightLegs;
         }
         playerSprite.setScale(1.5f, 1.5f);
         topSprite.setScale(3.0f, 3.0f);
+        upperSize*= topSprite.getScale().y;
+        lowerSize*= playerSprite.getScale().y;
+
+        //pHeight = upperSize + lowerSize;
+        //should i do this?
+       
+
+
     }
     void draw(RenderWindow& window, int offset) override
     {
@@ -435,29 +451,106 @@ public:
     }
 };
 
-float Player::updateAim(float mouseX, float mouseY)
+float Player::updateAim(float mouseX, float mouseY,int offset)
 {
-    float run = (x + pWidth / 2) - mouseX;
-    float rise = (y + pHeight / 2) - mouseY;
+    float run = (x-offset + pWidth / 2) - mouseX;
+    float rise = (y -25) - mouseY;
 
 
 
 
     if (run == 0)
         run = 1;
-    if (run < 0)
-        direction = 2;
-    else direction = 1;
+
+
 
     if (rise < 0)
         rise = 0;
 
     float angle = atan2(rise, run);
 
+    float degrees = angle * (180.0f / 3.1415927);
+
+   /* if (run <= 0)
+    {
+        direction = 1;
+    }
+    else direction = 2;*/
 
 
 
+    if (direction == 2)
+    {
+        if (degrees < 0)
+        {
+            degrees = 0;
+        }
+        else if (degrees > 90)
+        {
+            degrees = 90;
+        }
 
-    return angle;
+    }
+    else if (direction == 1)
+    {
+        if (degrees > 180)
+        {
+            degrees = 180;
+        }
+        else if (degrees < 90)
+            degrees = 90;
+
+    }
+
+
+
+    //setting aimDir
+   // 0- horizontal left
+    //1- lower Upward left
+    //2- higher Upward left
+    // 3- Vertical from right
+    // 4- vertical from left
+    //5- higher Upward right
+    //6-lower Upward right
+    //7- horizontal right
+
+    if (degrees >= 0 && degrees < 22.5)
+    {
+        aimDir = 7;
+    }
+    else if (degrees >= 22.5 && degrees < 45.0)
+    {
+        aimDir = 6;
+    }
+    else if (degrees >= 45 && degrees < 67.5)
+    {
+        aimDir = 5;
+    }
+    else if (degrees >= 67.5 && degrees < 90)
+    {
+        aimDir = 4;
+    }
+    else if (degrees >= 90 && degrees <112.5)
+    {
+        aimDir = 3;
+    }
+    else if (degrees >= 112.5 && degrees < 135.0)
+    {
+        aimDir = 2;
+    }
+    else if (degrees >= 135.0 && degrees < 157.5)
+    {
+        aimDir = 1;
+    }
+    else if (degrees >= 157.5 && degrees <= 180)
+    {
+        aimDir = 0;
+    }
+
+
+
+    //cout << pHeight<<endl;
+    cout << aimDir << "  " << degrees << " " <<direction<<" " << endl;
+    return degrees;
 
 }
