@@ -4,181 +4,200 @@
 #include <cmath>
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
-#include <SFML/System.hpp>
 #include <SFML/Window.hpp>
 #include "player.h"
 #include "menu.h"
+#include "Weapons.h"
 
 using namespace std;
 using namespace sf;
 
+
 class metalSlug
 {
 private:
-	Player player;
-	RenderWindow window;
-	const int cell_size = 64;
-	const int height = 14;
-	const int width = 110;//should change to 160 and height to 40
-	char** lvl;
-	Music music;
-	Texture wallTex1;
-	Sprite wallSprite1;
-	Sprite wallSprite2;
-	Texture wallTex2;
-	Sprite bgSprite1;
-	Sprite bgSprite2;
-	Texture bgDirt1;
-	Texture bgPlains1;
-	int screenOffset = 0;
-	int screen_x = 1600;
-	int screen_y = 900;
-	int offset = 0;
-	float MouseX = 0;
-	float MouseY = 0;
-	//int offset;
-	int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
-	void drawBackground();
-	void drawTiles();
-
-	bool upCollide(float x, float y, float dx, float dy,float width,float height);
+    Player* players[4];
+    int currentPlayer;
+    RenderWindow window;
+    const int cell_size = 64;
+    const int height = 14;
+    const int width = 110;//should change to 160 and height to 40
+    char** lvl;
+    Music music;
+    Texture wallTex1;
+    Sprite wallSprite1;
+    Sprite wallSprite2;
+    Texture wallTex2;
+    Sprite bgSprite1;
+    Sprite bgSprite2;
+    Texture bgDirt1;
+    Texture bgPlains1;
+    int screenOffset = 0;
+    int screen_x = 1600;
+    int screen_y = 900;
+    int offset = 0;
+    float MouseX = 0;
+    float MouseY = 0;
+    //int offset;
+    int getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size);
+    void drawBackground();
+    void drawTiles();
+    bool upCollide(float x, float y, float dx, float dy, float width, float height);
 
 public:
-	void run();
-	metalSlug();
-	void applyGravity(char** lvl, int cell_size, int height, int width);
-	void updateWorld();
-	void drawWorld(RenderWindow& window, int offset);
+    void run();
+    metalSlug();
+    void applyGravity(char** lvl, int cell_size, int height, int width);
+    void updateWorld();
+    void drawWorld(RenderWindow& window, int offset);
 };
 
-metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close)
+metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0)
 {
-	window.setFramerateLimit(60);
-	lvl = new char* [height];
-	for (int i = 0; i < height; i += 1)
-	{
-		lvl[i] = new char[width] {'\0'};
-	}
-	for (int i = 0; i < width; i++)
-	{
-	    for (int j = 0; j < height; j++)
-	    {
-		   lvl[j][i] = 'a';
-		   //air
-	    }
-	}
+    players[0] = new MarcoRossi();
+    players[1] = new Tarma();
+    players[2] = new MarcoRossi();
+    players[3] = new MarcoRossi();
 
+    window.setFramerateLimit(60);
+    lvl = new char* [height];
+    for (int i = 0; i < height; i += 1)
+    {
+	   lvl[i] = new char[width] {'\0'};
+    }
+    for (int i = 0; i < width; i++)
+    {
+	   for (int j = 0; j < height; j++)
+	   {
+		  lvl[j][i] = 'a';
+		  //air
+	   }
+    }
 
+    for (int i = 0; i < width; i++)
+    {
+	   lvl[height - 2][i] = 'g';
+	   lvl[height - 1][i] = 'd';
+    }
 
-	for (int i = 0; i < width; i++)
-	{
-		lvl[height - 2][i] = 'g';  
-		lvl[height - 1][i] = 'd';  
-	}
+    for (int i = 0; i < width; i++)
+    {
+	   // ground floor
+	   lvl[height - 2][i] = 'g';
+	   lvl[height - 1][i] = 'd';
+    }
 
+    // wall to walk into from the right
+    for (int j = height - 4; j < height - 2; j++)
+	   lvl[j][20] = 'g';
 
-	//background sprite
-	bgPlains1.loadFromFile("Sprites\\BackgroundSprites\\Plain1.png");
-	bgSprite1.setTexture(bgPlains1);
-	bgSprite1.setScale((width * cell_size) / (bgPlains1.getSize().x), (screen_y/2) / ( (bgPlains1.getSize().y)));
-	
-	bgDirt1.loadFromFile("Sprites\\BackgroundSprites\\DirtTile.png");
-	bgSprite2.setTexture(bgDirt1);
-	bgSprite2.setScale((width * cell_size) / (bgDirt1.getSize().x), (screen_y) / ( (bgDirt1.getSize().y)));
-	//grass block
-	wallTex1.loadFromFile("Sprites/blocks/grass_block_side.png");
-	wallSprite1.setTexture(wallTex1);
-	//dirt block
-	wallTex2.loadFromFile("Sprites/blocks/deepslate_top.png");
-	wallSprite2.setTexture(wallTex2);
+    // wall to walk into from the left
+    for (int j = height - 4; j < height - 2; j++)
+	   lvl[j][30] = 'g';
 
-	//music
-	/*music.openFromFile("Sprites\\Music\\2.ogg");
-	music.setVolume(25);
-	music.play();
-	music.setLoop(true);*/
-	offset = 0;
-	
+    // gap between walls - player should be able to walk through
+    // walls at 20 and 30 with open space between them
+    //background sprite
+    bgPlains1.loadFromFile("Sprites\\BackgroundSprites\\Plain1.png");
+    bgSprite1.setTexture(bgPlains1);
+    bgSprite1.setScale((width * cell_size) / (bgPlains1.getSize().x), (screen_y / 2) / ((bgPlains1.getSize().y)));
+
+    bgDirt1.loadFromFile("Sprites\\BackgroundSprites\\DirtTile.png");
+    bgSprite2.setTexture(bgDirt1);
+    bgSprite2.setScale((width * cell_size) / (bgDirt1.getSize().x), (screen_y) / ((bgDirt1.getSize().y)));
+    //grass block
+    wallTex1.loadFromFile("Sprites/blocks/grass_block_side.png");
+    wallSprite1.setTexture(wallTex1);
+    //dirt block
+    wallTex2.loadFromFile("Sprites/blocks/deepslate_top.png");
+    wallSprite2.setTexture(wallTex2);
+
+    //music
+    music.openFromFile("Sprites\\Music\\2.ogg");
+    music.setVolume(25);
+    music.play();
+    music.setLoop(true);
+    offset = 0;
+
 }
 
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
-	player.gravity(lvl, cell_size, height, width);
+    players[currentPlayer]->gravity(lvl, cell_size, height, width);
 }
 
 void metalSlug::updateWorld()
 {
-	player.update();
+    players[currentPlayer]->update();
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset)
 {
-	drawBackground();
-	drawTiles();
-	player.draw(window, offset);
+    drawBackground();
+    drawTiles();
+
+
+    players[currentPlayer]->updateAim(MouseX, MouseY);
+    players[currentPlayer]->draw(window, offset);
 }
 
 void metalSlug::run()
-{	
-	int currentMenu = 1; //1 for survival, 2 for campaign, 3 for exit
-	int currentPlayer = 1; //1 for marcoRossi, 2 for tarma, 3 for eriKasamotom, 4 for fiolinaGermi
-	menu(window, currentMenu);
-	if (currentMenu == 3) return;
-	else if (currentMenu == 1)
-	{
-		survivalMenu(window, currentPlayer);
-	}
-	
-	Event ev;
-	while (window.isOpen())
-	{	
-		while (window.pollEvent(ev))
-		{
-			if (ev.type == Event::Closed)
-			{
-				window.close();
-			}
-			if (ev.type == Event::MouseMoved)
-			{
-			    MouseX = ev.mouseMove.x;
-			    MouseY = ev.mouseMove.y;
-			}
-		}
-		if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
-		if (Keyboard::isKeyPressed(Keyboard::Right))
-		{
-			player.moveRight(width, cell_size, lvl);
-		}
-		if (Keyboard::isKeyPressed(Keyboard::Left))
-		{
-			player.moveLeft(width, cell_size, lvl);
-		}
-		if (Keyboard::isKeyPressed(Keyboard::Up))
-		{
-			player.jump();
-		}
-		
-		applyGravity(lvl, cell_size, height, width);
+{
+    int currentMenu = 1; //1 for survival, 2 for campaign, 3 for exit
+    currentPlayer = 0; //0 for marcoRossi, 1 for tarma, 2 for eriKasamotom, 3 for fiolinaGermi
+    menu(window, currentMenu);
+    if (currentMenu == 3) return;
+    else if (currentMenu == 1)
+    {
+	   survivalMenu(window, currentPlayer);
+    }
 
-		if (upCollide(player.getX(), player.getY(), player.getvelX(), player.getvelY(), player.getWidth(), player.getHeight()))
-		{
-		    player.setVelY(0);
-		}
+    Event ev;
+    while (window.isOpen())
+    {
+	   while (window.pollEvent(ev))
+	   {
+		  if (ev.type == Event::Closed)
+		  {
+			 window.close();
+		  }
+		  if (ev.type == Event::MouseMoved)
+		  {
+			 MouseX = ev.mouseMove.x;
+			 MouseY = ev.mouseMove.y;
+		  }
+	   }
+	   if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
+	   if (Keyboard::isKeyPressed(Keyboard::Right))
+	   {
+		  players[currentPlayer]->moveRight(width, cell_size, lvl, height);
+	   }
+	   if (Keyboard::isKeyPressed(Keyboard::Left))
+	   {
+		  players[currentPlayer]->moveLeft(width, cell_size, lvl, height);
+	   }
+	   if (Keyboard::isKeyPressed(Keyboard::Up))
+	   {
+		  players[currentPlayer]->jump();
+	   }
+
+	   applyGravity(lvl, cell_size, height, width);
 
 
+	   if (upCollide(players[currentPlayer]->getX(), players[currentPlayer]->getY(), players[currentPlayer]->getvelX(), players[currentPlayer]->getvelY(), players[currentPlayer]->getWidth(), players[currentPlayer]->getHeight()))
+	   {
+		  players[currentPlayer]->setVelY(0);
+	   }
 
-		player.updateSprite(MouseX,MouseY);
-		
+	   updateWorld();
 
-		updateWorld();
+	   window.clear();
+	   offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
 
-		window.clear();
-		offset = getScreenOffset(player.getX(), player.getY(), width, cell_size);
+	   drawWorld(window, offset);
 
-		drawWorld(window, offset);
-		
-		window.display();
-	}
+	   window.display();
+    }
 }
 int metalSlug::getScreenOffset(const float player_x, const float player_y, const int width, const int cell_size)
 {
@@ -200,8 +219,8 @@ int metalSlug::getScreenOffset(const float player_x, const float player_y, const
 	   deltaOffset = 0;
     //clamping
 
-    if (deltaOffset + screen_x > width*cell_size)
-	   deltaOffset = width*cell_size - (screen_x);
+    if (deltaOffset + screen_x > width * cell_size)
+	   deltaOffset = width * cell_size - (screen_x);
 
 
     deltaOffset = deltaOffset - offset;
@@ -217,16 +236,16 @@ void metalSlug::drawTiles()
     {
 	   for (int j = 0; j < width; j++)
 	   {
-		 if (j + offset/cell_size > width) //not sure this is necessary (will look into it later)
+		  if (j + offset / cell_size > width) //not sure this is necessary (will look into it later)
 			 continue;
-		  if (lvl[i][j + offset/cell_size] == 'g' )
+		  if (lvl[i][j + offset / cell_size] == 'g')
 		  {
 			 wallSprite1.setPosition(j * cell_size, i * cell_size);
 			 window.draw(wallSprite1);
 		  }
 		  else if (lvl[i][j + offset / cell_size] == 'd')
 		  {
-	
+
 			 wallSprite2.setPosition(j * cell_size, i * cell_size);
 			 window.draw(wallSprite2);
 
@@ -239,17 +258,17 @@ void metalSlug::drawTiles()
 }
 void metalSlug::drawBackground()
 {
-    bgSprite1.setPosition(0,0);
+    bgSprite1.setPosition(0, 0);
     IntRect visibleBg(offset * 0.5f, 0, screen_x, screen_y);
     bgSprite1.setTextureRect(visibleBg);
     window.draw(bgSprite1);
 
-    bgSprite2.setPosition(0, screen_y/2 );
+    bgSprite2.setPosition(0, screen_y / 2);
     window.draw(bgSprite2);
 
 }
 
-bool metalSlug::upCollide(float x, float y, float dx, float dy,float width,float height)
+bool metalSlug::upCollide(float x, float y, float dx, float dy, float width, float height)
 {
 
     //dy has to be negative here otherwise upcollision is useless
@@ -264,19 +283,19 @@ bool metalSlug::upCollide(float x, float y, float dx, float dy,float width,float
     //bound for height
 
     //find all relevant tiles (indexes)
-    int topLeftX = x/cell_size;
+    int topLeftX = x / cell_size;
 
 
-    int topRightX = (x + width)/cell_size; 
+    int topRightX = (x + width) / cell_size;
 
 
     for (int i = topLeftX; i <= topRightX; i++)
     {
-	   if (lvl[(int)(finalY/cell_size)][i] == 'a')
+	   if (lvl[(int)(finalY / cell_size)][i] == 'a')
 		  continue;
 	   //lower edge of block
 	   float bx = i * cell_size;
-	   float byD = (int)(finalY/cell_size) * cell_size + cell_size;//move down by one unit size
+	   float byD = (int)(finalY / cell_size) * cell_size + cell_size;//move down by one unit size
 	   float by = (int)(finalY / cell_size) * cell_size;
 
 	   //add cellSize to bx for right corner of block
@@ -289,10 +308,11 @@ bool metalSlug::upCollide(float x, float y, float dx, float dy,float width,float
 	   {
 		  return 1;
 	   }
-	   
-	
+
+
 
 
     }
     return 0;
 }
+
