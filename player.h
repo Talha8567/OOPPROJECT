@@ -1,6 +1,5 @@
 ﻿#pragma once
 using namespace std;
-#include"Weapons.h"
 #include <iostream>
 #include <fstream>
 #include <cmath>
@@ -11,345 +10,449 @@ using namespace sf;
 
 class Player
 {
-private:
-	float x;
-	float y;
-	float speed;
-	float hp;
-	bool onGround;
-	Texture playerTextureSheet;
-	float velocityY;
-	float velocityX;
-	float maxSpeedX;
-	float maxSpeedY;
-	float accelerationX;
-	float accelerationY;
-	float jumpStrength;
-	Sprite playerSpriteUpper;
-	Sprite playerSpriteLower;
-	IntRect defaultUpper;
-	IntRect defaultLower;
-	int upperFrameWidth;
-	int lowerFrameWidth;
-	float pWidth;
-	float pHeight;//both in pixels
-	int direction; //1 for right, 2 for left
-	int aimDir;
-	
+protected:
+    float x;
+    float y;
+    float speed;
+    float hp;
+    bool onGround;
+    Texture playerTexture;
+    float velocityY;
+    float velocityX;
+    float maxSpeedX;
+    float maxSpeedY;
+    float accelerationX;
+    float accelerationY;
+    float jumpStrength;
+    Sprite playerSprite;
+    Sprite topSprite;
+    float pWidth;
+    float pHeight;//both in pixels
+    int direction; //1 for right, 2 for left
+    int aimDir;
+    bool moving;
+
+
 public:
-    float updateAim(float x, float y);
     void setVelX(float x)
     {
-	   velocityX = x;
+        velocityX = x;
     }
     void setVelY(float y)
     {
-	   velocityY = y;
+        velocityY = y;
     }
 
     float getWidth()
-	{
-	   return pWidth;
+    {
+        pWidth = playerSprite.getTextureRect().width * playerSprite.getScale().x;
+        return pWidth;
     }
     float getHeight()
     {
-	   return pHeight;
+        pHeight = playerSprite.getTextureRect().height * playerSprite.getScale().y;
+        return pHeight;
     }
     float getvelX()
     {
-	   return velocityX;
+        return velocityX;
     }
     float getvelY()
     {
-	   return velocityY;
+        return velocityY;
     }
-	Player(int xx = 380, int yy = 300, int h = 50, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
-		, accelerationX(1.5f), accelerationY(0.5f), velocityX(0)
-	{
-		playerTextureSheet.loadFromFile("Sprites\\Marco Russi clear.png");
-		playerSpriteUpper.setTexture(playerTextureSheet);
-		
-		defaultUpper.left = 79;
-		defaultUpper.top = 2338;
-		defaultUpper.width = 38;
-		defaultUpper.height = 24;
-		
-		playerSpriteUpper.setTextureRect(defaultUpper);
-		playerSpriteUpper.setScale(64.0f/38.0f, 64.0f/24.0f);
-		pWidth = defaultUpper.getSize().x *playerSpriteUpper.getScale().x ;
-		pHeight = defaultUpper.getSize().y * playerSpriteUpper.getScale().y *2 -10;
+    Player(int xx = 380, int yy = 300, int h = 50, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
+        , accelerationX(1.5f), accelerationY(0.5f), velocityX(0), moving(false), direction(1)
+    {
+        playerTexture.loadFromFile("Sprites\\Character.png");
+        playerSprite.setTexture(playerTexture);
+        playerSprite.setScale(0.2f, 0.2f);
+        pWidth = playerTexture.getSize().x * 0.2f;
+        pHeight = playerTexture.getSize().y * 0.2f;
+    }
+    void setX(float xx)
+    {
+        x = xx;
+    }
+    void setY(float yy)
+    {
+        y = yy;
+    }
+    void setSpeed(int s)
+    {
+        speed = s;
+    }
+    void setHp(int h)
+    {
+        hp = h;
+    }
+    float getX()
+    {
+        return x;
+    }
+    float getY()
+    {
+        return y;
+    }
+    float getHp()
+    {
+        return hp;
+    }
+    float getSpeed()
+    {
+        return speed;
+    }
+    bool PlayerGrounded()
+    {
+        return onGround;
+    }
 
-		defaultLower.left = 12;
-		defaultLower.top = 594;
-		defaultLower.width = 147.0f/6.0f;
-		defaultLower.height = 22;
-
-		playerSpriteLower.setTexture(playerTextureSheet);
-		playerSpriteLower.setTextureRect(defaultLower);
-		playerSpriteLower.setScale(64.0f / (147.0f / 6.0f), 64.0f / 22.0f);
-
-		upperFrameWidth = 38.0f;
-		lowerFrameWidth = 147.0f / 6.0f;
-		//upper body is half of height
-	}
-	void setX(float xx)
-	{
-		x = xx;
-	}
-	void setY(float yy)
-	{
-		y = yy;
-	}
-	void setSpeed(int s)
-	{
-		speed = s;
-	}
-	void setHp(int h)
-	{
-		hp = h;
-	}
-	float getX()
-	{
-		return x;
-	}
-	float getY()
-	{
-		return y;
-	}
-	float getHp()
-	{
-		return hp;
-	}
-	float getSpeed()
-	{
-		return speed;
-	}
-	bool PlayerGrounded()
-	{
-		return onGround;
-	}
-
-	void moveRight(int width, int cell_size, char** lvl);
-	void moveLeft(int width, int cell_size, char** lvl);
-	void jump();
-	void update();
-	void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
-	void draw(RenderWindow& window,int offset);
-	void updateSprite(float x,float y);
+    void moveRight(int width, int cell_size, char** lvl, int height);
+    void moveLeft(int width, int cell_size, char** lvl, int height);
+    void jump();
+    virtual void update();
+    void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
+    virtual void draw(RenderWindow& window, int offset);
+    float updateAim(float x, float y);
 };
-
-
-void Player::moveRight(int width, int cell_size, char** lvl)// width = level width
-{	
-	int Pwidth = getWidth();
-	int Pheight = getHeight();
-	int rightLimit = width * cell_size - Pwidth * 1.5f;
-
-	int right_col = (int)(x + Pwidth) / cell_size;
-	int player_row = (int)(y + Pheight / 2) / cell_size;
-	bool canMoveRight;
-	if (lvl[player_row][right_col] == 'a')
-		canMoveRight = true;
-	else canMoveRight = false;
-
-	if (x < rightLimit && canMoveRight)
-	{
-		velocityX += accelerationX;
-		if (velocityX > maxSpeedX)velocityX = maxSpeedX;
-	}
-
-	direction = 1;
-
-}
-
-void Player::moveLeft(int width, int cell_size, char** lvl)// width = level width
-{	
-	int leftlimit = cell_size;
-	int Pwidth = getWidth();
-	int Pheight = getHeight();
-
-	int right_col = (int)x / cell_size;
-	right_col--;
-
-	int player_row = (int)(y + Pheight / 2) / cell_size;
-	bool canMoveLeft;
-
-	if (lvl[player_row][right_col] == 'a')
-		canMoveLeft = true;
-	else canMoveLeft = false;
-
-	if (x > leftlimit && canMoveLeft)
-	{
-		velocityX -= accelerationX;
-		if (velocityX < -maxSpeedX)velocityX = -maxSpeedX;
-	}
-	direction = 2;
-}
-
-void Player::jump()
-{
-	if (onGround)
-	{
-		velocityY = -jumpStrength;
-		onGround = false;
-	}
-}
 
 void Player::update()
 {
     //upward collision
 
+    x += velocityX;
+    y += velocityY;
+    velocityX *= 0.9f;
 
-    
-	x+=velocityX;
-	y += velocityY;
-	velocityX *= 0.9f;
-}
-void Player::draw(RenderWindow& window,int offset)
-{
-    int negativeOffset = 0;
-    if (playerSpriteLower.getScale().x < 0)
+    if (velocityX > -0.5f && velocityX < 0.5f)
     {
-	   negativeOffset = pWidth;
+        velocityX = 0;
+        moving = false;
     }
-
-    playerSpriteLower.setPosition(x - offset+negativeOffset , y + pHeight/2-10);
-    window.draw(playerSpriteLower);
-
-
-    playerSpriteUpper.setPosition(x - offset+negativeOffset, y);
-    window.draw(playerSpriteUpper);
-
-
-
-
 }
 
-void Player::gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth)
-{
-	float offset_y = y;
-	offset_y += velocityY;
-	int Pheight = getHeight();
-	int Pwidth = getWidth();
-
-	char bottom_mid_down = lvl[(int)(offset_y + Pheight) / cell_size][(int)(x + Pwidth / 2) / cell_size];
-	char top_mid = lvl[(int)(offset_y) / cell_size][(int)(x + Pwidth / 2) / cell_size];
-
-	if (bottom_mid_down == 'g' || bottom_mid_down == 'd')
-	{
-		onGround = true;
-		int block = ((int)(offset_y + Pheight) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
-		float targetblock = block - Pheight;
-		y += (targetblock - y) * 0.2;
-		velocityY = 0;
-	}
-	else
-	{
-		onGround = false;
-		y = offset_y;
-	}
-
-
-	if (top_mid == 'd' || top_mid == 'g')
-	{
-		int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
-		y = blockBottom;
-		velocityY = 0;
-	}
-
-	int rowblockabove = offset_y / cell_size; // row index of the block above the player
-	if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
-	{
-		int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
-		y = roofblock; // move players top to the bottom edge of roof tile
-		velocityY = 0;  // stop it from goin up
-	}
-
-	if (!onGround)
-	{
-		velocityY += accelerationY;
-		if (velocityY > maxSpeedY) velocityY = maxSpeedY;
-	}
-	else
-	{
-		velocityY = 0;
-	}
-}
-
-void Player::updateSprite(float MouseX,float MouseY)
+void Player::draw(RenderWindow& window, int offset)
 {
 
-    float angle = updateAim(MouseX, MouseY);
+}
+void Player::moveRight(int width, int cell_size, char** lvl, int height)// width = level width
+{
+    int Pwidth = getWidth();
+    int Pheight = getHeight();
+    int rightLimit = width * cell_size - Pwidth * 1.5f;
 
+    int right_col = ((int)(x + Pwidth) / cell_size);
+    int player_row = (int)(y + Pheight / 2) / cell_size;
 
+    if (player_row < 0) player_row = 0;
+    if (player_row >= height)player_row = height - 1;
 
+    bool canMoveRight;
+    if (lvl[player_row][right_col] == 'a')
+        canMoveRight = true;
+    else canMoveRight = false;
 
-    float absScaleLower = (playerSpriteLower.getScale().x < 0) ? -playerSpriteLower.getScale().x : playerSpriteLower.getScale().x;
-    float absScaleUpper = (playerSpriteUpper.getScale().x < 0) ? -playerSpriteUpper.getScale().x : playerSpriteUpper.getScale().x;
-
-
-    int offset = 0;
-    if (velocityX < 0||direction==2)
-    {   
-	   //if towards left, mirror across y axis 
-	   offset = lowerFrameWidth;
-	   playerSpriteLower.setScale(-absScaleLower, playerSpriteLower.getScale().y);
-	   playerSpriteUpper.setScale(-absScaleUpper, playerSpriteUpper.getScale().y);
-    }
-    else if (velocityX > 0 || direction==1)
+    if (x < rightLimit && canMoveRight)
     {
-
-	playerSpriteLower.setScale( absScaleLower, playerSpriteLower.getScale().y);
-	playerSpriteUpper.setScale( absScaleUpper, playerSpriteUpper.getScale().y);
-
-
+        velocityX += accelerationX;
+        if (velocityX > maxSpeedX)velocityX = maxSpeedX;
+        moving = true;
     }
-
-
-
-    static int count = 0;
-
-
-    int controlSpeed = 6;
-    int multiplier = (count/controlSpeed) % 6;
-    if (velocityX < 1 && velocityX>-1)
+    else
     {
-	   multiplier = 3;
+        velocityX = 0;
+        moving = false;
     }
-    playerSpriteLower.setTextureRect(IntRect(defaultLower.left + multiplier*lowerFrameWidth +offset, defaultLower.top, defaultLower.width, defaultLower.height));
-    
-    if(velocityX>1 || velocityX<-1)
-    count++;
-    if (count >= 30)
-	   count = 0;
 
-    
-
+    direction = 1;
 
 }
+
+void Player::moveLeft(int width, int cell_size, char** lvl, int height)// width = level width
+{
+    int leftlimit = cell_size;
+    int Pwidth = getWidth();
+    int Pheight = getHeight();
+
+    int right_col = (int)x / cell_size;
+    right_col--;
+
+    int player_row = (int)(y + Pheight / 2) / cell_size;
+
+    if (player_row < 0) player_row = 0;
+    if (player_row >= height)player_row = height - 1;
+    bool canMoveLeft;
+
+    if (lvl[player_row][right_col] == 'a')
+        canMoveLeft = true;
+    else canMoveLeft = false;
+
+    if (x > leftlimit && canMoveLeft)
+    {
+        velocityX -= accelerationX;
+        if (velocityX < -maxSpeedX)velocityX = -maxSpeedX;
+        moving = true;
+    }
+    else
+    {
+        velocityX = 0;
+        moving = false;
+    }
+
+    direction = 2;
+}
+
+void Player::jump()
+{
+    if (onGround)
+    {
+        velocityY = -jumpStrength;
+        onGround = false;
+    }
+}
+
+
+void Player::gravity(char** lvl, int cell_size, int height, int width)// height/ width are height and width of level 
+{
+    float offset_y = y;
+    offset_y += velocityY;
+    int Pheight = getHeight();
+    int Pwidth = getWidth();
+
+    int bottomRow = (int)(offset_y + Pheight) / cell_size;
+    int midCol = (int)(x + Pwidth / 2) / cell_size;
+
+    if (bottomRow >= height) bottomRow = height - 1;
+    if (bottomRow < 0)          bottomRow = 0;
+
+    char bottom_mid_down = lvl[bottomRow][midCol];  // now safe to access
+
+    int top_mid_row = (int)(offset_y / cell_size);
+    int top_mid_col = (int)(x + Pwidth / 2) / cell_size;
+
+    if (top_mid_row < 0) top_mid_row = 0;
+    if (top_mid_row >= height)  top_mid_row = height - 1;
+
+    char top_mid = lvl[top_mid_row][top_mid_col];
+
+    if (bottom_mid_down == 'g' || bottom_mid_down == 'd')
+    {
+        onGround = true;
+        int block = ((int)(offset_y + Pheight) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+        float targetblock = block - Pheight;
+        y += (targetblock - y) * 0.2;
+        velocityY = 0;
+    }
+    else
+    {
+        onGround = false;
+        y = offset_y;
+    }
+
+
+    if (top_mid == 'd' || top_mid == 'g')
+    {
+        int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
+        y = blockBottom;
+        velocityY = 0;
+    }
+
+    int rowblockabove = offset_y / cell_size; // row index of the block above the player
+    if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
+    {
+        int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
+        y = roofblock; // move players top to the bottom edge of roof tile
+        velocityY = 0;  // stop it from goin up
+    }
+
+    if (!onGround)
+    {
+        velocityY += accelerationY;
+        if (velocityY > maxSpeedY) velocityY = maxSpeedY;
+    }
+    else
+    {
+        velocityY = 0;
+    }
+}
+
+
+class MarcoRossi :public Player
+{
+public:
+    // data variables for animation
+
+    //for MARCO:
+    //LEGS:
+
+    int marco_frameXLegsRight[4] = { 12, 74, 144, 190 };
+    int marco_widthLegsRight[4] = { 50, 58, 34, 45 };
+    int marco_frameXLegsLeft[4] = { 177, 117, 71, 12 };
+    int marco_widthLegsLeft[4] = { 59, 58, 34, 45 };
+
+    int marco_frameHeightLegs = 50;
+    Texture marco_movingRightLegs;
+    Texture marco_movingLeftLegs;
+    int marco_frameCountLegs = 4;
+    int currentFrameLegs = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 8;
+    //TOP:
+    Texture marco_movingRightTop;
+    Texture marco_movingLeftTop;
+    MarcoRossi()
+    {
+
+        marco_movingLeftLegs.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiLegsLeft.png");
+        marco_movingRightLegs.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiLegsRight.png");
+        marco_movingRightTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopRight.png");// hieght = 22, width = 37
+        marco_movingLeftTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopLeft.png");
+
+    }
+
+    void update() override
+    {
+        Player::update();
+
+        if (moving)
+        {
+            frameSpeed += 1;
+            if (frameSpeed >= framesPerLoop)
+            {
+                frameSpeed = 0; currentFrameLegs++;
+                if (currentFrameLegs >= marco_frameCountLegs)
+                {
+                    currentFrameLegs = 0;
+                }
+            }
+        }
+
+        if (direction == 1)
+        {
+            playerSprite.setTexture(marco_movingRightLegs);
+            playerSprite.setTextureRect(IntRect(marco_frameXLegsRight[currentFrameLegs], 0, marco_widthLegsRight[currentFrameLegs], marco_frameHeightLegs));
+            topSprite.setTexture(marco_movingRightTop);
+        }
+        else
+        {
+            playerSprite.setTexture(marco_movingLeftLegs);
+            playerSprite.setTextureRect(IntRect(marco_frameXLegsLeft[currentFrameLegs], 0, marco_widthLegsLeft[currentFrameLegs], marco_frameHeightLegs));
+            topSprite.setTexture(marco_movingLeftTop);
+        }
+        playerSprite.setScale(1.5f, 1.5f);
+        topSprite.setScale(3.0f, 3.0f);
+    }
+    void draw(RenderWindow& window, int offset) override
+    {
+        static int marco_topOffsetLeftX[4] = { 0, 5, 20, 10 };
+        playerSprite.setPosition(x - offset, y);
+        float leg_height = marco_frameHeightLegs * playerSprite.getScale().y;
+
+        if (direction == 1)
+            topSprite.setPosition(x - offset - 7, y - leg_height + 16);
+        else
+            topSprite.setPosition(x - offset - 20 - marco_topOffsetLeftX[currentFrameLegs], y - leg_height + 15);
+
+        window.draw(topSprite);
+        window.draw(playerSprite);
+    }
+};
+
+class Tarma : public Player
+{
+public:
+
+    int tarma_frameXLegsRight[6] = { 4, 41, 80, 116, 151, 192 };
+    int tarma_widthLegsRight[6] = { 21, 26, 16, 19, 30, 19 };
+    int tarma_frameHeightLegs = 20;
+
+    int tarma_frameXLegsLeft[6] = { 17, 47, 93, 132, 161, 203 };
+    int tarma_widthLegsLeft[6] = { 19, 30, 19, 16, 26, 21 };
+    int tarma_topOffsetLeftX[6] = { -45, -30, -45, -55, -30, -45 };
+
+    Texture tarma_movingRightLegs;
+    Texture tarma_movingLeftLegs;
+    Texture tarma_movingRightTop;
+    Texture tarma_movingLeftTop;
+
+    int tarma_frameCountLegs = 6;
+    int currentFrameLegs = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 8;
+
+    Tarma()
+    {
+        tarma_movingRightLegs.loadFromFile("Sprites\\tarmaSprites\\tarmaLegsRight.png");
+        tarma_movingLeftLegs.loadFromFile("Sprites\\tarmaSprites\\tarmaLegsLeft.png");
+        tarma_movingRightTop.loadFromFile("Sprites\\tarmaSprites\\tarmaTopRight.png");
+        tarma_movingLeftTop.loadFromFile("Sprites\\tarmaSprites\\tarmaTopLeft.png");
+    }
+
+    void update() override
+    {
+        Player::update();
+
+        if (moving)
+        {
+            frameSpeed += 1;
+            if (frameSpeed >= framesPerLoop)
+            {
+                frameSpeed = 0;
+                currentFrameLegs++;
+                if (currentFrameLegs >= tarma_frameCountLegs)
+                    currentFrameLegs = 0;
+            }
+        }
+
+        if (direction == 1)
+        {
+            playerSprite.setTexture(tarma_movingRightLegs);
+            playerSprite.setTextureRect(IntRect(tarma_frameXLegsRight[currentFrameLegs], 0, tarma_widthLegsRight[currentFrameLegs], tarma_frameHeightLegs));
+            topSprite.setTexture(tarma_movingRightTop);
+        }
+        else
+        {
+            playerSprite.setTexture(tarma_movingLeftLegs);
+            playerSprite.setTextureRect(IntRect(tarma_frameXLegsLeft[currentFrameLegs], 0, tarma_widthLegsLeft[currentFrameLegs], tarma_frameHeightLegs));
+            topSprite.setTexture(tarma_movingLeftTop);
+        }
+        playerSprite.setScale(3.3f, 3.3f);
+        topSprite.setScale(3.0f, 3.0f);
+    }
+
+    void draw(RenderWindow& window, int offset) override
+    {
+        playerSprite.setPosition(x - offset, y);
+        float leg_height = tarma_frameHeightLegs * playerSprite.getScale().y;
+
+        if (direction == 1)
+            topSprite.setPosition(x - offset - 7, y - leg_height - 10);
+        else
+            topSprite.setPosition(x - offset + tarma_topOffsetLeftX[currentFrameLegs], y - leg_height - 10);
+
+        window.draw(topSprite);
+        window.draw(playerSprite);
+    }
+};
 
 float Player::updateAim(float mouseX, float mouseY)
 {
-    float run = (x+pWidth/2) - mouseX;
-    float rise = (y+pHeight/2)-mouseY;
+    float run = (x + pWidth / 2) - mouseX;
+    float rise = (y + pHeight / 2) - mouseY;
 
-  
+
 
 
     if (run == 0)
-	   run = 1;
+        run = 1;
     if (run < 0)
-	   direction = 2;
+        direction = 2;
     else direction = 1;
 
     if (rise < 0)
-	   rise = 0;
+        rise = 0;
 
     float angle = atan2(rise, run);
- 
-
-
-
 
     return angle;
 

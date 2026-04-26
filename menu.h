@@ -87,21 +87,21 @@ void survivalMenu(RenderWindow& window, int& currentPlayer)
 				if (e.key.code == Keyboard::Left)
 				{
 					currentPlayer--;
-					if (currentPlayer <= 0) currentPlayer = 4;
+					if (currentPlayer < 0) currentPlayer = 3;
 				}
 				if (e.key.code == Keyboard::Right)
 				{
 					currentPlayer++;
-					if (currentPlayer >= 5) currentPlayer = 1;
+					if (currentPlayer >= 4) currentPlayer = 0;
 				}
 			}
 		}
 
 		window.clear();
-		if (currentPlayer == 1) window.draw(marco);
-		else if (currentPlayer == 2) window.draw(tarma);
-		else if (currentPlayer == 3) window.draw(eri);
-		else if (currentPlayer == 4) window.draw(fio);
+		if (currentPlayer == 0) window.draw(marco);
+		else if (currentPlayer == 1) window.draw(tarma);
+		else if (currentPlayer == 2) window.draw(eri);
+		else if (currentPlayer == 3) window.draw(fio);
 		window.display();
 	}
 }
