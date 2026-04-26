@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"metalSlug.h"
 using namespace sf;
 void strCpy(const char* name, char arr[])
@@ -6,8 +6,8 @@ void strCpy(const char* name, char arr[])
     int i = 0;
     while (name[i] != '\0')
     {
-	   arr[i] = name[i];
-	   i++;
+        arr[i] = name[i];
+        i++;
     }
     arr[i] = '\0';
 }
@@ -17,7 +17,7 @@ int calcLength(const char* str)
     int i = 0;
     while (str[i] != '\0')
     {
-	   i++;
+        i++;
     }
     return i;
 }
@@ -30,8 +30,8 @@ bool strCmp(const char* str1, const char* str2)
     int i = 0;
     while (i < l1)
     {
-	   if (str1[i] != str2[i]) return false;
-	   i++;
+        if (str1[i] != str2[i]) return false;
+        i++;
     }
     return true;
 }
@@ -41,7 +41,7 @@ public:
 
     Weapon(const char* type)
     {
-	   strCpy(type, weaponType);
+        strCpy(type, weaponType);
     }
 };
 
@@ -55,34 +55,34 @@ public:
     Clock shootTracker;
     //defaults for pistol
     fireArms(int ammoCount, int fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
-	   , Weapon(type)
+        , Weapon(type)
     {
     }
 
 
     void refillAmmo()
     {
-	   ammoCount = maxAmmo;
+        ammoCount = maxAmmo;
 
     }
     virtual bool shoot()
     {
-	   static bool firstShoot = true;
-	   if (firstShoot)
-	   {
-		  shootTracker.restart();
-		  firstShoot = false;
-		  return 1;
+        static bool firstShoot = true;
+        if (firstShoot)
+        {
+            shootTracker.restart();
+            firstShoot = false;
+            return 1;
 
-	   }
-	   Time t = shootTracker.getElapsedTime();
-	   if (t.asMilliseconds() < (100 / fireRate))
-	   {
-		  return 0;
-	   }
+        }
+        Time t = shootTracker.getElapsedTime();
+        if (t.asMilliseconds() < (100 / fireRate))
+        {
+            return 0;
+        }
 
-	   shootTracker.restart();
-	   return 1;
+        shootTracker.restart();
+        return 1;
     }
 };
 
@@ -90,11 +90,11 @@ public:
 class Pistol :public fireArms
 {
 public:
-    
 
-    Pistol():fireArms(100000,4,3,"Pistol"){
-    
+
+    Pistol() :fireArms(100000, 4, 3, "Pistol") {
+
     }
 
-   
+
 };

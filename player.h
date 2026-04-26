@@ -62,7 +62,7 @@ public:
         return velocityY;
     }
     Player(int xx = 380, int yy = 300, int h = 50, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
-        , accelerationX(1.5f), accelerationY(0.5f), velocityX(0), moving(false), direction(1)
+        , accelerationX(1.5f), accelerationY(0.5f), velocityX(0), moving(false), direction(2)
     {
         playerTexture.loadFromFile("Sprites\\Character.png");
         playerSprite.setTexture(playerTexture);
@@ -453,6 +453,10 @@ float Player::updateAim(float mouseX, float mouseY)
         rise = 0;
 
     float angle = atan2(rise, run);
+
+
+
+
 
     return angle;
 
