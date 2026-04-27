@@ -129,6 +129,7 @@ void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 void metalSlug::updateWorld()
 {
     players[currentPlayer]->update();
+    players[currentPlayer]->updateBulltes();
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset)
@@ -139,6 +140,7 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
 
     players[currentPlayer]->updateAim(MouseX, MouseY,offset);
     players[currentPlayer]->draw(window, offset);
+    players[currentPlayer]->drawBullets(window, offset);
 }
 
 void metalSlug::run()
@@ -168,19 +170,26 @@ void metalSlug::run()
             }
         }
         if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
-        if (Keyboard::isKeyPressed(Keyboard::Right))
+        if (Keyboard::isKeyPressed(Keyboard::D))
         {
             players[currentPlayer]->moveRight(width, cell_size, lvl, height);
         }
-        if (Keyboard::isKeyPressed(Keyboard::Left))
+        if (Keyboard::isKeyPressed(Keyboard::A))
         {
             players[currentPlayer]->moveLeft(width, cell_size, lvl, height);
         }
-        if (Keyboard::isKeyPressed(Keyboard::Up))
+        if (Keyboard::isKeyPressed(Keyboard::W))
         {
             players[currentPlayer]->jump();
         }
-
+        if (Keyboard::isKeyPressed(Keyboard::Space))
+        {
+            players[currentPlayer]->shootBullets();
+            while (Keyboard::isKeyPressed(Keyboard::Space))
+            {
+                //do nothing
+            }
+        }
         applyGravity(lvl, cell_size, height, width);
 
 

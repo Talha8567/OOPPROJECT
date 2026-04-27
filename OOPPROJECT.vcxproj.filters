@@ -8,5 +8,7 @@
     <ClInclude Include="metalSlug.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="enemies.h" />
+    <ClInclude Include="Weapons.h" />
+    <ClInclude Include="bullet.h" />
   </ItemGroup>
 </Project>
