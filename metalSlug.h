@@ -56,7 +56,7 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 {
     players[0] = new MarcoRossi();
     players[1] = new Tarma();
-    players[2] = new MarcoRossi();
+    players[2] = new EriKasamoto();
     players[3] = new MarcoRossi();
 
     window.setFramerateLimit(60);
@@ -113,11 +113,11 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     wallSprite2.setTexture(wallTex2);
 
     //music
-    music.openFromFile("Sprites\\Music\\2.ogg");
+/*    music.openFromFile("Sprites\\Music\\2.ogg");
     music.setVolume(25);
     music.play();
     music.setLoop(true);
-    offset = 0;
+    offset = 0;*/
 
 }
 
@@ -128,7 +128,7 @@ void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 
 void metalSlug::updateWorld()
 {
-    players[currentPlayer]->update();
+    players[currentPlayer]->update(MouseX,MouseY,offset);
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset)
@@ -137,14 +137,14 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
     drawTiles();
 
 
-    players[currentPlayer]->updateAim(MouseX, MouseY,offset);
+   // players[currentPlayer]->updateAim(MouseX, MouseY,offset);
     players[currentPlayer]->draw(window, offset);
 }
 
 void metalSlug::run()
 {
     int currentMenu = 1; //1 for survival, 2 for campaign, 3 for exit
-    currentPlayer = 0; //0 for marcoRossi, 1 for tarma, 2 for eriKasamotom, 3 for fiolinaGermi
+    currentPlayer = 2; //0 for marcoRossi, 1 for tarma, 2 for eriKasamotom, 3 for fiolinaGermi
     menu(window, currentMenu);
     if (currentMenu == 3) return;
     else if (currentMenu == 1)

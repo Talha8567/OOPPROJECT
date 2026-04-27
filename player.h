@@ -45,12 +45,10 @@ public:
 
     float getWidth()
     {
-        pWidth = playerSprite.getTextureRect().width * playerSprite.getScale().x;
         return pWidth;
     }
     float getHeight()
     {
-        pHeight = playerSprite.getTextureRect().height * playerSprite.getScale().y;
         return pHeight;
     }
     float getvelX()
@@ -110,13 +108,13 @@ public:
     void moveRight(int width, int cell_size, char** lvl, int height);
     void moveLeft(int width, int cell_size, char** lvl, int height);
     void jump();
-    virtual void update();
+    virtual void update(float x,float y,int offset);
     void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
     virtual void draw(RenderWindow& window, int offset);
     float updateAim(float x, float y,int offset);
 };
 
-void Player::update()
+void Player::update(float MouseX,float MouseY,int offset)
 {
     //upward collision
 
@@ -312,9 +310,9 @@ public:
 
     }
 
-    void update() override
+    void update(float MouseX,float MouseY,int offset) override
     {
-        Player::update();
+        Player::update(MouseX,MouseY,offset);
 
         if (moving)
         {
@@ -404,9 +402,9 @@ public:
         tarma_movingLeftTop.loadFromFile("Sprites\\tarmaSprites\\tarmaTopLeft.png");
     }
 
-    void update() override
+    void update(float MouseX,float MouseY,int offset) override
     {
-        Player::update();
+        Player::update(MouseX,MouseY, offset);
 
         if (moving)
         {
@@ -449,6 +447,132 @@ public:
         window.draw(topSprite);
         window.draw(playerSprite);
     }
+};
+
+class EriKasamoto :public Player
+{
+private:
+    Sprite eriSpriteUpper;
+    Sprite eriSpriteLower;
+    Texture eriSpriteSheet;
+    IntRect defaultUpper;
+    IntRect defaultLower;
+    int upperFrameWidth;
+    int lowerFrameWidth;
+    int lowerFrameCount;
+    int upperFrameCount;
+    int pixelCoordsX[14] = { 68,96,127,153,178,202,230,265,297,326,347,372,399,431 };
+    int frameWidths[14] = { 28,28,26,22,22,26,29,29,28,19,26,22,28,32 };
+    
+public:
+    EriKasamoto():Player()
+    {
+        eriSpriteSheet.loadFromFile("Sprites\\Eri Kasamoto.png");
+        defaultUpper.top = 893;
+        defaultUpper.left = 255;
+        defaultUpper.width = 37;
+        defaultUpper.height = 25;
+
+        defaultLower.top = 572;
+        defaultLower.left = 68;
+        defaultLower.width = 392/14;
+        defaultLower.height = 27;
+
+       
+      
+        lowerFrameCount = 14;
+        upperFrameCount = 1;
+        lowerFrameWidth = 392 / lowerFrameCount ;
+        upperFrameWidth = 37;
+
+        eriSpriteUpper.setTexture(eriSpriteSheet);
+            eriSpriteUpper.setTextureRect(defaultUpper);
+            eriSpriteUpper.setScale(64.0f / upperFrameWidth, 64.0f / defaultUpper.height);
+
+
+
+            eriSpriteLower.setTexture(eriSpriteSheet);
+            eriSpriteLower.setTextureRect(defaultLower);
+            eriSpriteLower.setScale(64.0f / lowerFrameWidth, 64.0f / defaultLower.height);
+
+            pWidth = upperFrameWidth * eriSpriteUpper.getScale().x;
+            pHeight = defaultUpper.height * eriSpriteUpper.getScale().y + defaultLower.height * eriSpriteLower.getScale().y -10;
+
+
+   
+    }
+
+
+
+    void draw(RenderWindow& window, int offset) override {
+        int negativeOffset = 0;
+        int correction = 10;
+        if (eriSpriteLower.getScale().x < 0)
+        {
+           negativeOffset = pWidth;
+           correction = -10;
+        }
+
+        eriSpriteLower.setPosition(x - offset + negativeOffset, y + pHeight / 2 -8);  
+        window.draw(eriSpriteLower);
+
+
+        eriSpriteUpper.setPosition(x +correction- offset +negativeOffset, y+12);
+        window.draw(eriSpriteUpper);
+
+
+
+    }
+    void update(float MouseX,float MouseY,int offset) override {
+
+        float angle = updateAim(MouseX, MouseY,offset);
+        Player::update(MouseX, MouseY, offset);
+
+
+
+
+        float absScaleLower = (eriSpriteLower.getScale().x < 0) ? -eriSpriteLower.getScale().x : eriSpriteLower.getScale().x;
+        float absScaleUpper = (eriSpriteUpper.getScale().x < 0) ? -eriSpriteUpper.getScale().x : eriSpriteUpper.getScale().x;
+
+
+        int frameOffset = 0;
+        if (velocityX < 0 || direction == 2)
+        {
+            //if towards left, mirror across y axis 
+          //  frameOffset = lowerFrameWidth;
+            eriSpriteLower.setScale(-absScaleLower, eriSpriteLower.getScale().y);
+            eriSpriteUpper.setScale(-absScaleUpper, eriSpriteUpper.getScale().y);
+        }
+        else if (velocityX > 0 || direction == 1)
+        {
+
+            eriSpriteLower.setScale(absScaleLower, eriSpriteLower.getScale().y);
+            eriSpriteUpper.setScale(absScaleUpper, eriSpriteUpper.getScale().y);
+
+
+        }
+
+
+
+        static int count = 0;
+
+
+        int controlSpeed = 6;
+        int multiplier = (count / controlSpeed) % lowerFrameCount;
+        if (!moving)
+        {
+            multiplier = 0;
+        }
+        eriSpriteLower.setTextureRect(IntRect( pixelCoordsX[multiplier] + frameOffset, defaultLower.top, frameWidths[multiplier], defaultLower.height));
+
+        if (moving)
+            count++;
+        if (count >= 14*5)
+            count = 0;
+
+     
+    }
+
 };
 
 float Player::updateAim(float mouseX, float mouseY,int offset)
@@ -548,9 +672,9 @@ float Player::updateAim(float mouseX, float mouseY,int offset)
     }
 
 
-
+    
     //cout << pHeight<<endl;
-    cout << aimDir << "  " << degrees << " " <<direction<<" " << endl;
+  //  cout << aimDir << "  " << degrees << " " <<direction<<" " << endl;
     return degrees;
 
 }
