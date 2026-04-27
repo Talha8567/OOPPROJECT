@@ -6,6 +6,7 @@ using namespace std;
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <SFML/Window.hpp>
+#include "bullet.h"
 using namespace sf;
 
 class Player
@@ -32,7 +33,9 @@ protected:
     int aimDir;
     bool moving;
 
-
+    bullet* bullets[100];
+    int bulletCount;
+    int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 public:
     void setVelX(float x)
     {
@@ -67,6 +70,12 @@ public:
         playerSprite.setScale(0.2f, 0.2f);
         pWidth = playerTexture.getSize().x * 0.2f;
         pHeight = playerTexture.getSize().y * 0.2f;
+
+        bulletCount = 0;
+        for (int i = 0; i < 100; i++)
+        {
+            *(bullets + i) = nullptr;
+        }
     }
     void setX(float xx)
     {
@@ -112,9 +121,45 @@ public:
     void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
     virtual void draw(RenderWindow& window, int offset);
     float updateAim(float x, float y,int offset);
+    void shootBullets();
+    void updateBulltes();
+    void drawBullets(RenderWindow& window, int offset);
 };
 
-void Player::update(float MouseX,float MouseY,int offset)
+void Player::shootBullets()
+{   
+    float xSpawn = 0, ySpawn = 0;
+    ySpawn = y;
+    xSpawn = x + pWidth / 2;
+    if (bulletCount < 100)
+    {
+        bullets[bulletCount] = new pistolBullet(xSpawn, ySpawn, direction);
+        bullets[bulletCount]->setActive(true);
+        bulletCount++;
+    }
+}
+
+void Player::drawBullets(RenderWindow& window, int offset)
+{
+    if (bulletCount <= 0) return;
+
+    for (int i = 0; i < bulletCount; i++)
+    {
+        if (bullets[i] == nullptr || bullets[i]->getActive() == false) continue;
+        bullets[i]->draw(window, offset);
+    }
+}
+void Player::updateBulltes()
+{
+    if (bulletCount <= 0) return;
+
+    for (int i = 0; i < bulletCount; i++)
+    {   
+        if (bullets[i] == nullptr || bullets[i]->getActive() == false) continue;
+        bullets[i]->update();
+    }
+} 
+void Player::update(float MouseX, float MouseY, int offset)
 {
     //upward collision
 

@@ -1,0 +1,141 @@
+﻿#pragma once
+#include "metalSlug.h"
+using namespace std;
+using namespace sf;
+
+class bullet
+{
+protected:
+	float x;
+	float y;
+	Sprite bulletSprite;
+	Texture texR;
+	Texture texL;
+	int direction;
+	bool active;
+	float damage;
+	float speedX;
+	float speedY;
+public:	
+	bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir=1) 
+		: x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir) { }
+
+	float getX();
+	float getY();
+	bool getActive();
+	void setX(float);
+	void setY(float);
+	void setActive(bool);
+	virtual void draw(RenderWindow& window, int offset) {}
+	virtual void update() {}
+};
+
+float bullet::getX()
+{
+	return x;
+}
+float bullet::getY()
+{
+	return y;
+}
+bool bullet::getActive()
+{
+	return active;
+}
+void bullet::setX(float xx)
+{
+	x = xx;
+}
+void bullet::setY(float yy)
+{
+	y = yy;
+}
+void bullet::setActive(bool val)
+{
+	active = val;
+}
+
+class pistolBullet : public bullet
+{
+public:
+	pistolBullet(float xx, float yy, int dir)
+		: bullet(xx, yy, true, 1, dir == 1 ? 5.0f : -5.0f, 0, dir)
+	{
+		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
+		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
+	}
+	void update() override
+	{
+		x += speedX;
+		if (x < 0 || x>1601) active = false;
+		speedY += 0.005f;
+		y += speedY;
+	}
+
+	void draw(RenderWindow& window, int offset) override
+	{
+		bulletSprite.setPosition(x - offset, y);
+		if (direction == 1)
+		{
+			bulletSprite.setTexture(texR);
+		}
+		else
+			bulletSprite.setTexture(texL);
+
+		bulletSprite.setScale(0.1f, 0.1f);
+		window.draw(bulletSprite);
+	}
+};
+
+class rocketBullet : public bullet
+{
+public:
+	rocketBullet(float xx, float yy, int direction)
+		: bullet(xx, yy, true, 50, direction == 1 ? 6.0f : -6.0f, -8.0f, direction)
+	{
+		texR.loadFromFile("Sprites\\ammoSprites\\rocketSpriteRight.png");
+		texL.loadFromFile("Sprites\\ammoSprites\\rocketSpriteLeft.png");
+	}
+
+	void update() override
+	{
+		x += speedX;
+		if (x < 0 || x>1601) active = false;
+		speedY += 0.2f;
+		y += speedY;
+	}
+	void draw(RenderWindow& window, int offset) override
+	{
+		bulletSprite.setPosition(x - offset, y);
+		if (direction == 1)
+			bulletSprite.setTexture(texR);
+		else bulletSprite.setTexture(texL);
+
+		bulletSprite.setScale(0.1f, 0.1f);
+		window.draw(bulletSprite);
+	}
+};
+
+class grenade :public bullet
+{
+public:
+	grenade(float xx, float yy, int direction)
+		: bullet(xx, yy, true, 75, direction == 1 ? 5.0f : -5.0f, -10.0f, direction)
+	{	
+		texR.loadFromFile("Sprites\\ammoSprites\\grenadeSprite.png");
+		bulletSprite.setTexture(texR);
+	}
+	void update() override
+	{
+		x += speedX;
+		if (x < 0 || x>1601) active = false;
+		speedY += 0.2f;
+		y += speedY;
+	}
+	void draw(RenderWindow& window, int offset)
+	{
+		bulletSprite.setPosition(x - offset, y);
+		bulletSprite.setScale(0.1f, 0.1f);
+		window.draw(bulletSprite);
+	}
+};
