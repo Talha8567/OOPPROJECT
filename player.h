@@ -620,6 +620,7 @@ public:
 
 };
 
+
 float Player::updateAim(float mouseX, float mouseY,int offset)
 {
     float run = (x-offset + pWidth / 2) - mouseX;

@@ -50,11 +50,11 @@ class fireArms :public Weapon
 public:
     int ammoCount;
     int maxAmmo;
-    int fireRate = 4;
+    float fireRate = 4;
     int damageperBullet = 3;
     Clock shootTracker;
     //defaults for pistol
-    fireArms(int ammoCount, int fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
+    fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
         , Weapon(type)
     {
     }
@@ -72,6 +72,11 @@ public:
         {
             shootTracker.restart();
             firstShoot = false;
+
+            if (strCmp(weaponType, "Pistol"))
+                ammoCount++;
+
+            ammoCount--;
             return 1;
 
         }
@@ -81,6 +86,9 @@ public:
             return 0;
         }
 
+        if (strCmp(weaponType, "Pistol"))
+            ammoCount++;
+        ammoCount--;
         shootTracker.restart();
         return 1;
     }
@@ -93,6 +101,107 @@ public:
 
 
     Pistol() :fireArms(100000, 4, 3, "Pistol") {
+
+    }
+
+
+};
+class HMG :public fireArms
+{
+public:
+    HMG() :fireArms(100, 8, 3,"HMG") {
+
+
+    }
+};
+class RocketLauncher :public fireArms
+{
+public:
+    RocketLauncher() :fireArms(5, 0.5, 5, "RocketLauncher")
+    {
+
+    }
+                      
+};
+
+class FlameShot :public fireArms
+{
+public:
+    //let fire every half a second
+    //if 2 hp per second, then 1 per half second
+    FlameShot() :fireArms(125, 50, 1, "FlameShot")
+    {
+
+    }
+};
+
+class LaserGun :public fireArms
+{
+public:
+
+    LaserGun() :fireArms(4, 0.5, 1000, "LaserGun")
+    {
+
+    }
+};
+
+
+class Grenade :public Weapon {
+public:
+    int blastRadius = 3;
+    int damage = 5;
+    bool active = 0;
+    float x=0, y=0, velocityX=0, velocityY=0, accX=0, accY=0;
+    void throwGrenade(float iniX, float iniY, float angle)
+    {
+        x = iniX;
+        y = iniY;
+
+        active = 1;
+
+        //angle is in degrees(probably)
+
+
+        float rad = (angle / 3.1415927) * 180;
+        velocityX=5 * cos(rad);
+        velocityY= - 5 * sin(rad);//negative because we want it go upwards
+
+        //initial velocity through components
+        accX = 0;
+        accY =2;  
+        //tweak this value it is supposed to represent gravity in projectile motion
+
+
+
+
+    }
+    void explode()
+    {
+
+    }
+    void update()
+    {
+        velocityX += accX;//is zero
+        velocityY += accY;//is gravity
+
+        if (velocityY > 6)
+            velocityY = 6;
+
+
+
+
+    }
+    Grenade(const char* type="Grenade") :blastRadius(3), damage(5), Weapon(type)
+    {
+
+    }
+};
+class fireGrenade :public Grenade {
+public:
+    int fireRadius = 3;
+    int poolDur = 10;
+    fireGrenade() :Grenade("fireGrenade"), fireRadius(3), poolDur(10)
+    {
 
     }
 
