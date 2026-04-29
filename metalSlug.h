@@ -57,7 +57,7 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     players[0] = new MarcoRossi();
     players[1] = new Tarma();
     players[2] = new EriKasamoto();
-    players[3] = new MarcoRossi();
+    players[3] = new FiolinaGermi();
 
     window.setFramerateLimit(60);
     lvl = new char* [height];

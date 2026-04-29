@@ -620,6 +620,132 @@ public:
 
 };
 
+class FiolinaGermi :public Player
+{
+private:
+    Sprite fioSpriteUpper;
+    Sprite fioSpriteLower;
+    Texture fioSpriteSheet;
+    IntRect defaultUpper;
+    IntRect defaultLower;
+    int upperFrameWidth;
+    int lowerFrameWidth;
+    int lowerFrameCount;
+    int upperFrameCount;
+    int pixelCoordsX[12] = { 10,36,67,99,128,150,173,200,231,266,294,318};
+    int frameWidths[12] = { 23,25,28,25,19,21,23,27,31,24,19,21};
+
+public:
+    FiolinaGermi() :Player()
+    {
+        fioSpriteSheet.loadFromFile("Sprites\\Fiolina Germi.png");
+        defaultUpper.top = 999;
+        defaultUpper.left = 241;
+        defaultUpper.width = 36;
+        defaultUpper.height = 20;
+
+        defaultLower.top = 539;
+        defaultLower.left = 10;
+        defaultLower.width = 23;//only for first frame
+        defaultLower.height = 28;//common for all frames
+
+
+
+        lowerFrameCount = 12;
+        upperFrameCount = 1;
+        lowerFrameWidth = 23;
+        upperFrameWidth = 36;
+
+        fioSpriteUpper.setTexture(fioSpriteSheet);
+        fioSpriteUpper.setTextureRect(defaultUpper);
+        fioSpriteUpper.setScale(64.0f / upperFrameWidth, 64.0f / defaultUpper.height);
+
+
+
+        fioSpriteLower.setTexture(fioSpriteSheet);
+        fioSpriteLower.setTextureRect(defaultLower);
+        fioSpriteLower.setScale(64.0f / lowerFrameWidth, 64.0f / defaultLower.height);
+
+        pWidth = upperFrameWidth * fioSpriteUpper.getScale().x;
+        pHeight = defaultUpper.height * fioSpriteUpper.getScale().y + defaultLower.height * fioSpriteLower.getScale().y - 10;
+
+
+
+    }
+
+
+
+    void draw(RenderWindow& window, int offset) override {
+        int negativeOffset = 0;
+        int correction = 10;
+        if (fioSpriteLower.getScale().x < 0)
+        {
+            negativeOffset = pWidth;
+            correction = -10;
+        }
+
+        fioSpriteLower.setPosition(x - offset + negativeOffset, y + pHeight / 2 - 8);
+        window.draw(fioSpriteLower);
+
+
+        fioSpriteUpper.setPosition(x + correction - offset + negativeOffset, y + 12);
+        window.draw(fioSpriteUpper);
+
+
+
+    }
+    void update(float MouseX, float MouseY, int offset) override {
+
+        float angle = updateAim(MouseX, MouseY, offset);
+        Player::update(MouseX, MouseY, offset);
+
+
+
+
+        float absScaleLower = (fioSpriteLower.getScale().x < 0) ? -fioSpriteLower.getScale().x : fioSpriteLower.getScale().x;
+        float absScaleUpper = (fioSpriteUpper.getScale().x < 0) ? -fioSpriteUpper.getScale().x : fioSpriteUpper.getScale().x;
+
+
+        int frameOffset = 0;
+        if (velocityX < 0 || direction == 2)
+        {
+            //if towards left, mirror across y axis 
+          //  frameOffset = lowerFrameWidth;
+            fioSpriteLower.setScale(-absScaleLower, fioSpriteLower.getScale().y);
+            fioSpriteUpper.setScale(-absScaleUpper, fioSpriteUpper.getScale().y);
+        }
+        else if (velocityX > 0 || direction == 1)
+        {
+
+            fioSpriteLower.setScale(absScaleLower, fioSpriteLower.getScale().y);
+            fioSpriteUpper.setScale(absScaleUpper, fioSpriteUpper.getScale().y);
+
+
+        }
+
+
+
+        static int count = 0;
+
+
+        int controlSpeed = 6;
+        int multiplier = (count / controlSpeed) % lowerFrameCount;
+        if (!moving)
+        {
+            multiplier = 4;
+        }
+        fioSpriteLower.setTextureRect(IntRect(pixelCoordsX[multiplier] + frameOffset, defaultLower.top, frameWidths[multiplier], defaultLower.height));
+
+        if (moving)
+            count++;
+        if (count >= 14 * 5)
+            count = 0;
+
+
+    }
+
+};
+
 
 float Player::updateAim(float mouseX, float mouseY,int offset)
 {
