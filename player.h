@@ -6,6 +6,7 @@ using namespace std;
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <SFML/Window.hpp>
+#include"Weapons.h"
 #include "bullet.h"
 using namespace sf;
 
@@ -33,8 +34,10 @@ protected:
     int aimDir;
     bool moving;
 
-    bullet* bullets[100];
-    int bulletCount;
+    int activeWeapon = 0;
+    fireArms* weapon;
+    Pistol* pistol;
+
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 public:
     void setVelX(float x)
@@ -70,12 +73,18 @@ public:
         playerSprite.setScale(0.2f, 0.2f);
         pWidth = playerTexture.getSize().x * 0.2f;
         pHeight = playerTexture.getSize().y * 0.2f;
+        activeWeapon = 0;//for pistol 1 for Weapon and 2 for knife
 
-        bulletCount = 0;
+
+        weapon = nullptr;
+        pistol = new Pistol();
+/*        bulletCount = 0;
         for (int i = 0; i < 100; i++)
         {
             *(bullets + i) = nullptr;
-        }
+        }*/
+
+
     }
     void setX(float xx)
     {
@@ -131,40 +140,88 @@ void Player::shootBullets()
     float xSpawn = 0, ySpawn = 0;
     ySpawn = y;
     xSpawn = x + pWidth / 2;
-    if (bulletCount < 100)
+/*    if (bulletCount < 100)
     {
         bullets[bulletCount] = new pistolBullet(xSpawn, ySpawn, direction);
         bullets[bulletCount]->setActive(true);
         bulletCount++;
+    }*/
+
+    if (activeWeapon==0)
+    {
+        if (pistol->shoot())
+        {
+            pistol->spawnBullet(xSpawn, ySpawn, direction);
+        }
+        else
+        {
+            //well it failed to shoot; either no ammo or on cooldown
+        }
     }
+    else if (activeWeapon == 1)
+    {
+       
+        if (weapon->shoot())
+        {
+            weapon->spawnBullet(xSpawn, ySpawn, direction);
+            
+        }
+    }
+
 }
 
 void Player::drawBullets(RenderWindow& window, int offset)
 {
-    if (bulletCount <= 0) return;
 
-    for (int i = 0; i < bulletCount; i++)
+    if (pistol->bulletCount <= 0 &&weapon!=nullptr&& weapon->bulletCount <= 0)
     {
-        if (bullets[i] == nullptr || bullets[i]->getActive() == false) continue;
-        bullets[i]->draw(window, offset);
+        return;
     }
+
+    for (int i = 0; i < pistol->bulletCount; i++)
+    {
+        if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false)
+            continue;
+        pistol->bullets[i]->draw(window, offset);
+
+    }
+    if (weapon == nullptr)
+        return;
+    for (int j = 0; j < weapon->bulletCount; j++)
+    {
+        if (weapon->bullets[j] == nullptr || weapon->bullets[j]->getActive() == false)
+            continue;
+        weapon->bullets[j]->draw(window, offset);
+    }
+    
+
 }
 void Player::updateBulltes()
 {
-    if (bulletCount <= 0) return;
+    if (pistol->bulletCount <= 0 && weapon!=nullptr&&weapon->bulletCount <= 0)
+    {
+        return;
+    }
 
-    for (int i = 0; i < bulletCount; i++)
+    for (int i = 0; i < pistol->bulletCount; i++)
     {   
-        if (bullets[i] == nullptr || bullets[i]->getActive() == false) continue;
-        bullets[i]->update();
+        if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false) continue;
+        pistol->bullets[i]->update();
+    }
+    if (weapon == nullptr)
+        return;
+    for (int i = 0; i < weapon->bulletCount; i++)
+    {   
+        if (weapon->bullets[i] == nullptr || weapon->bullets[i]->getActive() == false) continue;
+        weapon->bullets[i]->update();
     }
 } 
 void Player::update(float MouseX, float MouseY, int offset)
 {
     //upward collision
 
-    x += velocityX;
-    y += velocityY;
+   x += velocityX;
+   /*  y += velocityY;*/
     velocityX *= 0.9f;
 
     if (velocityX > -0.5f && velocityX < 0.5f)
@@ -259,11 +316,11 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
 {
     float offset_y = y;
     offset_y += velocityY;
-    int Pheight = getHeight();
-    int Pwidth = getWidth();
+   // int Pheight = getHeight();
+   // int Pwidth = getWidth();
 
-    int bottomRow = (int)(offset_y + Pheight) / cell_size;
-    int midCol = (int)(x + Pwidth / 2) / cell_size;
+    int bottomRow = (int)(offset_y + pHeight) / cell_size;
+    int midCol = (int)(x + pWidth / 2) / cell_size;
 
     if (bottomRow >= height) bottomRow = height - 1;
     if (bottomRow < 0)          bottomRow = 0;
@@ -271,7 +328,7 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
     char bottom_mid_down = lvl[bottomRow][midCol];  // now safe to access
 
     int top_mid_row = (int)(offset_y / cell_size);
-    int top_mid_col = (int)(x + Pwidth / 2) / cell_size;
+    int top_mid_col = (int)(x + pWidth / 2) / cell_size;
 
     if (top_mid_row < 0) top_mid_row = 0;
     if (top_mid_row >= height)  top_mid_row = height - 1;
@@ -281,8 +338,8 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
     if (bottom_mid_down == 'g' || bottom_mid_down == 'd')
     {
         onGround = true;
-        int block = ((int)(offset_y + Pheight) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
-        float targetblock = block - Pheight;
+        int block = ((int)(offset_y + pHeight) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+        float targetblock = block - pHeight;
         y += (targetblock - y) * 0.2;
         velocityY = 0;
     }
@@ -304,7 +361,7 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
     if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
     {
         int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
-        y = roofblock; // move players top to the bottom edge of roof tile
+        y -= (roofblock-y)*0.2; // move players top to the bottom edge of roof tile
         velocityY = 0;  // stop it from goin up
     }
 

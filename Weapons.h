@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include"metalSlug.h"
+#include"bullet.h"
 using namespace sf;
 void strCpy(const char* name, char arr[])
 {
@@ -53,10 +54,14 @@ public:
     float fireRate = 4;
     int damageperBullet = 3;
     Clock shootTracker;
+    bullet** bullets;
+    int bulletCount = 0;
+    bool firstShoot = 0;
     //defaults for pistol
     fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
         , Weapon(type)
     {
+        bulletCount = 0;
     }
 
 
@@ -65,31 +70,50 @@ public:
         ammoCount = maxAmmo;
 
     }
+    virtual void spawnBullet(float xx, float yy, int dir) = 0;
     virtual bool shoot()
     {
-        static bool firstShoot = true;
+
+        if (ammoCount <= 0)
+            return 0;
+
+
         if (firstShoot)
         {
             shootTracker.restart();
             firstShoot = false;
 
             if (strCmp(weaponType, "Pistol"))
-                ammoCount++;
+            {
+                if (bulletCount == ammoCount - 3)
+                {
+                    bulletCount = 10;
+                    //then cleanup all but last ten bullets.
+                }
+            }
 
             ammoCount--;
+            firstShoot = false;
             return 1;
 
         }
         Time t = shootTracker.getElapsedTime();
-        if (t.asMilliseconds() < (100 / fireRate))
+        if (t.asMilliseconds() < (1000 / (fireRate)))
         {
             return 0;
         }
 
         if (strCmp(weaponType, "Pistol"))
-            ammoCount++;
+        {
+            if (bulletCount == ammoCount - 3)
+            {
+                bulletCount = 10;
+                //then cleanup all but last ten bullets.
+            }
+        }
         ammoCount--;
         shootTracker.restart();
+  
         return 1;
     }
 };
@@ -102,8 +126,19 @@ public:
 
     Pistol() :fireArms(100000, 4, 3, "Pistol") {
 
+        bullets = new bullet*[ammoCount];
+        for (int i = 0; i < ammoCount; i++)
+        {
+            bullets[i] = nullptr;
+        }
     }
+    virtual void spawnBullet(float xx, float yy, int dir) override
+    {
+     bullets[bulletCount] = new pistolBullet(xx, yy, dir);
+     bullets[bulletCount]->setActive(true);
+     bulletCount++;
 
+    }
 
 };
 class HMG :public fireArms
@@ -111,7 +146,18 @@ class HMG :public fireArms
 public:
     HMG() :fireArms(100, 8, 3,"HMG") {
 
+        bullets = new bullet * [ammoCount];
+        for (int i = 0; i < ammoCount; i++)
+        {
+            bullets[i] = nullptr;
+        }
+    }
+    virtual void spawnBullet(float xx, float yy, int dir) override
+    {
+  /*      bullets[bulletCount] = new (xx, yy, dir);
+        bullets[bulletCount]->setActive(true);*/
 
+        bulletCount++;
     }
 };
 class RocketLauncher :public fireArms
@@ -119,7 +165,18 @@ class RocketLauncher :public fireArms
 public:
     RocketLauncher() :fireArms(5, 0.5, 5, "RocketLauncher")
     {
+        bullets = new bullet * [ammoCount];
+        for (int i = 0; i < ammoCount; i++)
+        {
+            bullets[i] = nullptr;
+        }
+    }
+    virtual void spawnBullet(float xx, float yy, int dir) override
+    {
+             bullets[bulletCount] = new rocketBullet(xx, yy, dir);
+              bullets[bulletCount]->setActive(true);
 
+              bulletCount++;
     }
                       
 };
@@ -131,7 +188,16 @@ public:
     //if 2 hp per second, then 1 per half second
     FlameShot() :fireArms(125, 50, 1, "FlameShot")
     {
+        bullets = new bullet * [ammoCount];
+        for (int i = 0; i < ammoCount; i++)
+        {
+            bullets[i] = nullptr;
+        }
 
+    }
+    virtual void spawnBullet(float xx, float yy, int dir) override {
+        //flamebullet needed before implementation
+        bulletCount++;
     }
 };
 
@@ -141,7 +207,16 @@ public:
 
     LaserGun() :fireArms(4, 0.5, 1000, "LaserGun")
     {
-
+        bullets = new bullet * [ammoCount];
+        for (int i = 0; i < ammoCount; i++)
+        {
+            bullets[i] = nullptr;
+        }
+    }
+    virtual void spawnBullet(float xx, float yy, int dir) override
+    {
+        bulletCount++;
+        //no bullet yet
     }
 };
 

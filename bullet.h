@@ -67,7 +67,13 @@ public:
 	void update() override
 	{
 		x += speedX;
-		if (x < 0 || x>1601) active = false;
+		if (x < 0 || x>110*64) active = false;
+
+		if (y < 0 || y>14 * 64)
+		    active = false;
+
+		//both of the above r based on magic numbers so remember to change these if we ever change width or height
+
 		speedY += 0.005f;
 		y += speedY;
 	}

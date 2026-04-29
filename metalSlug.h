@@ -159,6 +159,10 @@ void metalSlug::run()
     Event ev;
     while (window.isOpen())
     {
+        bool shoot = 0;
+
+
+
         while (window.pollEvent(ev))
         {
             if (ev.type == Event::Closed)
@@ -186,26 +190,32 @@ void metalSlug::run()
         }
         if (Keyboard::isKeyPressed(Keyboard::Space))
         {
-            players[currentPlayer]->shootBullets();
-            while (Keyboard::isKeyPressed(Keyboard::Space))
-            {
-                //do nothing
-            }
+            shoot = true;
         }
+
+
+        window.clear();
+
         applyGravity(lvl, cell_size, height, width);
 
 
-        if (upCollide(players[currentPlayer]->getX(), players[currentPlayer]->getY(), players[currentPlayer]->getvelX(), players[currentPlayer]->getvelY(), players[currentPlayer]->getWidth(), players[currentPlayer]->getHeight()))
+                   
+       if (shoot)
+       {
+         players[currentPlayer]->shootBullets();
+       }
+
+    /*   if (upCollide(players[currentPlayer]->getX(), players[currentPlayer]->getY(), players[currentPlayer]->getvelX(), players[currentPlayer]->getvelY(), players[currentPlayer]->getWidth(), players[currentPlayer]->getHeight()))
         {
             players[currentPlayer]->setVelY(0);
-        }
-
-        updateWorld();
-
-        window.clear();
+        }*/
         offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
-
+        updateWorld();
         drawWorld(window, offset);
+
+   
+   
+
 
         window.display();
     }
@@ -251,13 +261,13 @@ void metalSlug::drawTiles()
                 continue;
             if (lvl[i][j + offset / cell_size] == 'g')
             {
-                wallSprite1.setPosition(j * cell_size, i * cell_size);
+                wallSprite1.setPosition(j * cell_size-offset%cell_size, i * cell_size);
                 window.draw(wallSprite1);
             }
             else if (lvl[i][j + offset / cell_size] == 'd')
             {
 
-                wallSprite2.setPosition(j * cell_size, i * cell_size);
+                wallSprite2.setPosition(j * cell_size - offset % cell_size, i * cell_size);
                 window.draw(wallSprite2);
 
             }
