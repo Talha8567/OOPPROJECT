@@ -33,10 +33,12 @@ protected:
     int direction; //1 for right, 2 for left
     int aimDir;
     bool moving;
-
+    float degrees;
     int activeWeapon = 0;
     fireArms* weapon;
     Pistol* pistol;
+    Grenade** grenades;
+    int grenadeCount = 0;
 
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 public:
@@ -75,7 +77,8 @@ public:
         pHeight = playerTexture.getSize().y * 0.2f;
         activeWeapon = 0;//for pistol 1 for Weapon and 2 for knife
 
-
+        grenades = nullptr;
+        grenadeCount = 0;
         weapon = nullptr;
         pistol = new Pistol();
 /*        bulletCount = 0;
@@ -133,25 +136,48 @@ public:
     void shootBullets();
     void updateBulltes();
     void drawBullets(RenderWindow& window, int offset);
+    void throwGrenade();
+    void drawAndUpdateGrenade(RenderWindow& window, int offset);
 };
 
+void Player::throwGrenade()
+{
+    if (grenades == nullptr)
+    {
+        return;
+    }
+
+    float xSpawn = x + pWidth / 2;
+    float ySpawn = y + pHeight / 2;
+    
+    for (int i = 0; i < grenadeCount; i++)
+    {
+        if (grenades[i]->active == false)
+        {
+            grenades[i]->throwGrenade(xSpawn, ySpawn, degrees);
+            return;
+        }
+
+    }
+}
 void Player::shootBullets()
 {   
+
+    float bulletSpeed = 34;
     float xSpawn = 0, ySpawn = 0;
-    ySpawn = y;
+    ySpawn = y+pHeight/3;
     xSpawn = x + pWidth / 2;
-/*    if (bulletCount < 100)
-    {
-        bullets[bulletCount] = new pistolBullet(xSpawn, ySpawn, direction);
-        bullets[bulletCount]->setActive(true);
-        bulletCount++;
-    }*/
+
+    float rad = degrees * (3.1415927f / 180.0f);
+    float velX = -bulletSpeed*cos(rad);
+    float velY = bulletSpeed* -sin(rad);
+
 
     if (activeWeapon==0)
     {
         if (pistol->shoot())
         {
-            pistol->spawnBullet(xSpawn, ySpawn, direction);
+            pistol->spawnBullet(xSpawn, ySpawn, direction,velX,velY);
         }
         else
         {
@@ -163,10 +189,26 @@ void Player::shootBullets()
        
         if (weapon->shoot())
         {
-            weapon->spawnBullet(xSpawn, ySpawn, direction);
+            weapon->spawnBullet(xSpawn, ySpawn, direction,velX,velY);
             
         }
     }
+
+}
+void Player::drawAndUpdateGrenade(RenderWindow& window,int offset) {
+    if (grenades == nullptr)
+        return;
+
+    for (int i = 0; i < grenadeCount; i++)
+    {
+        if (grenades[i]->active == false)
+            continue;
+        grenades[i]->update();
+        grenades[i]->draw(window,offset);
+
+    }
+
+
 
 }
 
@@ -215,6 +257,7 @@ void Player::updateBulltes()
         if (weapon->bullets[i] == nullptr || weapon->bullets[i]->getActive() == false) continue;
         weapon->bullets[i]->update();
     }
+
 } 
 void Player::update(float MouseX, float MouseY, int offset)
 {
@@ -414,6 +457,7 @@ public:
 
     void update(float MouseX,float MouseY,int offset) override
     {
+        float angle = updateAim(MouseX, MouseY, offset);
         Player::update(MouseX,MouseY,offset);
 
         if (moving)
@@ -452,7 +496,7 @@ public:
         upperSize*= topSprite.getScale().y;
         lowerSize*= playerSprite.getScale().y;
 
-        //pHeight = upperSize + lowerSize;
+        pHeight = upperSize + lowerSize-65;
         //should i do this?
        
 
@@ -506,6 +550,7 @@ public:
 
     void update(float MouseX,float MouseY,int offset) override
     {
+        float angle = updateAim(MouseX, MouseY, offset);
         Player::update(MouseX,MouseY, offset);
 
         if (moving)
@@ -519,21 +564,31 @@ public:
                     currentFrameLegs = 0;
             }
         }
-
+        float upperSize = 0;
+        float lowerSize = 0;
         if (direction == 1)
         {
             playerSprite.setTexture(tarma_movingRightLegs);
             playerSprite.setTextureRect(IntRect(tarma_frameXLegsRight[currentFrameLegs], 0, tarma_widthLegsRight[currentFrameLegs], tarma_frameHeightLegs));
             topSprite.setTexture(tarma_movingRightTop);
+            upperSize += tarma_movingRightTop.getSize().y;
+            lowerSize += tarma_frameHeightLegs;
         }
         else
         {
             playerSprite.setTexture(tarma_movingLeftLegs);
             playerSprite.setTextureRect(IntRect(tarma_frameXLegsLeft[currentFrameLegs], 0, tarma_widthLegsLeft[currentFrameLegs], tarma_frameHeightLegs));
             topSprite.setTexture(tarma_movingLeftTop);
+            upperSize += tarma_movingRightTop.getSize().y;
+            lowerSize += tarma_frameHeightLegs;
+        
         }
         playerSprite.setScale(3.3f, 3.3f);
         topSprite.setScale(3.0f, 3.0f);
+        upperSize *= topSprite.getScale().y;
+        lowerSize *= playerSprite.getScale().y;
+
+        pHeight = upperSize + lowerSize - 85;
     }
 
     void draw(RenderWindow& window, int offset) override
@@ -807,7 +862,7 @@ public:
 float Player::updateAim(float mouseX, float mouseY,int offset)
 {
     float run = (x-offset + pWidth / 2) - mouseX;
-    float rise = (y -25) - mouseY;
+    float rise = (y +pHeight/3) - mouseY;
 
 
 
@@ -822,7 +877,7 @@ float Player::updateAim(float mouseX, float mouseY,int offset)
 
     float angle = atan2(rise, run);
 
-    float degrees = angle * (180.0f / 3.1415927);
+     degrees = angle * (180.0f / 3.1415927);
 
    /* if (run <= 0)
     {

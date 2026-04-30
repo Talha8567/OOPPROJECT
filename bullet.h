@@ -58,8 +58,8 @@ void bullet::setActive(bool val)
 class pistolBullet : public bullet
 {
 public:
-	pistolBullet(float xx, float yy, int dir)
-		: bullet(xx, yy, true, 1, dir == 1 ? 5.0f : -5.0f, 0, dir)
+	pistolBullet(float xx, float yy, int dir,float speedX,float speedY)
+		: bullet(xx, yy, true, 1, speedX, speedY, dir)
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
@@ -74,7 +74,7 @@ public:
 
 		//both of the above r based on magic numbers so remember to change these if we ever change width or height
 
-		speedY += 0.005f;
+		speedY += 0.00005f;
 		y += speedY;
 	}
 
@@ -122,7 +122,7 @@ public:
 	}
 };
 
-class grenade :public bullet
+/*class grenade :public bullet
 {
 public:
 	grenade(float xx, float yy, int direction)
@@ -144,4 +144,4 @@ public:
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);
 	}
-};
+};*/

@@ -70,7 +70,7 @@ public:
         ammoCount = maxAmmo;
 
     }
-    virtual void spawnBullet(float xx, float yy, int dir) = 0;
+    virtual void spawnBullet(float xx, float yy, int dir,float sX,float sY) = 0;
     virtual bool shoot()
     {
 
@@ -132,9 +132,9 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir) override
+    virtual void spawnBullet(float xx, float yy, int dir,float velX,float velY) override
     {
-     bullets[bulletCount] = new pistolBullet(xx, yy, dir);
+     bullets[bulletCount] = new pistolBullet(xx, yy, dir,velX,velY);
      bullets[bulletCount]->setActive(true);
      bulletCount++;
 
@@ -152,7 +152,7 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir) override
+    virtual void spawnBullet(float xx, float yy, int dir,float speedX,float speedY) override
     {
   /*      bullets[bulletCount] = new (xx, yy, dir);
         bullets[bulletCount]->setActive(true);*/
@@ -171,7 +171,7 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir) override
+    virtual void spawnBullet(float xx, float yy, int dir,float speedX, float speedY) override
     {
              bullets[bulletCount] = new rocketBullet(xx, yy, dir);
               bullets[bulletCount]->setActive(true);
@@ -195,7 +195,7 @@ public:
         }
 
     }
-    virtual void spawnBullet(float xx, float yy, int dir) override {
+    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY) override {
         //flamebullet needed before implementation
         bulletCount++;
     }
@@ -213,7 +213,7 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir) override
+    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY) override
     {
         bulletCount++;
         //no bullet yet
@@ -226,6 +226,8 @@ public:
     int blastRadius = 3;
     int damage = 5;
     bool active = 0;
+    Texture texR;
+    Sprite grenadeSprite;
     float x=0, y=0, velocityX=0, velocityY=0, accX=0, accY=0;
     void throwGrenade(float iniX, float iniY, float angle)
     {
@@ -237,14 +239,17 @@ public:
         //angle is in degrees(probably)
 
 
-        float rad = (angle / 3.1415927) * 180;
-        velocityX=5 * cos(rad);
-        velocityY= - 5 * sin(rad);//negative because we want it go upwards
+        float rad = (angle)* (3.1415927/180.f );
+        velocityX=- 23 * cos(rad);
+        velocityY= - 23 * sin(rad);//negative because we want it go upwards
 
         //initial velocity through components
         accX = 0;
-        accY =2;  
+        accY =0.02f;  
         //tweak this value it is supposed to represent gravity in projectile motion
+
+        texR.loadFromFile("Sprites\\ammoSprites\\grenadeSprite.png");
+        grenadeSprite.setTexture(texR);
 
 
 
@@ -254,17 +259,20 @@ public:
     {
 
     }
-    void update()
+    void update() 
     {
-        velocityX += accX;//is zero
-        velocityY += accY;//is gravity
+        x += velocityX;
 
-        if (velocityY > 6)
-            velocityY = 6;
+        if (x < 0 || x>110*64) active = false;
 
-
-
-
+        velocityY += 0.2f;
+        y += velocityY;
+    }
+    void draw(RenderWindow& window, int offset)
+    {
+        grenadeSprite.setPosition(x - offset, y);
+        grenadeSprite.setScale(0.1f, 0.1f);
+        window.draw(grenadeSprite);
     }
     Grenade(const char* type="Grenade") :blastRadius(3), damage(5), Weapon(type)
     {

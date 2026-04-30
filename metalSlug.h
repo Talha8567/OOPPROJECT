@@ -132,6 +132,7 @@ void metalSlug::updateWorld()
     players[currentPlayer]->update(MouseX,MouseY,offset);
 
     players[currentPlayer]->updateBulltes();
+    players[currentPlayer]->drawAndUpdateGrenade(window,offset);
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset)
