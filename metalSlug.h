@@ -89,11 +89,11 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     }
 
     // wall to walk into from the right
-    for (int j = height - 4; j < height - 2; j++)
+    for (int j = height - 3; j < height - 2; j++)
         lvl[j][20] = 'g';
 
     // wall to walk into from the left
-    for (int j = height - 4; j < height - 2; j++)
+    for (int j = height - 3; j < height - 2; j++)
         lvl[j][30] = 'g';
 
     // gap between walls - player should be able to walk through

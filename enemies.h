@@ -85,88 +85,106 @@ class RebelSoldier : public infantry
 private:
     bool canShoot = 0;
     Pistol* pistol;
-    Texture spriteSheet;
+    Texture spriteSheetRight;
+	Texture spriteSheetLeft;
     IntRect rebelSoldier;
     Sprite rebelSoldierSprite;
-    int frameCoords[12] = {2,39,79,125,168,209,247,285,326,369,409,448};
-    int frameWidths[12] = {35,39,45,43,41,36,36,39,41,39,40,38};
+	int pixelCoordsX[12] = {0, 38, 78, 119, 162, 203,240, 279, 319, 365, 410, 450};
+	int frameWidths[12] = {35,37,38,40,38,34,36,37,43,42,37,34};
+	int frameWidthsLeft[12] = { 34,37,42,43,37,36,34,38,40,38,37,35 };
+	int pixelCoordsXLeft[12] = { 0, 37, 77, 122, 168, 208, 247, 284, 325, 365, 406, 446 };
     int frameCount = 12;
+	int frameHeight = 37;
     int direction = 0;
+	int currentFrame = 0;
+	int frameSpeed = 0;
+	int framesPerLoop = 8;
 public:
 	RebelSoldier(float xx = 0, float yy = 0) :
 		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0),canShoot(0)
 	{
+		spriteSheetRight.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
+		spriteSheetLeft.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");	
+		rebelSoldierSprite.setTexture(spriteSheetRight);
+		rebelSoldier.top = 42; 
+		rebelSoldier.left = 0;
+		rebelSoldier.height = 40;
+		rebelSoldierSprite.setScale(1.5f, 1.5f);
 
-	    rebelSoldierSprite.setTexture(spriteSheet);
-	    rebelSoldier.top = 42;
-	    rebelSoldier.left = 4;
-	    rebelSoldier.width = 482;
-	    rebelSoldier.height = 40;
-	    rebelSoldierSprite.setTextureRect(rebelSoldier);
-
-
-	    rebelSoldierSprite.setScale(1.5f,1.5f);
-
-	    frameCount = 12;
-	    //4 ,42
-	    //482,40
-	    //12
-	    spriteSheet.loadFromFile("Sprites\\Enemies\\Rebel Soldier.png");
 		strCpy("RebelSoldier", type);
 		pistol = new Pistol();
 	}
-	void move(float playerX,float playerY,char** lvl) override {
+	void move(float playerX,float playerY,char** lvl) override 
+	{
+		if (playerX > x) direction = 1;
+		else direction = 2;
 
-	    if (playerX - x)
-		   direction = 1;
-	    else direction = 2;
 
+		float dist = playerX - x;
+		if (dist == 0) return;
 
-	    float dist = playerX - x;
+		float absDist = (dist < 0) ? -dist : dist;
+	  
+	   canShoot = absDist < 300;
 
-	   float absDist= (dist) ? -(dist) : (dist);
+	   if (canShoot) {
+		   velocityX = 0;
+		   return;
+	   }
 
-	   
-	   if (canShoot=absDist < 1600 / 3)
-		  return; //shoot only dont move closer (in range)
-	
-	   int multiplier = 1;
-	   if (dist < 0)
-		  multiplier = -1;
+	   int multiplier = (dist < 0) ? -1 : 1;
 
 	   velocityX = speed * multiplier;
 
-	   
-	   char top_right = lvl[int(x+width+velocityX)/64][int(y)/64];
-	   char top_left = lvl[int(x + velocityX) / 64][int(y) / 64];
-	   char mid_right = lvl[int(x + width + velocityX) / 64][int(y + height / 2) / 64];
-	   char mid_left = lvl[int(x + velocityX) / 64][int(y + height / 2) / 64];
-	   char bottom_right = lvl[int(x + width + velocityX) / 64][int(y + height) / 64];
-	   char bottom_left = lvl[int(x + velocityX) / 64][int(y + height) / 64];
+	   char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
+	   char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+	   char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
+	   char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
+	   char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
+	   char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
 
 
 	   if (velocityX < 0)
 	   {
-		  if ((top_left == 'a') && (mid_left == 'a') && (bottom_left == 'a'))
-		  {
-			 velocityX = 0;
-		  }
-		  
+		   bool wall;
+		   if (top_left != 'a' || mid_left != 'a')
+			   wall = true;
+		   else wall = false;
+
+		   if (wall)
+		   {
+			   char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+			   if (above == 'a' && onGround)
+			   {
+				   velocityY = -10; //to jump off the block
+			   }
+			   else
+			   {
+				   velocityX = 0;
+			   }
+		   }
 	   }
 	   else if (velocityX > 0)
 	   {
-		  if ((top_right == 'a') && (mid_right == 'a') && (bottom_right == 'a'))
-		  {
-			 velocityX = 0;
-		  }
+		   bool wall = (top_right != 'a') || (mid_right != 'a');
+
+		   if (wall)
+		   {
+			   char above = lvl[int(y - 20) / 64][int(x + width) / 64];
+			   if (above == 'a' && onGround)
+			   {
+				   velocityY = -10; //to jump off the block
+			   }
+			   else
+			   {
+				   velocityX = 0;
+			   }
+		   }
 	   }
-	
-	   x += velocityX;
-
-
-
+	   x += velocityX;	
 	}
-	void attack(float playerX,float playerY) override {
+	void attack(float playerX,float playerY) override 
+	{
 
 	    if (playerX - x)
 		   direction = 1;
@@ -202,89 +220,64 @@ public:
 
 		   }
 		   else canShoot = false;
-
-
 	    }
 
 	    if (canShoot == false)
 		   return;
 
-	    
 	    float velX = 40 * cos(rad);
 	    float velY = 40 * sin(rad);
 
 	    if (pistol->shoot())
 	    {
 		   pistol->spawnBullet(x, y, (playerX - x > 0), velX, velY, 0);
-
-
 	    }
-
-	    
-
-
 	}
-	void updateAndDraw(RenderWindow& window,float playerX,float playerY,char** lvl, int offset)
+	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset)
 	{
-	    move(playerX, playerY, lvl);
-	    attack(playerX, playerY);
+		move(playerX, playerY, lvl);
+		attack(playerX, playerY);
 
+		if (playerX > x) direction = 1;
+		else direction = 2;
 
-	    float absScaleLower = (rebelSoldierSprite.getScale().x < 0) ? -rebelSoldierSprite.getScale().x : rebelSoldierSprite.getScale().x;
-	    float absScaleUpper = (rebelSoldierSprite.getScale().x < 0) ? -rebelSoldierSprite.getScale().x : rebelSoldierSprite.getScale().x;
+		bool moving;
 
+		if (velocityX > -0.5f && velocityX < 0.5f)
+			moving = false;
+		else moving = true;
 
-	    int frameOffset = 0;
-	    if (direction==2)
-	    {
-		   //if towards left, mirror across y axis 
-		 //  frameOffset = lowerFrameWidth;
-		   rebelSoldierSprite.setScale(-absScaleLower, rebelSoldierSprite.getScale().y);
-		   
-	    }
-	    else if (direction==1)
-	    {
+		if (moving)
+		{
+			frameSpeed++;
 
-		   rebelSoldierSprite.setScale(absScaleLower, rebelSoldierSprite.getScale().y);
-	
+			if (frameSpeed >= framesPerLoop)
+			{
+				frameSpeed = 0;
+				currentFrame++;
 
-
-	    }
-
-
-
-	    static int count = 0;
-
-
-	    int controlSpeed = 6;
-	    int multiplier = (count / controlSpeed) % frameCount;
-
-	    bool moving = 1;
-	    if (velocityX < 0.5 && velocityX>0.5)
-	    {
-		   moving = 0;
-	    }
-	    if(moving)
-	    rebelSoldierSprite.setTextureRect(IntRect(frameCoords[multiplier] + frameOffset, rebelSoldier.top, frameWidths[multiplier], rebelSoldier.height));
-
-	    if (moving)
-		   count++;
-	    if (count >= 12 * 5)
-		   count = 0;
-
-	    if (!moving)
-	    {
-		   rebelSoldierSprite.setTextureRect(IntRect(49, 297, 49, 40));
-	    }
-
-
-	    width = frameWidths[multiplier]*rebelSoldierSprite.getScale().x;
-	    height = rebelSoldier.height * rebelSoldierSprite.getScale().y;
-
-	    //49,297
-	    rebelSoldierSprite.setPosition(x - offset, y);
-	    window.draw(rebelSoldierSprite);
-	    
+				if (currentFrame >= frameCount)
+					currentFrame = 0;
+			}
+		}
+		else
+		{
+			currentFrame = 0; 
+		}
+		if (direction == 1)
+		{
+			rebelSoldierSprite.setTexture(spriteSheetRight);
+			rebelSoldierSprite.setTextureRect(IntRect(pixelCoordsX[currentFrame],0,frameWidths[currentFrame],frameHeight));
+		}
+		else if(direction == 2)
+		{
+			rebelSoldierSprite.setTexture(spriteSheetLeft);
+			rebelSoldierSprite.setTextureRect(IntRect(pixelCoordsXLeft[currentFrame] ,0,frameWidthsLeft[currentFrame] ,frameHeight));
+		}
+		rebelSoldierSprite.setScale(2.5f, 2.5f);
+		width = frameWidths[currentFrame] * rebelSoldierSprite.getScale().x;
+		height = frameHeight * rebelSoldierSprite.getScale().y;
+		rebelSoldierSprite.setPosition(x - offset, y);window.draw(rebelSoldierSprite);
 	}
 
 	void gravity(char** lvl, int cell_size)override
