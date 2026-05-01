@@ -8,7 +8,7 @@
 #include "player.h"
 #include "menu.h"
 #include "Weapons.h"
-
+#include"enemies.h"
 using namespace std;
 using namespace sf;
 
@@ -32,6 +32,7 @@ private:
     Sprite bgSprite2;
     Texture bgDirt1;
     Texture bgPlains1;
+    enemies* enemies;
     int screenOffset = 0;
     int screen_x = 1600;
     int screen_y = 900;
@@ -119,11 +120,14 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     music.setLoop(true);
     offset = 0;*/
 
+
+    enemies = new RebelSoldier(6 * 64, 7 * 64);
 }
 
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
     players[currentPlayer]->gravity(lvl, cell_size, height, width);
+    enemies->gravity(lvl, cell_size);
 }
 
 void metalSlug::updateWorld()
@@ -133,6 +137,9 @@ void metalSlug::updateWorld()
 
     players[currentPlayer]->updateBulltes();
     players[currentPlayer]->drawAndUpdateGrenade(window,offset);
+
+    enemies->gravity(lvl, cell_size);
+
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset)
@@ -143,7 +150,9 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
 
    // players[currentPlayer]->updateAim(MouseX, MouseY,offset);
     players[currentPlayer]->draw(window, offset);
+    enemies->updateAndDraw(window,players[currentPlayer]->getX(), players[currentPlayer]->getY(), lvl,offset);
     players[currentPlayer]->drawBullets(window, offset);
+
 }
 
 void metalSlug::run()
@@ -158,6 +167,11 @@ void metalSlug::run()
     }
 
     Event ev;
+  
+  
+
+
+
     while (window.isOpen())
     {
         bool shoot = 0;

@@ -177,19 +177,19 @@ void Player::shootBullets()
     {
         if (pistol->shoot())
         {
-            pistol->spawnBullet(xSpawn, ySpawn, direction,velX,velY);
+            pistol->spawnBullet(xSpawn, ySpawn, direction,velX,velY,true);
         }
         else
         {
             //well it failed to shoot; either no ammo or on cooldown
         }
     }
-    else if (activeWeapon == 1)
+    else if (activeWeapon == 1)//the last "true"s are for telling the bullet its friendly(useful for collision)
     {
        
         if (weapon->shoot())
         {
-            weapon->spawnBullet(xSpawn, ySpawn, direction,velX,velY);
+            weapon->spawnBullet(xSpawn, ySpawn, direction,velX,velY,true);
             
         }
     }

@@ -16,9 +16,10 @@ protected:
 	float damage;
 	float speedX;
 	float speedY;
+	bool friendly;
 public:	
-	bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir=1) 
-		: x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir) { }
+    bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1)
+	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly) {}
 
 	float getX();
 	float getY();
@@ -58,8 +59,8 @@ void bullet::setActive(bool val)
 class pistolBullet : public bullet
 {
 public:
-	pistolBullet(float xx, float yy, int dir,float speedX,float speedY)
-		: bullet(xx, yy, true, 1, speedX, speedY, dir)
+	pistolBullet(float xx, float yy, int dir,float speedX,float speedY,bool friendly)
+		: bullet(xx, yy, true, 1, speedX, speedY, dir,friendly)
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
@@ -96,8 +97,8 @@ public:
 class rocketBullet : public bullet
 {
 public:
-	rocketBullet(float xx, float yy, int direction)
-		: bullet(xx, yy, true, 50, direction == 1 ? 6.0f : -6.0f, -8.0f, direction)
+	rocketBullet(float xx, float yy, int direction,bool friendly)
+		: bullet(xx, yy, true, 50, direction == 1 ? 6.0f : -6.0f, -8.0f, direction,friendly)
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\rocketSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\rocketSpriteLeft.png");

@@ -70,7 +70,7 @@ public:
         ammoCount = maxAmmo;
 
     }
-    virtual void spawnBullet(float xx, float yy, int dir,float sX,float sY) = 0;
+    virtual void spawnBullet(float xx, float yy, int dir,float sX,float sY,bool friendly) = 0;
     virtual bool shoot()
     {
 
@@ -132,9 +132,9 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir,float velX,float velY) override
+    virtual void spawnBullet(float xx, float yy, int dir,float velX,float velY,bool friendly) override
     {
-     bullets[bulletCount] = new pistolBullet(xx, yy, dir,velX,velY);
+     bullets[bulletCount] = new pistolBullet(xx, yy, dir,velX,velY,friendly);
      bullets[bulletCount]->setActive(true);
      bulletCount++;
 
@@ -152,7 +152,7 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir,float speedX,float speedY) override
+    virtual void spawnBullet(float xx, float yy, int dir,float speedX,float speedY, bool friendly) override
     {
   /*      bullets[bulletCount] = new (xx, yy, dir);
         bullets[bulletCount]->setActive(true);*/
@@ -171,9 +171,9 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir,float speedX, float speedY) override
+    virtual void spawnBullet(float xx, float yy, int dir,float speedX, float speedY, bool friendly) override
     {
-             bullets[bulletCount] = new rocketBullet(xx, yy, dir);
+             bullets[bulletCount] = new rocketBullet(xx, yy, dir,friendly);
               bullets[bulletCount]->setActive(true);
 
               bulletCount++;
@@ -195,7 +195,7 @@ public:
         }
 
     }
-    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY) override {
+    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override {
         //flamebullet needed before implementation
         bulletCount++;
     }
@@ -213,7 +213,7 @@ public:
             bullets[i] = nullptr;
         }
     }
-    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY) override
+    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override
     {
         bulletCount++;
         //no bullet yet
