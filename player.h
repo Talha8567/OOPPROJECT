@@ -364,11 +364,19 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
 
     int bottomRow = (int)(offset_y + pHeight) / cell_size;
     int midCol = (int)(x + pWidth / 2) / cell_size;
+    int leftCol = (int)(x) / cell_size;
+    int rightCol = (int)(x + pWidth) / cell_size;
 
     if (bottomRow >= height) bottomRow = height - 1;
-    if (bottomRow < 0)          bottomRow = 0;
+    if (bottomRow < 0)       bottomRow = 0;
+    if (leftCol >= width)   leftCol = width - 1;
+    if (leftCol < 0)        leftCol = 0;
+    if (rightCol >= width)   rightCol = width - 1;
+    if (rightCol < 0)        rightCol = 0;
 
-    char bottom_mid_down = lvl[bottomRow][midCol];  // now safe to access
+    char bottom_mid_down = lvl[bottomRow][midCol];
+    char bottom_left_down = lvl[bottomRow][leftCol];
+    char bottom_right_down = lvl[bottomRow][rightCol];
 
     int top_mid_row = (int)(offset_y / cell_size);
     int top_mid_col = (int)(x + pWidth / 2) / cell_size;
@@ -377,8 +385,7 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
     if (top_mid_row >= height)  top_mid_row = height - 1;
 
     char top_mid = lvl[top_mid_row][top_mid_col];
-
-    if (bottom_mid_down == 'g' || bottom_mid_down == 'd')
+    if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
     {
         onGround = true;
         int block = ((int)(offset_y + pHeight) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
