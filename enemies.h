@@ -186,38 +186,38 @@ public:
 	void attack(float playerX,float playerY) override 
 	{
 
-	    if (playerX - x)
+	    if (playerX - x > 0)
 		   direction = 1;
 	    else direction = 2;
 
 
 	    if (!canShoot)
 		   return;
-	
-		 //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
-	    double dx = (x+width/2) - playerX;
-	    double dy = (y+height/4) - playerY;
 
+	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
+	    double dx = playerX - (x + width / 2);
+	    double dy = playerY - (y + height / 2);
+	    //playerY is actually playerY+height/2
 	    //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
-	    
+
 	    //flip sign of dy
-	    double rad = atan2(-dy, dx);
-	    double degree=rad*( 180.f / 3.1415927f);
-	    if(dx>0)
+	    double rad = atan2(dy, dx);
+	    double degree = rad * (180.f / 3.1415927f);
+	    if (dx > 0)
 	    {
-		   if ((degree > 0 && degree < 45) || degree>360-45)
+		   if ((degree > -45 && degree < 45))
 		   {
 			  canShoot = true;
-
+			  direction = 1;
 		   }
 		   else canShoot = false;
 	    }
 	    else if (dx < 0)
 	    {
-		   if ((degree < 180 + 45 && degree>180 - 45))
+		   if ((degree > 180 - 45 || degree < -180 + 45))
 		   {
 			  canShoot = true;
-
+			  direction = 2;
 		   }
 		   else canShoot = false;
 	    }
@@ -230,8 +230,10 @@ public:
 
 	    if (pistol->shoot())
 	    {
-		   pistol->spawnBullet(x, y, (playerX - x > 0), velX, velY, 0);
+		   pistol->spawnBullet(x+width/2, y+height/2, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
 	    }
+
+
 	}
 	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset)
 	{
@@ -278,6 +280,23 @@ public:
 		width = frameWidths[currentFrame] * rebelSoldierSprite.getScale().x;
 		height = frameHeight * rebelSoldierSprite.getScale().y;
 		rebelSoldierSprite.setPosition(x - offset, y);window.draw(rebelSoldierSprite);
+
+
+		if (pistol->bulletCount <= 0)
+		{
+		    return;
+		}
+
+		for (int i = 0; i < pistol->bulletCount; i++)
+		{
+		    if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false)
+			   continue;
+		    pistol->bullets[i]->draw(window, offset);
+		    pistol->bullets[i]->update();
+
+		}
+
+
 	}
 
 	void gravity(char** lvl, int cell_size)override

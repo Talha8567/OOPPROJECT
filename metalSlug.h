@@ -150,7 +150,7 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
 
    // players[currentPlayer]->updateAim(MouseX, MouseY,offset);
     players[currentPlayer]->draw(window, offset);
-    enemies->updateAndDraw(window,players[currentPlayer]->getX(), players[currentPlayer]->getY(), lvl,offset);
+    enemies->updateAndDraw(window,players[currentPlayer]->getX(), players[currentPlayer]->getY()+ players[currentPlayer]->getHeight()/2, lvl, offset);
     players[currentPlayer]->drawBullets(window, offset);
 
 }
