@@ -39,6 +39,7 @@ protected:
     Pistol* pistol;
     Grenade** grenades;
     int grenadeCount = 0;
+    bool alive;
 
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 public:
@@ -67,6 +68,10 @@ public:
     {
         return velocityY;
     }
+    Pistol* getPistol()
+    {
+        return pistol;
+    }
     Player(int xx = 380, int yy = 300, int h = 50, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
         , accelerationX(1.5f), accelerationY(0.5f), velocityX(0), moving(false), direction(2)
     {
@@ -76,6 +81,7 @@ public:
         pWidth = playerTexture.getSize().x * 0.2f;
         pHeight = playerTexture.getSize().y * 0.2f;
         activeWeapon = 0;//for pistol 1 for Weapon and 2 for knife
+        alive = true;
 
         grenades = nullptr;
         grenadeCount = 0;
@@ -138,8 +144,24 @@ public:
     void drawBullets(RenderWindow& window, int offset);
     void throwGrenade();
     void drawAndUpdateGrenade(RenderWindow& window, int offset);
+    void takeDamage(int d);
+    bool isAlive();
 };
 
+bool Player::isAlive()
+{
+    return alive;
+}
+
+void Player::takeDamage(int damage)
+{
+    hp -= damage;
+    if (hp <= 0)
+    {
+        alive = false;
+        hp = 0;
+    }
+}
 void Player::throwGrenade()
 {
     if (grenades == nullptr)

@@ -17,6 +17,7 @@ protected:
 	float speedX;
 	float speedY;
 	bool friendly;
+	float height, width;
 public:	
     bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1)
 	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly) {}
@@ -28,7 +29,22 @@ public:
 	void setY(float);
 	void setActive(bool);
 	virtual void draw(RenderWindow& window, int offset) {}
+	virtual int getDamage() { return 0; }
 	virtual void update() {}
+	float getWidth()
+	{
+		if (direction == 1)
+			return texR.getSize().x * bulletSprite.getScale().x;
+		else
+			return texL.getSize().x * bulletSprite.getScale().x;
+	}
+	float getHeight()
+	{
+		if (direction == 1)
+			return texR.getSize().y * bulletSprite.getScale().y;
+		else
+			return texL.getSize().y * bulletSprite.getScale().y;
+	}
 };
 
 float bullet::getX()
@@ -64,6 +80,7 @@ public:
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
+		damage = 1;
 	}
 	void update() override
 	{
@@ -91,6 +108,11 @@ public:
 
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);
+	}
+
+	int getDamage() override
+	{
+		return damage;
 	}
 };
 

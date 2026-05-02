@@ -1,41 +1,6 @@
 ﻿#pragma once
 #include "metalSlug.h"
 
-/*void strCpy(const char* name, char arr[])
-{
-	int i = 0;
-	while (name[i] != '\0')
-	{
-		arr[i] = name[i];
-		i++;
-	}
-	arr[i] = '\0';
-}
-
-int calcLength(const char* str)
-{
-	int i = 0;
-	while (str[i] != '\0')
-	{
-		i++;
-	}
-	return i;
-}
-
-bool strCmp(const char* str1, const char* str2)
-{
-	int l1 = calcLength(str1);
-	int l2 = calcLength(str2);
-	if (l1 != l2) return false;
-	int i = 0;
-	while (i < l1)
-	{
-		if (str1[i] != str2[i]) return false;
-		i++;
-	}
-	return true;
-}*/
-
 class enemies
 {
 protected:
@@ -55,20 +20,36 @@ protected:
 	float velocityY;
 	int height, width;
 	bool onGround;
+	bool alive;
 public:
 	enemies(float xx = 0, float yy = 0, float h = 0, int batch = 0, int pf = 0, int sped = 0, int ac = 0, int rc = 0, bool hasSh = false, bool hasBa = false, bool hasGe = false, int gernadeC = 0) :
-		x(xx), y(yy), hp(h), batchSize(batch), pistolFireRate(pf), speed(sped), ammoCount(ac), rocketCount(rc), hasShield(hasSh),
+		x(xx), y(yy), hp(h), batchSize(batch), pistolFireRate(pf), speed(sped), ammoCount(ac), rocketCount(rc), hasShield(hasSh), alive(true),
 		hasBazooka(hasBa), hasGernade(hasGe), gernadeCount(gernadeC),velocityX(0),height(128),width(64),velocityY(0),onGround(1)
 	{
 	}
 
 	virtual void gravity(char** lvl, int cell_size) {}
-	virtual void takeDamage(char direction[], int damage) {}
+	virtual void takeDamage(int damage, bool fromFront=false) 
+	{
+		hp -= damage;
+		if (hp <= 0) alive = false;
+	}
 	virtual void die() {}
 	virtual void move(float playerX,float playerY, char** lvl) = 0;
 	virtual void attack(float playerX, float playerY) = 0;
-	virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl,int offset) = 0;
-};
+	virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl,int offset){}
+	virtual void update(float x, float y, char** lvl, int cell_size) {}
+	virtual void draw(RenderWindow& window, int offset) {}
+	bool isAlive()
+	{
+		return alive;
+	}
+	float getX() { return x; }
+	float getY() { return y; }
+	float getWidth() { return width; }
+	float getHeight() { return height; }
+	virtual Pistol* getPistol() { return nullptr; }
+}; 
 
 class infantry : public enemies
 {
@@ -235,16 +216,16 @@ public:
 
 
 	}
-	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset)
+	
+	void update(float playerX, float playerY, char** lvl, int cell_size) override
 	{
+		gravity(lvl, cell_size);
 		move(playerX, playerY, lvl);
 		attack(playerX, playerY);
-
 		if (playerX > x) direction = 1;
 		else direction = 2;
 
 		bool moving;
-
 		if (velocityX > -0.5f && velocityX < 0.5f)
 			moving = false;
 		else moving = true;
@@ -252,51 +233,54 @@ public:
 		if (moving)
 		{
 			frameSpeed++;
-
 			if (frameSpeed >= framesPerLoop)
 			{
 				frameSpeed = 0;
 				currentFrame++;
-
 				if (currentFrame >= frameCount)
 					currentFrame = 0;
 			}
 		}
 		else
 		{
-			currentFrame = 0; 
+			currentFrame = 0;
 		}
+
 		if (direction == 1)
 		{
 			rebelSoldierSprite.setTexture(spriteSheetRight);
-			rebelSoldierSprite.setTextureRect(IntRect(pixelCoordsX[currentFrame],0,frameWidths[currentFrame],frameHeight));
+			rebelSoldierSprite.setTextureRect(IntRect(pixelCoordsX[currentFrame], 0,frameWidths[currentFrame], frameHeight));
 		}
-		else if(direction == 2)
+		else
 		{
 			rebelSoldierSprite.setTexture(spriteSheetLeft);
-			rebelSoldierSprite.setTextureRect(IntRect(pixelCoordsXLeft[currentFrame] ,0,frameWidthsLeft[currentFrame] ,frameHeight));
+			rebelSoldierSprite.setTextureRect(IntRect(pixelCoordsXLeft[currentFrame], 0,frameWidthsLeft[currentFrame], frameHeight));
 		}
+
 		rebelSoldierSprite.setScale(2.5f, 2.5f);
 		width = frameWidths[currentFrame] * rebelSoldierSprite.getScale().x;
 		height = frameHeight * rebelSoldierSprite.getScale().y;
-		rebelSoldierSprite.setPosition(x - offset, y);window.draw(rebelSoldierSprite);
 
-
-		if (pistol->bulletCount <= 0)
-		{
-		    return;
-		}
-
+		if (pistol->bulletCount <= 0) return;
 		for (int i = 0; i < pistol->bulletCount; i++)
 		{
-		    if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false)
-			   continue;
-		    pistol->bullets[i]->draw(window, offset);
-		    pistol->bullets[i]->update();
-
+			if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
+			pistol->bullets[i]->update();
 		}
 
+	}
+	
+	void draw(RenderWindow& window, int offset) override
+	{
+		rebelSoldierSprite.setPosition(x - offset, y);
+		window.draw(rebelSoldierSprite);
 
+		if (pistol->bulletCount <= 0) return;
+		for (int i = 0; i < pistol->bulletCount; i++)
+		{
+			if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
+			pistol->bullets[i]->draw(window, offset);
+		}
 	}
 
 	void gravity(char** lvl, int cell_size)override
@@ -369,11 +353,9 @@ public:
 			   velocityY = 0;
 		    }
 	}
-	
-	 void takeDamage(char direction[], int damage)override {}
-	 void die() override{}
+	void die() override{}
 
-
+	Pistol* getPistol() override { return pistol; }
 };
 
 class ShieldedSoldier : public infantry
@@ -386,17 +368,7 @@ public:
 	}
 	void move(float playerX, float playerY, char** lvl) override {}
 	void attack(float playerX, float playerY) override {}
-	void takeDamage(char direction[], int damage) override
-	{
-		if (strCmp(direction, "front"))
-		{
-			//do nothing as it is blocked by shield (cant be damaged from front)
-		}
-		else
-		{
-			hp -= damage;
-		}
-	}
+
 	void die() override {}
 	void gravity(char** lvl, int cell_size)override {}
 	virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
@@ -506,7 +478,6 @@ public:
 
 	void move(float playerX, float playerY, char** lvl) override;
 	void attack(float playerX, float playerY) override;
-	void takeDamage(char direction[], int damage) override;
 	void die() override;
 	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
 	void gravity(char** lvl, int cell_size)override {}
