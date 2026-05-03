@@ -52,18 +52,21 @@ private:
     HUD hud;
 
     Clock switchClock;
+
+    bool gamePaused;
+    bool keyPressed;
 public:
     void run();
     metalSlug();
     void applyGravity(char** lvl, int cell_size, int height, int width);
     void updateWorld();
-    void drawWorld(RenderWindow& window, int offset);
+    void drawWorld(RenderWindow& window, int offset, bool);
     void checkCollisions();
     void bulletCollisionWithEnemy(Player* p, enemies* e);
     void bulletCollisionWithPlayer(Player* p, bullet* b);
 };
 
-metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr), hud(score)
+metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr), hud(score), gamePaused(false), keyPressed(false)
 {
     players[0] = new MarcoRossi();
     players[1] = new Tarma();
@@ -238,7 +241,7 @@ void metalSlug::updateWorld()
     hud.update(players[currentPlayer]->getHp(), players[currentPlayer]->getPistol()->ammoCount, currentPlayer);
 }
 
-void metalSlug::drawWorld(RenderWindow& window, int offset)
+void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused)
 {
     drawBackground();
     drawTiles();
@@ -253,6 +256,10 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
     }
 
     hud.draw(window);
+    if (gamePaused)
+    {
+        hud.drawPaused(window);
+    }
 }
 
 void metalSlug::run()
@@ -284,51 +291,61 @@ void metalSlug::run()
                 MouseX = ev.mouseMove.x;
                 MouseY = ev.mouseMove.y;
             }
-        }
-        if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
-        if (Keyboard::isKeyPressed(Keyboard::D))
-        {
-            players[currentPlayer]->moveRight(width, cell_size, lvl, height);
-        }
-        if (Keyboard::isKeyPressed(Keyboard::A))
-        {
-            players[currentPlayer]->moveLeft(width, cell_size, lvl, height);
-        }
-        if (Keyboard::isKeyPressed(Keyboard::W))
-        {
-            players[currentPlayer]->jump();
-        }
-        if (Keyboard::isKeyPressed(Keyboard::Space))
-        {
-            shoot = true;
-        }
-        if (Keyboard::isKeyPressed(Keyboard::Z))
-        {
-            if (switchClock.getElapsedTime().asSeconds() > 0.5f)
+
+            if(ev.type == Event::KeyPressed)
             {
-                currentPlayer++;
-                if (currentPlayer >= 4)
-                    currentPlayer = 0;
-                switchClock.restart();
+                if (ev.key.code == Keyboard::P)
+                {
+                    if (!keyPressed)
+                    {
+                        gamePaused = !gamePaused;
+                        keyPressed = true;
+                    }
+                }
             }
         }
 
-        window.clear();
-
-        applyGravity(lvl, cell_size, height, width);
-
-        if (shoot)
+        keyPressed = false;
+        if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
+        if (!gamePaused)
         {
-            players[currentPlayer]->shootBullets();
+            if (Keyboard::isKeyPressed(Keyboard::D))
+            {
+                players[currentPlayer]->moveRight(width, cell_size, lvl, height);
+            }
+            if (Keyboard::isKeyPressed(Keyboard::A))
+            {
+                players[currentPlayer]->moveLeft(width, cell_size, lvl, height);
+            }
+            if (Keyboard::isKeyPressed(Keyboard::Space))
+            {
+                players[currentPlayer]->jump();
+            }
+            if (Mouse::isButtonPressed(Mouse::Left))
+            {
+                shoot = true;
+            }
+            if (Keyboard::isKeyPressed(Keyboard::Z))
+            {
+                if (switchClock.getElapsedTime().asSeconds() > 0.5f)
+                {
+                    currentPlayer++;
+                    if (currentPlayer >= 4)
+                        currentPlayer = 0;
+                    switchClock.restart();
+                }
+            }
+            applyGravity(lvl, cell_size, height, width);
+            if (shoot)
+            {
+                players[currentPlayer]->shootBullets();
+            }
+            offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
+            updateWorld();
         }
 
-    /*   if (upCollide(players[currentPlayer]->getX(), players[currentPlayer]->getY(), players[currentPlayer]->getvelX(), players[currentPlayer]->getvelY(), players[currentPlayer]->getWidth(), players[currentPlayer]->getHeight()))
-        {
-            players[currentPlayer]->setVelY(0);
-        }*/
-        offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
-        updateWorld();
-        drawWorld(window, offset);
+        window.clear();
+        drawWorld(window, offset, gamePaused);
         window.display();
     }
 }

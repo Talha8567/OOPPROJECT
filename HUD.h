@@ -3,6 +3,8 @@ class HUD
 {
 private:
 	Font font;
+	Font font2;
+
 	Text hpLabel;//TEXT FOR HP:
 	Text hpText;// TEXT FOR number of health points(hp)
 	Text scoreLabel;
@@ -12,11 +14,12 @@ private:
 	Text currentPlayerLabel;
 	Text currentPlayerText;
 	int& score;
+	Text gamePaused;
 public:
 	HUD(int& scoree) : score(scoree)
 	{
 		font.loadFromFile("Sprites\\FONTS\\font2.otf");
-
+		font2.loadFromFile("Sprites\\FONTS\\font1.otf");
 		hpLabel.setFont(font);
 		hpLabel.setString("HP:");
 		hpLabel.setPosition(8, 8);
@@ -50,13 +53,24 @@ public:
 		currentPlayerText.setCharacterSize(60);
 		currentPlayerText.setFillColor(Color::White);
 		currentPlayerText.setPosition(8, 180);
+
+		gamePaused.setFont(font2);
+		gamePaused.setString("game paused");
+		gamePaused.setPosition(380, 420);
+		gamePaused.setFillColor(Color::Red);
+		gamePaused.setCharacterSize(140);
 	}
 
 	void draw(RenderWindow& window);
 	void updateColors(float hp, int ammo);
 	void update(int hp, int ammo, int currentPlayer);
+	void drawPaused(RenderWindow& window);
 };
 
+void HUD::drawPaused(RenderWindow& window)
+{
+	window.draw(gamePaused);
+}
 void HUD::update(int hp, int ammo, int currentPlayer)
 {
 	scoreText.setString(to_string(score));
