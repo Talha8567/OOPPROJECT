@@ -170,6 +170,7 @@ ws2_32.lib;
   <ItemGroup>
     <ClInclude Include="bullet.h" />
     <ClInclude Include="enemies.h" />
+    <ClInclude Include="HUD.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="metalSlug.h" />
     <ClInclude Include="player.h" />

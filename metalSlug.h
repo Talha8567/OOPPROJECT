@@ -9,6 +9,7 @@
 #include "menu.h"
 #include "Weapons.h"
 #include"enemies.h"
+#include "HUD.h"
 using namespace std;
 using namespace sf;
 
@@ -47,6 +48,10 @@ private:
     void drawTiles();
     bool upCollide(float x, float y, float dx, float dy, float width, float height);
 
+    int score = 0;
+    HUD hud;
+
+    Clock switchClock;
 public:
     void run();
     metalSlug();
@@ -58,7 +63,7 @@ public:
     void bulletCollisionWithPlayer(Player* p, bullet* b);
 };
 
-metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr)
+metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr), hud(score)
 {
     players[0] = new MarcoRossi();
     players[1] = new Tarma();
@@ -221,7 +226,7 @@ void metalSlug::updateWorld()
 
     players[currentPlayer]->update(MouseX,MouseY,offset);
 
-    players[currentPlayer]->updateBulltes();
+    players[currentPlayer]->updateBulltes();    
     players[currentPlayer]->drawAndUpdateGrenade(window,offset);
 
     for (int i = 0; i < enemyCount; i++)
@@ -230,6 +235,7 @@ void metalSlug::updateWorld()
         activeEnemies[i]->update(players[currentPlayer]->getX(), players[currentPlayer]->getY() + players[currentPlayer]->getHeight() / 2, lvl, cell_size);
     }
     checkCollisions();
+    hud.update(players[currentPlayer]->getHp(), players[currentPlayer]->getPistol()->ammoCount, currentPlayer);
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset)
@@ -246,6 +252,7 @@ void metalSlug::drawWorld(RenderWindow& window, int offset)
         activeEnemies[i]->draw(window, offset);
     }
 
+    hud.draw(window);
 }
 
 void metalSlug::run()
@@ -258,7 +265,6 @@ void metalSlug::run()
     {
         survivalMenu(window, currentPlayer);
     }
-
     Event ev;
     
     while (window.isOpen())
@@ -296,7 +302,16 @@ void metalSlug::run()
         {
             shoot = true;
         }
-
+        if (Keyboard::isKeyPressed(Keyboard::Z))
+        {
+            if (switchClock.getElapsedTime().asSeconds() > 0.5f)
+            {
+                currentPlayer++;
+                if (currentPlayer >= 4)
+                    currentPlayer = 0;
+                switchClock.restart();
+            }
+        }
 
         window.clear();
 

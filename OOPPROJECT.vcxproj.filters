@@ -10,5 +10,6 @@
     <ClInclude Include="enemies.h" />
     <ClInclude Include="Weapons.h" />
     <ClInclude Include="bullet.h" />
+    <ClInclude Include="HUD.h" />
   </ItemGroup>
 </Project>
