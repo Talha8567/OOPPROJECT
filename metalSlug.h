@@ -210,10 +210,10 @@ void metalSlug::checkCollisions()
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
     players[currentPlayer]->gravity(lvl, cell_size, height, width);
-    for (int i = 0; i < enemyCount; i++)
+    /*for (int i = 0; i < enemyCount; i++) // no need for this since it is also being called in enemies update
     {
         activeEnemies[i]->gravity(lvl, cell_size);
-    }
+    }*/
 }
 
 void metalSlug::updateWorld()
@@ -260,11 +260,7 @@ void metalSlug::run()
     }
 
     Event ev;
-  
-  
-
-
-
+    
     while (window.isOpen())
     {
         bool shoot = 0;
@@ -306,12 +302,10 @@ void metalSlug::run()
 
         applyGravity(lvl, cell_size, height, width);
 
-
-                   
-       if (shoot)
-       {
-         players[currentPlayer]->shootBullets();
-       }
+        if (shoot)
+        {
+            players[currentPlayer]->shootBullets();
+        }
 
     /*   if (upCollide(players[currentPlayer]->getX(), players[currentPlayer]->getY(), players[currentPlayer]->getvelX(), players[currentPlayer]->getvelY(), players[currentPlayer]->getWidth(), players[currentPlayer]->getHeight()))
         {
@@ -320,11 +314,6 @@ void metalSlug::run()
         offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
         updateWorld();
         drawWorld(window, offset);
-
-   
-   
-
-
         window.display();
     }
 }

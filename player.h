@@ -242,7 +242,7 @@ void Player::drawBullets(RenderWindow& window, int offset)
         return;
     }
 
-    for (int i = 0; i < pistol->bulletCount; i++)
+    for (int i = 0; i < 25; i++)
     {
         if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false)
             continue;
@@ -267,7 +267,7 @@ void Player::updateBulltes()
         return;
     }
 
-    for (int i = 0; i < pistol->bulletCount; i++)
+    for (int i = 0; i < 25; i++)
     {   
         if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false) continue;
         pistol->bullets[i]->update();

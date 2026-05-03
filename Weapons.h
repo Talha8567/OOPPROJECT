@@ -123,7 +123,7 @@ class Pistol :public fireArms
 {
 public:
 
-    int pistolAmmo = 30;
+    int pistolAmmo = 25;
 
     Pistol() :fireArms(100000, 4, 3, "Pistol") {
 
@@ -136,7 +136,6 @@ public:
     }
     virtual void spawnBullet(float xx, float yy, int dir,float velX,float velY,bool friendly) override
     {
-
         for (int i = 0; i < pistolAmmo; i++)
         {
             if (bullets[i] == nullptr || !bullets[i]->getActive())

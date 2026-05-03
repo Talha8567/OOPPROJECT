@@ -29,7 +29,7 @@ public:
 	void setY(float);
 	void setActive(bool);
 	virtual void draw(RenderWindow& window, int offset) {}
-	virtual int getDamage() { return 0; }
+	virtual int getDamage() { return damage; }
 	virtual void update() {}
 	float getWidth()
 	{
@@ -81,6 +81,7 @@ public:
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
 		damage = 1;
+		
 	}
 	void update() override
 	{

@@ -46,8 +46,8 @@ public:
 	}
 	float getX() { return x; }
 	float getY() { return y; }
-	float getWidth() { return width; }
-	float getHeight() { return height; }
+	virtual float getWidth() { return 0; }
+	virtual float getHeight() { return 0; }
 	virtual Pistol* getPistol() { return nullptr; }
 }; 
 
@@ -95,6 +95,10 @@ public:
 		strCpy("RebelSoldier", type);
 		pistol = new Pistol();
 	}
+
+	float getWidth() override { return 34; }
+	float getHeight() override { return 37; }
+
 	void move(float playerX,float playerY,char** lvl) override 
 	{
 		if (playerX > x) direction = 1;
@@ -262,7 +266,7 @@ public:
 		height = frameHeight * rebelSoldierSprite.getScale().y;
 
 		if (pistol->bulletCount <= 0) return;
-		for (int i = 0; i < pistol->bulletCount; i++)
+		for (int i = 0; i < 25; i++)
 		{
 			if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
 			pistol->bullets[i]->update();
@@ -276,7 +280,7 @@ public:
 		window.draw(rebelSoldierSprite);
 
 		if (pistol->bulletCount <= 0) return;
-		for (int i = 0; i < pistol->bulletCount; i++)
+		for (int i = 0; i < 25; i++)
 		{
 			if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
 			pistol->bullets[i]->draw(window, offset);
