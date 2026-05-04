@@ -52,7 +52,8 @@ private:
     HUD hud;
 
     Clock switchClock;
-
+    Clock deathClock;
+    bool deathTimerStarted;
     bool gamePaused;
     bool keyPressed;
 public:
@@ -66,7 +67,7 @@ public:
     void bulletCollisionWithPlayer(Player* p, bullet* b);
 };
 
-metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr), hud(score), gamePaused(false), keyPressed(false)
+metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr), hud(score), gamePaused(false), keyPressed(false), deathTimerStarted(false)
 {
     players[0] = new MarcoRossi();
     players[1] = new Tarma();
@@ -273,10 +274,6 @@ void metalSlug::checkCollisions()
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
     players[currentPlayer]->gravity(lvl, cell_size, height, width);
-    /*for (int i = 0; i < enemyCount; i++) // no need for this since it is also being called in enemies update
-    {
-        activeEnemies[i]->gravity(lvl, cell_size);
-    }*/
 }
 
 void metalSlug::updateWorld()
@@ -284,25 +281,36 @@ void metalSlug::updateWorld()
 
     players[currentPlayer]->update(MouseX,MouseY,offset);
 
-    players[currentPlayer]->updateBulltes();    
-    players[currentPlayer]->drawAndUpdateGrenade(window,offset);
+    Player* p = players[currentPlayer];
+    p->updateBulltes();
+    p->drawAndUpdateGrenade(window,offset);
 
     for (int i = 0; i < enemyCount; i++)
     {
-        if (!activeEnemies[i]->isAlive()) continue;
-        activeEnemies[i]->update(players[currentPlayer]->getX(), players[currentPlayer]->getY() + players[currentPlayer]->getHeight() / 2, lvl, cell_size);
+        if (p->isAlive())
+        {
+            activeEnemies[i]->update(p->getX(), p->getY() + p->getHeight() / 2, lvl, cell_size);
+        }
+        else
+        {
+            activeEnemies[i]->gravity(lvl, cell_size);
+        }
+
     }
     checkCollisions();
-    hud.update(players[currentPlayer]->getHp(), players[currentPlayer]->getPistol()->ammoCount, currentPlayer);
+    hud.update(p->getHp(), p->getPistol()->ammoCount, currentPlayer, players);
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused)
 {
     drawBackground();
     drawTiles();
-    players[currentPlayer]->draw(window, offset);
-    players[currentPlayer]->drawBullets(window, offset);
 
+    if (players[currentPlayer]->isAlive())
+    {
+        players[currentPlayer]->draw(window, offset);
+        players[currentPlayer]->drawBullets(window, offset);
+    }
     // enemies
     for (int i = 0; i < enemyCount; i++)
     {
@@ -363,7 +371,34 @@ void metalSlug::run()
         keyPressed = false;
         if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
         if (!gamePaused)
-        {
+        {   
+
+            if (!players[currentPlayer]->isAlive())
+            {
+                if (!deathTimerStarted)
+                {
+                    deathClock.restart();
+                    deathTimerStarted = true;
+                }
+                if (deathClock.getElapsedTime().asSeconds() > 1.5f)
+                {
+                    currentPlayer++;
+                    if (currentPlayer >= 4)
+                    {
+                        currentPlayer = 0;
+                    }
+                    deathTimerStarted = false;
+                }
+                applyGravity(lvl, cell_size, height, width);
+                offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
+                updateWorld();
+
+                window.clear();
+                drawWorld(window, offset, gamePaused);
+                window.display();
+
+                continue;
+            }
             if (Keyboard::isKeyPressed(Keyboard::D))
             {
                 players[currentPlayer]->moveRight(width, cell_size, lvl, height);
@@ -387,6 +422,16 @@ void metalSlug::run()
                     currentPlayer++;
                     if (currentPlayer >= 4)
                         currentPlayer = 0;
+
+                    int attempts = 0;
+
+                    while (players[currentPlayer]->isAlive() == false && attempts<4)
+                    {
+                        currentPlayer++;
+                        if (currentPlayer >= 4)
+                            currentPlayer = 0;
+                        attempts++;
+                    }
                     switchClock.restart();
                 }
             }
