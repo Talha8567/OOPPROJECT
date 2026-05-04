@@ -341,8 +341,6 @@ void metalSlug::run()
     {
         bool shoot = 0;
 
-
-
         while (window.pollEvent(ev))
         {
             if (ev.type == Event::Closed)
@@ -372,6 +370,31 @@ void metalSlug::run()
         if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
         if (!gamePaused)
         {   
+            int deadCount = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                if (!players[i]->isAlive())
+                    deadCount++;
+            }
+
+            if (deadCount == 4)
+            {
+                int choice = 1;
+                gameOverMenu(window, choice);
+
+                if (choice == 1)
+                {   
+                    window.close();
+                    metalSlug game2;
+                    game2.run();
+                    return;
+                }
+                else 
+                {
+                    window.close();
+                    return;
+                }
+            }
 
             if (!players[currentPlayer]->isAlive())
             {
@@ -382,13 +405,20 @@ void metalSlug::run()
                 }
                 if (deathClock.getElapsedTime().asSeconds() > 1.5f)
                 {
-                    currentPlayer++;
-                    if (currentPlayer >= 4)
+                    int attempts = 0;
+
+                    do 
                     {
-                        currentPlayer = 0;
-                    }
+                        currentPlayer++;
+                        if (currentPlayer >= 4)
+                            currentPlayer = 0;
+
+                        attempts++;
+                    } 
+                    while (!players[currentPlayer]->isAlive() && attempts < 4);
                     deathTimerStarted = false;
                 }
+
                 applyGravity(lvl, cell_size, height, width);
                 offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
                 updateWorld();
@@ -419,19 +449,18 @@ void metalSlug::run()
             {
                 if (switchClock.getElapsedTime().asSeconds() > 0.5f)
                 {
-                    currentPlayer++;
-                    if (currentPlayer >= 4)
-                        currentPlayer = 0;
-
                     int attempts = 0;
 
-                    while (players[currentPlayer]->isAlive() == false && attempts<4)
+                    do 
                     {
                         currentPlayer++;
                         if (currentPlayer >= 4)
                             currentPlayer = 0;
+
                         attempts++;
-                    }
+                    } 
+                    while (!players[currentPlayer]->isAlive() && attempts < 4);
+
                     switchClock.restart();
                 }
             }

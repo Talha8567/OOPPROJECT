@@ -106,3 +106,48 @@ void survivalMenu(RenderWindow& window, int& currentPlayer)
 	}
 }
 
+
+void gameOverMenu(RenderWindow& window, int& choice)
+{
+	Texture gameOverExit;
+	Texture gameOverAgain;
+	Sprite backGroundExit;
+	Sprite backGroundAgain;
+
+	gameOverExit.loadFromFile("Sprites\\menuSprites\\gameOverExit.png");
+	gameOverAgain.loadFromFile("Sprites\\menuSprites\\gameOverAgain.png");
+	backGroundAgain.setTexture(gameOverAgain);
+	backGroundExit.setTexture(gameOverExit);
+
+
+	Event e;
+	while (window.isOpen())
+	{
+		while (window.pollEvent(e))
+		{
+			if (e.type == Event::Closed)
+				window.close();
+			if (e.key.code == Keyboard::Escape)
+				window.close();
+
+			if (e.type == Event::KeyPressed)
+			{
+				if (e.key.code == Keyboard::Enter)
+					return;
+
+				if (e.key.code == Keyboard::Up || e.key.code == Keyboard::Down)
+				{
+					choice++;
+					if (choice > 2) choice = 1;
+				}
+			}
+		}
+
+		window.clear();
+		if (choice == 1)
+			window.draw(backGroundAgain);
+		else
+			window.draw(backGroundExit);
+		window.display();
+	}
+}
