@@ -21,11 +21,14 @@ protected:
 	int height, width;
 	bool onGround;
 	bool alive;
+	int direction = 1;
+	char typeE[20];
 public:
-	enemies(float xx = 0, float yy = 0, float h = 0, int batch = 0, int pf = 0, int sped = 0, int ac = 0, int rc = 0, bool hasSh = false, bool hasBa = false, bool hasGe = false, int gernadeC = 0) :
+	enemies(float xx = 0, float yy = 0, float h = 0, int batch = 0, int pf = 0, int sped = 0, int ac = 0, int rc = 0, bool hasSh = false, bool hasBa = false, bool hasGe = false, int gernadeC = 0,const char* type="N/A") :
 		x(xx), y(yy), hp(h), batchSize(batch), pistolFireRate(pf), speed(sped), ammoCount(ac), rocketCount(rc), hasShield(hasSh), alive(true),
 		hasBazooka(hasBa), hasGernade(hasGe), gernadeCount(gernadeC),velocityX(0),height(128),width(64),velocityY(0),onGround(1)
 	{
+	    strCpy(type, typeE);
 	}
 
 	virtual void gravity(char** lvl, int cell_size) {}
@@ -37,7 +40,7 @@ public:
 	virtual void die() {}
 	virtual void move(float playerX,float playerY, char** lvl) = 0;
 	virtual void attack(float playerX, float playerY) = 0;
-	virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl,int offset){}
+	//virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl,int offset){}
 	virtual void update(float x, float y, char** lvl, int cell_size) {}
 	virtual void draw(RenderWindow& window, int offset) {}
 	bool isAlive()
@@ -48,16 +51,26 @@ public:
 	float getY() { return y; }
 	virtual float getWidth() { return 0; }
 	virtual float getHeight() { return 0; }
+	virtual char* getType()
+	{
+	    return typeE;
+	}
+	virtual int getDirection()
+	{
+	    return direction;
+	}
+
 	virtual Pistol* getPistol() { return nullptr; }
 }; 
 
 class infantry : public enemies
 {
 protected:
-	char type[20];
+	
 public:
-	infantry(float xx, float yy, int hp, int batch, int speed, int ac, int rc, bool hasSh, bool hasBa, bool hasGe, int gc)
-		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc) { }
+	infantry(float xx, float yy, int hp, int batch, int speed, int ac, int rc, bool hasSh, bool hasBa, bool hasGe, int gc,const char* type)
+		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc,type) { }
+
 };
 
 class RebelSoldier : public infantry
@@ -68,6 +81,7 @@ private:
     Pistol* pistol;
     Texture spriteSheetRight;
 	Texture spriteSheetLeft;
+
     IntRect rebelSoldier;
     Sprite rebelSoldierSprite;
 	int pixelCoordsX[12] = {0, 38, 78, 119, 162, 203,240, 279, 319, 365, 410, 450};
@@ -76,13 +90,13 @@ private:
 	int pixelCoordsXLeft[12] = { 0, 37, 77, 122, 168, 208, 247, 284, 325, 365, 406, 446 };
     int frameCount = 12;
 	int frameHeight = 37;
-    int direction = 0;
+  
 	int currentFrame = 0;
 	int frameSpeed = 0;
 	int framesPerLoop = 8;
 public:
 	RebelSoldier(float xx = 0, float yy = 0) :
-		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0),canShoot(0)
+		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0,"RebelSoldier"), canShoot(0)
 	{
 		spriteSheetRight.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
 		spriteSheetLeft.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");	
@@ -92,8 +106,7 @@ public:
 		rebelSoldier.height = 40;
 		rebelSoldierSprite.setScale(1.5f, 1.5f);
 
-		strCpy("RebelSoldier", type);
-		pistol = new Pistol();
+		pistol = new Pistol(1);
 	}
 
 	float getWidth() override { return 34; }
@@ -277,6 +290,8 @@ public:
 	void draw(RenderWindow& window, int offset) override
 	{
 		rebelSoldierSprite.setPosition(x - offset, y);
+
+
 		window.draw(rebelSoldierSprite);
 
 		if (pistol->bulletCount <= 0) return;
@@ -364,27 +379,347 @@ public:
 
 class ShieldedSoldier : public infantry
 {
+private:
+    bool canShoot = 0;
+    Texture shieldSoldier;
+    Sprite shieldedSprite;
+    int xCoords[12] = { 3,35,66,99,133,167,202,235,267,298,329,359 };
+    int frameWidths[12] = { 29,28,30,31,31,32,30,29,28,28,27,27 };
+    IntRect stillRect{ 3,5,32,38 };
+    IntRect shootRect{ 101,305,31,38 };
+    Texture spriteSheetRight;
+    Texture shieldRight;
+    int xCoordsRight[12] = { 0,30,59,91,122,154,187,222,255,289,322,354 };
+    int frameWidthsRight[12] = { 28,28,29,29,29,30,31,30,33,31,29,29 };
+    int frameHeight = 40;
+    Clock shootTracker;
+    Time time;
+    int currentFrame = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 8;
+    int frameCount = 12;
+    
+
+    Pistol* pistol;
+
 public:
 	ShieldedSoldier(float xx = 0, float yy = 0)
-		: infantry(xx, yy, 5, rand() % 2 + 1, 5, 10, 0, true, false, false, 0)
+		: infantry(xx, yy, 5, rand() % 2 + 1, 5, 10, 0, true, false, false, 0,"ShieldedSoldier")
 	{
-		strCpy("ShieldedSoldier", type);
+		shieldSoldier.loadFromFile("Sprites/Enemies/Rebel Soldier (Shield).png");
+		spriteSheetRight.loadFromFile("Sprites/Enemies/shieldSoldierRight.png");
+		shieldRight.loadFromFile("Sprites/Enemies/shieldedSoldierShieldRight.png");
+		shieldedSprite.setTexture(shieldSoldier);
+		pistol = new Pistol(1);
+		
 	}
-	void move(float playerX, float playerY, char** lvl) override {}
-	void attack(float playerX, float playerY) override {}
+	void move(float playerX, float playerY, char** lvl) override {
+	    if (playerX > x) direction = 1;
+	    else direction = 2;
+
+
+	    float dist = playerX - x;
+	    if (dist == 0) return;
+
+	    float absDist = (dist < 0) ? -dist : dist;
+
+	    canShoot = absDist < 200;
+
+	    if (canShoot) {
+		   velocityX = 0;
+		   return;
+	    }
+
+	    int multiplier = (dist < 0) ? -1 : 1;
+
+	    velocityX = speed * multiplier;
+
+	    char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
+	    char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+	    char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
+	    char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
+	    char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
+	    char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
+
+
+	    if (velocityX < 0)
+	    {
+		   bool wall;
+		   if (top_left != 'a' || mid_left != 'a')
+			  wall = true;
+		   else wall = false;
+
+		   if (wall)
+		   {
+			  char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+			  if (above == 'a' && onGround)
+			  {
+				 velocityY = -10; //to jump off the block
+			  }
+			  else
+			  {
+				 velocityX = 0;
+			  }
+		   }
+	    }
+	    else if (velocityX > 0)
+	    {
+		   bool wall = (top_right != 'a') || (mid_right != 'a');
+
+		   if (wall)
+		   {
+			  char above = lvl[int(y - 20) / 64][int(x + width) / 64];
+			  if (above == 'a' && onGround)
+			  {
+				 velocityY = -10; //to jump off the block
+			  }
+			  else
+			  {
+				 velocityX = 0;
+			  }
+		   }
+	    }
+	    x += velocityX;
+	}
+	void attack(float playerX, float playerY) override {
+	    if (playerX - x > 0)
+		   direction = 1;
+	    else direction = 2;
+
+
+	    if (!canShoot)
+		   return;
+
+	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
+	    double dx = playerX - (x + width / 2);
+	    double dy = playerY - (y + height / 2);
+	    //playerY is actually playerY+height/2
+	    //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
+
+	    //flip sign of dy
+	    double rad = atan2(dy, dx);
+	    double degree = rad * (180.f / 3.1415927f);
+	    if (dx > 0)
+	    {
+		   if ((degree > -45 && degree < 45))
+		   {
+			  canShoot = true;
+			  direction = 1;
+		   }
+		   else canShoot = false;
+	    }
+	    else if (dx < 0)
+	    {
+		   if ((degree > 180 - 45 || degree < -180 + 45))
+		   {
+			  canShoot = true;
+			  direction = 2;
+		   }
+		   else canShoot = false;
+	    }
+
+	    if (canShoot == false)
+		   return;
+
+	    float velX = 40 * cos(rad);
+	    float velY = 40 * sin(rad);
+
+	    if (pistol->shoot())
+	    {
+		   pistol->spawnBullet(x + width / 2, y + height / 2, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
+	    }
+	}
 
 	void die() override {}
-	void gravity(char** lvl, int cell_size)override {}
-	virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
+	void gravity(char** lvl, int cell_size)override {
+	    float offset_y = y;
+	    offset_y += velocityY;
+	    // int Pheight = getHeight();
+	    // int Pwidth = getWidth();
+
+	    int bottomRow = (int)(offset_y + height) / cell_size;
+	    int midCol = (int)(x + width / 2) / cell_size;
+	    int leftCol = (int)(x) / cell_size;
+	    int rightCol = (int)(x + width) / cell_size;
+
+	    if (bottomRow >= height) bottomRow = height - 1;
+	    if (bottomRow < 0)       bottomRow = 0;
+	    if (leftCol >= width)   leftCol = width - 1;
+	    if (leftCol < 0)        leftCol = 0;
+	    if (rightCol >= width)   rightCol = width - 1;
+	    if (rightCol < 0)        rightCol = 0;
+
+	    char bottom_mid_down = lvl[bottomRow][midCol];
+	    char bottom_left_down = lvl[bottomRow][leftCol];
+	    char bottom_right_down = lvl[bottomRow][rightCol];
+
+	    int top_mid_row = (int)(offset_y / cell_size);
+	    int top_mid_col = (int)(x + width / 2) / cell_size;
+
+	    if (top_mid_row < 0) top_mid_row = 0;
+	    if (top_mid_row >= height)  top_mid_row = height - 1;
+
+	    char top_mid = lvl[top_mid_row][top_mid_col];
+	    if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
+	    {
+		   onGround = true;
+		   int block = ((int)(offset_y + height) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+		   float targetblock = block - height;
+		   y += (targetblock - y) * 0.2;
+		   velocityY = 0;
+	    }
+	    else
+	    {
+		   onGround = false;
+		   y = offset_y;
+	    }
+
+
+	    if (top_mid == 'd' || top_mid == 'g')
+	    {
+		   int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
+		   y = blockBottom;
+		   velocityY = 0;
+	    }
+
+	    int rowblockabove = offset_y / cell_size; // row index of the block above the player
+	    if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
+	    {
+		   int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
+		   y -= (roofblock - y) * 0.2; // move players top to the bottom edge of roof tile
+		   velocityY = 0;  // stop it from goin up
+	    }
+
+	    if (!onGround)
+	    {
+		   velocityY += 0.5;
+		   if (velocityY > 9.8) velocityY = 9.8;
+	    }
+	    else
+	    {
+		   velocityY = 0;
+	    }
+	}
+	void draw(RenderWindow& window, int offset) override
+	{
+	    shieldedSprite.setPosition(x - offset, y);
+	    window.draw(shieldedSprite);
+
+	    if (pistol->bulletCount <= 0) return;
+	    for (int i = 0; i < 25; i++)
+	    {
+		   if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
+		   pistol->bullets[i]->draw(window, offset);
+	    }
+	}
+	void update(float playerX, float playerY, char** lvl, int cell_size) override
+	{
+	    gravity(lvl, 64);
+	    move(playerX, playerY, lvl);
+	    attack(playerX, playerY);
+	    if (playerX > x) direction = 1;
+	    else direction = 2;
+
+
+	    //still
+
+	
+	
+	    shieldedSprite.setTexture(shieldSoldier);
+		   shieldedSprite.setTextureRect(stillRect);
+	   
+
+
+
+
+
+
+	    //shoot
+
+	    static bool first = 1;
+	    if (canShoot)
+	    {
+		   shootTracker.restart();
+	    }
+
+	    if (shootTracker.getElapsedTime().asSeconds() < 1)
+	    {
+		   if(direction==2)
+		   {
+			  shieldedSprite.setTexture(shieldSoldier);
+			  shieldedSprite.setTextureRect(shootRect);
+		   }
+		   else
+		   {
+			  shieldedSprite.setTexture(shieldRight);
+			  shieldedSprite.setTextureRect(IntRect(0, 0, 31, 38));
+		   }
+	    }
+	    //walk
+	    bool moving;
+	    if (velocityX > -0.5f && velocityX < 0.5f)
+		   moving = false;
+	    else moving = true;
+
+	    if (moving)
+	    {
+		   frameSpeed++;
+		   if (frameSpeed >= framesPerLoop)
+		   {
+			  frameSpeed = 0;
+			  currentFrame++;
+			  if (currentFrame >= frameCount)
+				 currentFrame = 0;
+		   }
+
+		   if (direction == 2)
+		   {
+
+			  shieldedSprite.setTexture(shieldSoldier);
+			  shieldedSprite.setTextureRect(IntRect(xCoords[currentFrame], 47, frameWidths[currentFrame], frameHeight));
+		   }
+		   else
+		   {
+			  shieldedSprite.setTexture(spriteSheetRight);
+			  shieldedSprite.setTextureRect(IntRect(xCoordsRight[currentFrame], 0, frameWidthsRight[currentFrame], frameHeight));
+		   }
+
+	    }
+
+
+
+
+
+
+	    shieldedSprite.setScale(2.5f, 2.5f);
+	    width = frameWidths[currentFrame] * shieldedSprite.getScale().x;
+	    height = frameHeight * shieldedSprite.getScale().y;
+
+
+
+
+	
+
+	    if (pistol->bulletCount <= 0) return;
+	    for (int i = 0; i < 25; i++)
+	    {
+		   if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
+		   pistol->bullets[i]->update();
+	    }
+
+	}
+
+	float getWidth() override { return width; }
+	float getHeight() override { return height; }
+	Pistol* getPistol() override { return pistol; }
 };
 
 class BazookaSoldier : public infantry
 {
 public:
 	BazookaSoldier(float xx = 0, float yy = 0)
-		: infantry(xx, yy, 2, rand() % 2 + 1, 2, 0, 5, false, true, false, 0)
+		: infantry(xx, yy, 2, rand() % 2 + 1, 2, 0, 5, false, true, false, 0,"BazookaSoldier")
 	{
-		strCpy("BazookaSoldier", type);
 	}
 	void move(float playerX, float playerY, char** lvl) override {}
 	void attack(float playerX, float playerY) override {}
@@ -399,9 +734,8 @@ class GrenadeSoldier : public infantry
 {
 public:
 	GrenadeSoldier(float xx = 0, float yy = 0)
-		: infantry(xx, yy, 2, rand() % 2 + 1, 3, 0, 0, false, false, true, 5)
+		: infantry(xx, yy, 2, rand() % 2 + 1, 3, 0, 0, false, false, true, 5,"GrenadeSoldier")
 	{
-		strCpy("GrenadeSoldier", type);
 	}
 	void move(float playerX, float playerY, char** lvl) override {}
 	void attack(float playerX, float playerY) override {}

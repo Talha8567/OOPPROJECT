@@ -18,6 +18,7 @@ protected:
 	float speedY;
 	bool friendly;
 	float height, width;
+	float initialX = 0, initialY = 0;
 public:	
     bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1)
 	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly) {}
@@ -44,6 +45,14 @@ public:
 			return texR.getSize().y * bulletSprite.getScale().y;
 		else
 			return texL.getSize().y * bulletSprite.getScale().y;
+	}
+	virtual float getInitialX()
+	{
+	    return initialX;
+	}
+	virtual float getInitialY()
+	{
+	    return initialY;
 	}
 };
 
@@ -82,6 +91,9 @@ public:
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
 		damage = 1;
 		
+		initialX = xx;
+		initialY = yy;
+		//to decide whether it can hurt shieldedSoldier
 	}
 	void update() override
 	{
@@ -114,6 +126,14 @@ public:
 	int getDamage() override
 	{
 		return damage;
+	}
+	float getInitialX() override
+	{
+	    return initialX;
+	}
+	float getInitialY() override
+	{
+	    return initialY;
 	}
 };
 

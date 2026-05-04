@@ -125,7 +125,7 @@ public:
 
     int pistolAmmo = 25;
 
-    Pistol() :fireArms(100000, 4, 3, "Pistol") {
+    Pistol(int fireRate=4) :fireArms(100000, fireRate, 3, "Pistol") {
 
         bullets = new bullet*[pistolAmmo];
         for (int i = 0; i < pistolAmmo; i++)

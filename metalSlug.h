@@ -136,10 +136,15 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
 
     enemyCount = 0;
     activeEnemies[enemyCount++] = new RebelSoldier(6 * 64, 7 * 64);
+    activeEnemies[enemyCount++] = new ShieldedSoldier(2 * 64, 3 * 64);
 }
 
 void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
 {
+    bool isShielded = false;
+    isShielded = (strCmp(e->getType(), "ShieldedSoldier"));
+
+
     float enemy_x = e->getX();
     float enemy_y = e->getY();
     float enemy_width = e->getWidth();
@@ -160,6 +165,19 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
             collided = true;
 
+
+        if (isShielded)
+        {
+            if (((b->getInitialX() > enemy_x && e->getDirection() == 1)
+                || (b->getInitialX() < enemy_x && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+            {
+                collided=false;
+            }
+
+
+
+        }
+
         if (collided)
         {
             e->takeDamage(b->getDamage());
@@ -167,7 +185,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         }
         
     }
-    // add later on for more guns
+    // add later on for more guns - we can just change to weapons and use thru virtual funcs
 }
 
 void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
@@ -202,6 +220,8 @@ void metalSlug::checkCollisions()
     for (int i = 0; i < enemyCount; i++)
     {
         if (activeEnemies[i]->isAlive() == false) continue;
+
+
         bulletCollisionWithEnemy(p, activeEnemies[i]);
 
         Pistol* enemy_pistol = activeEnemies[i]->getPistol();
