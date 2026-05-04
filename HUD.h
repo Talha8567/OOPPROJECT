@@ -63,7 +63,7 @@ public:
 
 	void draw(RenderWindow& window);
 	void updateColors(float hp, int ammo);
-	void update(int hp, int ammo, int currentPlayer);
+	void update(int hp, int ammo, int currentPlayer, Player* players[4]);
 	void drawPaused(RenderWindow& window);
 };
 
@@ -71,7 +71,7 @@ void HUD::drawPaused(RenderWindow& window)
 {
 	window.draw(gamePaused);
 }
-void HUD::update(int hp, int ammo, int currentPlayer)
+void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4])
 {
 	scoreText.setString(to_string(score));
 	hpText.setString(to_string(hp));
@@ -88,13 +88,63 @@ void HUD::update(int hp, int ammo, int currentPlayer)
 		ammoText.setString(to_string(ammo));
 
 	if (currentPlayer == 0)
-		currentPlayerText.setString("marco rossi");
+	{
+		{
+			if (players[currentPlayer]->isAlive())
+			{
+				currentPlayerText.setString("marco rossi");
+				currentPlayerText.setFillColor(Color::White);
+			}
+			else
+			{
+				currentPlayerText.setString("marco rossi");
+				currentPlayerText.setFillColor(Color::Red);
+
+			}
+		}
+	}
 	else if (currentPlayer == 1)
-		currentPlayerText.setString("tarma");
+	{
+		if (players[currentPlayer]->isAlive())
+		{
+			currentPlayerText.setString("tarma");
+			currentPlayerText.setFillColor(Color::White);
+		}
+		else
+		{
+			currentPlayerText.setString("tarma");
+			currentPlayerText.setFillColor(Color::Red);
+
+		}
+	}
 	else if (currentPlayer == 2)
-		currentPlayerText.setString("eri kasamoto");
+	{
+		if (players[currentPlayer]->isAlive())
+		{
+			currentPlayerText.setString("eri kasamoto");
+			currentPlayerText.setFillColor(Color::White);
+		}
+		else
+		{
+			currentPlayerText.setString("eri kasamoto");
+			currentPlayerText.setFillColor(Color::Red);
+
+		}
+	}
 	else if (currentPlayer == 3)
-		currentPlayerText.setString("fio germi");
+	{
+		if (players[currentPlayer]->isAlive())
+		{
+			currentPlayerText.setString("fio germi");
+			currentPlayerText.setFillColor(Color::White);
+		}
+		else
+		{
+			currentPlayerText.setString("fio germi");
+			currentPlayerText.setFillColor(Color::Red);
+
+		}
+	}
 }
 void HUD::draw(RenderWindow& window)
 {
