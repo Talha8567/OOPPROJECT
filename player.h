@@ -146,6 +146,10 @@ public:
     void drawAndUpdateGrenade(RenderWindow& window, int offset);
     void takeDamage(int d);
     bool isAlive();
+    fireArms* getWeapon()
+    {
+        return weapon;
+    }
 };
 
 bool Player::isAlive()

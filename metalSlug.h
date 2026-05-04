@@ -137,6 +137,7 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     enemyCount = 0;
     activeEnemies[enemyCount++] = new RebelSoldier(6 * 64, 7 * 64);
     activeEnemies[enemyCount++] = new ShieldedSoldier(2 * 64, 3 * 64);
+    activeEnemies[enemyCount++] = new BazookaSoldier(7 * 64, 5 * 64);
 }
 
 void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
@@ -173,19 +174,45 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
             {
                 collided=false;
             }
-
-
-
         }
+
+        if (collided)
+        {
+            e->takeDamage(b->getDamage());
+
+            b->setActive(false);
+        }
+        
+    }
+    // add later on for more guns - we can just change to weapons and use thru virtual funcs
+
+    fireArms* weapon = p->getWeapon();
+    if (weapon == nullptr)
+        return;
+    for (int i = 0; i < weapon->getAmmo(); i++)
+    {
+        bullet* b = weapon->bullets[i];
+        if (b == nullptr || !b->getActive()) continue;
+
+        float bullet_x = b->getX();
+        float bullet_y = b->getY();
+        float bullet_height = b->getHeight();
+        float bullet_width = b->getWidth();
+
+        bool collided = false;
+        if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
+            collided = true;
+
 
         if (collided)
         {
             e->takeDamage(b->getDamage());
             b->setActive(false);
         }
-        
+
     }
-    // add later on for more guns - we can just change to weapons and use thru virtual funcs
+
+
 }
 
 void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
@@ -211,6 +238,14 @@ void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
         p->takeDamage(damage);
         b->setActive(false);
     }
+
+
+
+
+
+
+
+
 }
 
 void metalSlug::checkCollisions()

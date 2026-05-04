@@ -63,7 +63,10 @@ public:
     {
         bulletCount = 0;
     }
-
+    virtual int getAmmo()
+    {
+        return ammoCount;
+    }
 
     void refillAmmo()
     {
@@ -147,6 +150,10 @@ public:
             }
         }
     }
+    virtual int getAmmo() override
+    {
+        return pistolAmmo;
+    }
 
 };
 class HMG :public fireArms
@@ -170,21 +177,34 @@ public:
 };
 class RocketLauncher :public fireArms
 {
+private:
+    int rocketAmmo=5;
 public:
     RocketLauncher() :fireArms(5, 0.5, 5, "RocketLauncher")
     {
-        bullets = new bullet * [ammoCount];
-        for (int i = 0; i < ammoCount; i++)
+        bullets = new bullet * [rocketAmmo];
+        for (int i = 0; i < rocketAmmo; i++)
         {
             bullets[i] = nullptr;
         }
+        bulletCount = rocketAmmo;
     }
     virtual void spawnBullet(float xx, float yy, int dir,float speedX, float speedY, bool friendly) override
     {
-             bullets[bulletCount] = new rocketBullet(xx, yy, dir,friendly);
-              bullets[bulletCount]->setActive(true);
-
-              bulletCount++;
+        for (int i = 0; i < rocketAmmo; i++)
+        {
+            if (bullets[i] == nullptr || !bullets[i]->getActive())
+            {
+                delete bullets[i];
+                bullets[i] = new rocketBullet(xx, yy, dir, speedX, speedY, friendly);
+                bullets[i]->setActive(true);
+                return;
+            }
+        }
+    }
+    virtual int getAmmo() override
+    {
+        return rocketAmmo;
     }
                       
 };

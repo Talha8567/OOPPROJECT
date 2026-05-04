@@ -66,7 +66,8 @@ public:
 class infantry : public enemies
 {
 protected:
-	
+    bool canShoot = 0;
+
 public:
 	infantry(float xx, float yy, int hp, int batch, int speed, int ac, int rc, bool hasSh, bool hasBa, bool hasGe, int gc,const char* type)
 		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc,type) { }
@@ -77,7 +78,6 @@ class RebelSoldier : public infantry
 {
 
 private:
-    bool canShoot = 0;
     Pistol* pistol;
     Texture spriteSheetRight;
 	Texture spriteSheetLeft;
@@ -96,7 +96,7 @@ private:
 	int framesPerLoop = 8;
 public:
 	RebelSoldier(float xx = 0, float yy = 0) :
-		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0,"RebelSoldier"), canShoot(0)
+		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0,"RebelSoldier")
 	{
 		spriteSheetRight.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
 		spriteSheetLeft.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");	
@@ -380,7 +380,6 @@ public:
 class ShieldedSoldier : public infantry
 {
 private:
-    bool canShoot = 0;
     Texture shieldSoldier;
     Sprite shieldedSprite;
     int xCoords[12] = { 3,35,66,99,133,167,202,235,267,298,329,359 };
@@ -716,18 +715,343 @@ public:
 
 class BazookaSoldier : public infantry
 {
+private:
+    fireArms* Bazooka;
+    Texture rightTex;
+    Texture leftTex;
+    Sprite soldierSprite;
+    int xCoordsLeft[11] = { 0,44,88,131,175,218,262,306,346,387,425};
+    int frameWidthsLeft[11] = {41,41,40,41,40,41,41,38,38,36,38};
+
+    int xCoordsRight[11] = { 0,40,79,118,159,204,247,291,335,378,422};
+    int frameWidthsRight[11] = {38,37,37,40,42,41,41,41,40,41,41};
+    int frameHeight = 42;
+    Clock shootTracker;
+    Time time;
+    int currentFrame = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 8;
+    int frameCount = 11;
 public:
 	BazookaSoldier(float xx = 0, float yy = 0)
 		: infantry(xx, yy, 2, rand() % 2 + 1, 2, 0, 5, false, true, false, 0,"BazookaSoldier")
 	{
+	    rightTex.loadFromFile("Sprites/Enemies/bazookaSoldierRight.png");
+	    leftTex.loadFromFile("Sprites/Enemies/bazookaSoldierLeft.png");
+	    height = 37;
+	    width = 34;
+	    soldierSprite.setTexture(rightTex);
+	    soldierSprite.setTextureRect(IntRect(0,0,38,42));
+	    Bazooka = new RocketLauncher();
 	}
-	void move(float playerX, float playerY, char** lvl) override {}
-	void attack(float playerX, float playerY) override {}
-	 void takeDamage(char direction[], int damage) {}
-	 void die() {}
-	 virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
+	void move(float playerX, float playerY, char** lvl) override {
+	    if (playerX > x) direction = 1;
+	    else direction = 2;
 
-	void gravity(char** lvl, int cell_size)override {}
+
+	    float dist = playerX - x;
+	    if (dist == 0) return;
+
+	    float absDist = (dist < 0) ? -dist : dist;
+
+	    canShoot = absDist < 600;
+
+	    if (canShoot) {
+		   velocityX = 0;
+		   return;
+	    }
+
+	    int multiplier = (dist < 0) ? -1 : 1;
+
+	    velocityX = speed * multiplier;
+
+	    char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
+	    char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+	    char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
+	    char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
+	    char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
+	    char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
+
+
+	    if (velocityX < 0)
+	    {
+		   bool wall;
+		   if (top_left != 'a' || mid_left != 'a')
+			  wall = true;
+		   else wall = false;
+
+		   if (wall)
+		   {
+			  char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+			  if (above == 'a' && onGround)
+			  {
+				 velocityY = -10; //to jump off the block
+			  }
+			  else
+			  {
+				 velocityX = 0;
+			  }
+		   }
+	    }
+	    else if (velocityX > 0)
+	    {
+		   bool wall = (top_right != 'a') || (mid_right != 'a');
+
+		   if (wall)
+		   {
+			  char above = lvl[int(y - 20) / 64][int(x + width) / 64];
+			  if (above == 'a' && onGround)
+			  {
+				 velocityY = -10; //to jump off the block
+			  }
+			  else
+			  {
+				 velocityX = 0;
+			  }
+		   }
+	    }
+	    x += velocityX;
+	}
+	void attack(float playerX, float playerY) override {
+	    if (playerX - x > 0)
+		   direction = 1;
+	    else direction = 2;
+
+	    
+	    if (!canShoot)
+		   return;
+
+	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
+	    double dx = (float)playerX - (x + width / 2.f);
+	    double dy = (float)playerY - (y + height / 2.f);
+	    //playerY is actually playerY+height/2
+	    //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
+
+
+/*	   //account for drop
+	    double distance=sqrt(dx * dx + dy * dy);
+	    //t=d/s
+	    
+
+	    double adjustment = (0.25 * (distance / 40.f) * (distance / 40.f) );
+	    dy -= adjustment;*/
+	    //will work on this later.
+
+
+
+	    double rad = atan2(dy, dx);
+	    double degree = rad * (180.f / 3.1415927f);
+	    if (dx > 0)
+	    {
+		   if ((degree > -70 && degree < 70))
+		   {
+			  canShoot = true;
+			  direction = 1;
+		   }
+		   else canShoot = false;
+	    }
+	    else if (dx < 0)
+	    {
+		   if ((degree > 180 - 70 || degree < -180 + 70))
+		   {
+			  canShoot = true;
+			  direction = 2;
+		   }
+		   else canShoot = false;
+	    }
+
+	    if (canShoot == false)
+		   return;
+
+	    float velX = 40 * cos(rad);
+	    float velY = 40 * sin(rad);
+
+	  
+
+	    if (Bazooka->shoot())
+	    {
+		   Bazooka->spawnBullet(x + width / 2.f, y + height / 2.f, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
+	    }
+	}
+
+	void die() override {}
+	void gravity(char** lvl, int cell_size)override {
+	    float offset_y = y;
+	    offset_y += velocityY;
+	    // int Pheight = getHeight();
+	    // int Pwidth = getWidth();
+
+	    int bottomRow = (int)(offset_y + height) / cell_size;
+	    int midCol = (int)(x + width / 2) / cell_size;
+	    int leftCol = (int)(x) / cell_size;
+	    int rightCol = (int)(x + width) / cell_size;
+
+	    if (bottomRow >= height) bottomRow = height - 1;
+	    if (bottomRow < 0)       bottomRow = 0;
+	    if (leftCol >= width)   leftCol = width - 1;
+	    if (leftCol < 0)        leftCol = 0;
+	    if (rightCol >= width)   rightCol = width - 1;
+	    if (rightCol < 0)        rightCol = 0;
+
+	    char bottom_mid_down = lvl[bottomRow][midCol];
+	    char bottom_left_down = lvl[bottomRow][leftCol];
+	    char bottom_right_down = lvl[bottomRow][rightCol];
+
+	    int top_mid_row = (int)(offset_y / cell_size);
+	    int top_mid_col = (int)(x + width / 2) / cell_size;
+
+	    if (top_mid_row < 0) top_mid_row = 0;
+	    if (top_mid_row >= height)  top_mid_row = height - 1;
+
+	    char top_mid = lvl[top_mid_row][top_mid_col];
+	    if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
+	    {
+		   onGround = true;
+		   int block = ((int)(offset_y + height) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+		   float targetblock = block - height;
+		   y += (targetblock - y) * 0.2;
+		   velocityY = 0;
+	    }
+	    else
+	    {
+		   onGround = false;
+		   y = offset_y;
+	    }
+
+
+	    if (top_mid == 'd' || top_mid == 'g')
+	    {
+		   int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
+		   y = blockBottom;
+		   velocityY = 0;
+	    }
+
+	    int rowblockabove = offset_y / cell_size; // row index of the block above the player
+	    if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
+	    {
+		   int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
+		   y -= (roofblock - y) * 0.2; // move players top to the bottom edge of roof tile
+		   velocityY = 0;  // stop it from goin up
+	    }
+
+	    if (!onGround)
+	    {
+		   velocityY += 0.5;
+		   if (velocityY > 9.8) velocityY = 9.8;
+	    }
+	    else
+	    {
+		   velocityY = 0;
+	    }
+	}
+	void draw(RenderWindow& window, int offset) override
+	{
+	    soldierSprite.setPosition(x - offset, y);
+	    window.draw(soldierSprite);
+
+	    if (Bazooka->bulletCount <= 0) return;
+	    for (int i = 0; i < 5; i++)
+	    {
+		   if (Bazooka->bullets[i] == nullptr || !Bazooka->bullets[i]->getActive()) continue;
+		   Bazooka->bullets[i]->draw(window, offset);
+	    }
+	}
+	void update(float playerX, float playerY, char** lvl, int cell_size) override
+	{
+	    gravity(lvl, 64);
+	    move(playerX, playerY, lvl);
+	    attack(playerX, playerY);
+	    if (playerX > x) direction = 1;
+	    else direction = 2;
+
+
+	    //still
+
+
+
+/*	    soldierSprite.setTexture(shieldSoldier);
+	    soldierSprite.setTextureRect(stillRect);*/
+
+
+
+
+
+
+
+	    //shoot
+
+/*	    static bool first = 1;
+	    if (canShoot)
+	    {
+		   shootTracker.restart();
+	    }
+
+	    if (shootTracker.getElapsedTime().asSeconds() < 1)
+	    {
+		   if (direction == 2)
+		   {
+			  soldierSprite.setTexture(leftTex);
+			  soldierSprite.setTextureRect(shootRect);
+		   }
+		   else
+		   {
+			  soldierSprite.setTexture(shieldRight);
+			  soldierSprite.setTextureRect(IntRect(0, 0, 31, 38));
+		   }
+	    }*/
+	    //walk
+	    bool moving;
+	    if (velocityX > -0.5f && velocityX < 0.5f)
+		   moving = false;
+	    else moving = true;
+
+	    if (moving)
+	    {
+		   frameSpeed++;
+		   if (frameSpeed >= framesPerLoop)
+		   {
+			  frameSpeed = 0;
+			  currentFrame++;
+			  if (currentFrame >= frameCount)
+				 currentFrame = 0;
+		   }
+
+		   if (direction == 2)
+		   {
+
+			  soldierSprite.setTexture(leftTex);
+			  soldierSprite.setTextureRect(IntRect(xCoordsLeft[currentFrame], 1, frameWidthsLeft[currentFrame], frameHeight));
+		   }
+		   else
+		   {
+			  soldierSprite.setTexture(rightTex);
+			  soldierSprite.setTextureRect(IntRect(xCoordsRight[currentFrame], 1, frameWidthsRight[currentFrame], frameHeight));
+		   }
+
+	    }
+
+
+
+
+
+
+	    soldierSprite.setScale(2.5f, 2.5f);
+	    width = frameWidthsLeft[currentFrame] * soldierSprite.getScale().x;
+	    height = frameHeight * soldierSprite.getScale().y;
+
+
+
+
+
+
+	    if (Bazooka->bulletCount <= 0) return;
+	    for (int i = 0; i < 5; i++)
+	    {
+		   if (Bazooka->bullets[i] == nullptr || !Bazooka->bullets[i]->getActive()) continue;
+		   Bazooka->bullets[i]->update();
+	    }
+
+	}
 };
 
 class GrenadeSoldier : public infantry
