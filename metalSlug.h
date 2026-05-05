@@ -181,7 +181,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         {
             e->takeDamage(b->getDamage());
 
-            b->setActive(false);
+            b->setActive(false,lvl,width,height);
         }
         
     }
@@ -204,11 +204,18 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
             collided = true;
 
-
+        if (isShielded)
+        {
+            if (((b->getInitialX() > enemy_x && e->getDirection() == 1)
+                || (b->getInitialX() < enemy_x && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+            {
+                collided = false;
+            }
+        }
         if (collided)
         {
             e->takeDamage(b->getDamage());
-            b->setActive(false);
+            b->setActive(false, lvl, width, height);//explosion for rpg 
         }
 
     }
@@ -237,7 +244,7 @@ void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
     {
         int damage = b->getDamage();
         p->takeDamage(damage);
-        b->setActive(false);
+        b->setActive(false,lvl,width,height);
     }
 
 
@@ -253,6 +260,7 @@ void metalSlug::checkCollisions()
 {
     Player* p = players[currentPlayer];
     if (p->isAlive() == false) return;
+
     for (int i = 0; i < enemyCount; i++)
     {
         if (activeEnemies[i]->isAlive() == false) continue;
@@ -260,13 +268,13 @@ void metalSlug::checkCollisions()
 
         bulletCollisionWithEnemy(p, activeEnemies[i]);
 
-        Pistol* enemy_pistol = activeEnemies[i]->getPistol();
+        fireArms* enemy_gun = activeEnemies[i]->getWeapon();
 
-        if (enemy_pistol == nullptr) continue;
+        if (enemy_gun == nullptr) continue;
 
-        for (int j = 0; j < 25; j++)
+        for (int j = 0; j < enemy_gun->getAmmo(); j++)
         {
-            bulletCollisionWithPlayer(p, enemy_pistol->bullets[j]);
+            bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
         }
     }
 }
@@ -289,7 +297,7 @@ void metalSlug::updateWorld()
     {
         if (p->isAlive())
         {
-            activeEnemies[i]->update(p->getX(), p->getY() + p->getHeight() / 2, lvl, cell_size);
+            activeEnemies[i]->update(p->getX()+p->getWidth()/2, p->getY() + p->getHeight() / 2, lvl, cell_size);
         }
         else
         {

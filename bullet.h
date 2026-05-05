@@ -145,8 +145,8 @@ private:
     int frameHeight = 37;
     int currentFrame = 0;
     int frameSpeed = 0;
-    int framesPerLoop = 8;
-    int frameCount = 11;
+    int framesPerLoop = 1;
+    int frameCount = 15;
 
 public:
 	rocketBullet(float xx, float yy,int dir,float speedX,float speedY,bool friendly)
@@ -156,7 +156,8 @@ public:
 		texL.loadFromFile("Sprites\\ammoSprites\\rocketSpriteLeft.png");
 		explodingTex.loadFromFile("Sprites/Enemies/explosion.png");
 		explosionSprite.setTexture(explodingTex);
-
+		explosionSprite.setTextureRect(IntRect(0,0,28,frameHeight));
+		
 	}
 
 	void explode(char** lvl,float width,float height)
@@ -191,37 +192,12 @@ public:
 
 	}
 
-	void setActive(bool val) override
+/*	void setActive(bool val) override
 	{
 	    active = val;
-	}
+	}*/
 	void setActive(bool val,char** lvl,float width,float height) override
 	{
-	    if (exploding == true)	 //once explosion has begun, keep it going  until animation runs out.
-	    {
-		   if (explodingTimer.getElapsedTime().asMilliseconds() > 50)
-		   {
-			  active = false;
-			  
-		   }
-		   else
-		   {
-			  frameSpeed++;
-			  if (frameSpeed >= framesPerLoop)
-			  {
-				 frameSpeed = 0;
-				 currentFrame++;
-				 if (currentFrame >= frameCount)
-					currentFrame = 0;
-			  }
-
-			  explosionSprite.setTextureRect(IntRect(xCoords[frameCount], 0, frameWidths[frameCount], frameHeight));
-
-
-
-
-		   }
-	    }
 
 	   if(val==false && exploding!=true)//if the collision triggers during explosion,dont explode again.
 	   {
@@ -233,10 +209,44 @@ public:
 	}
 	void update() override
 	{
-		x += speedX;
-		if (x < 0 || x>110*64) active = false;
-		speedY += 0.5f;
-		y += speedY;
+	    if(!exploding)
+	    {
+		   x += speedX;
+		   if (x < 0 || x>110 * 64) active = false;
+		   speedY += 0.5f;
+		   y += speedY;
+	    }
+	    
+
+		if (exploding == true)	 //once explosion has begun, keep it going  until animation runs out.
+		{
+		    if (explodingTimer.getElapsedTime().asMilliseconds() > 150)
+		    {
+			   active = false;
+
+		    }
+		    else
+		    {
+			   frameSpeed++;
+			   if (frameSpeed >= framesPerLoop)
+			   {
+				  frameSpeed = 0;
+				  currentFrame++;
+				  if (currentFrame >= frameCount)
+				  {
+					 currentFrame = 0;
+				  }
+			   }
+
+			   explosionSprite.setTextureRect(IntRect(xCoords[currentFrame], 0, frameWidths[currentFrame], frameHeight));
+
+
+
+
+		    }
+		}
+
+
 	}
 	void draw(RenderWindow& window, int offset) override
 	{
@@ -245,9 +255,10 @@ public:
 			bulletSprite.setTexture(texR);
 		else bulletSprite.setTexture(texL);
 
+
 		if(exploding)
 		{
-		    explosionSprite.setPosition(x - offset, y);
+		    explosionSprite.setPosition(explosionX - offset, explosionY);
 		    explosionSprite.setScale(2.f, 2.f);
 		    window.draw(explosionSprite);
 		}

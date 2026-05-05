@@ -159,7 +159,7 @@ bool Player::isAlive()
 
 void Player::takeDamage(int damage)
 {
-    hp -= damage;
+    //hp -= damage;
     if (hp <= 0)
     {
         alive = false;
