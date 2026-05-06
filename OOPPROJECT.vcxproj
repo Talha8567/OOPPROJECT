@@ -171,6 +171,7 @@ ws2_32.lib;
     <ClInclude Include="bullet.h" />
     <ClInclude Include="enemies.h" />
     <ClInclude Include="HUD.h" />
+    <ClInclude Include="levelManager.h" />
     <ClInclude Include="menu.h" />
     <ClInclude Include="metalSlug.h" />
     <ClInclude Include="player.h" />

@@ -10,6 +10,7 @@
 #include "Weapons.h"
 #include"enemies.h"
 #include "HUD.h"
+#include "levelManager.h"
 using namespace std;
 using namespace sf;
 
@@ -33,9 +34,7 @@ private:
     Sprite bgSprite2;
     Texture bgDirt1;
     Texture bgPlains1;
-    enemies** activeEnemies;
-    int maxEnemies;
-    int enemyCount;
+   
     int screenOffset = 0;
     int screen_x = 1600;
     int screen_y = 900;
@@ -56,6 +55,11 @@ private:
     bool deathTimerStarted;
     bool gamePaused;
     bool keyPressed;
+
+    int currentLevel = 1;
+    int targetLevelScore = 0;
+
+    levelManager lvlManager;
 public:
     void run();
     metalSlug();
@@ -65,55 +69,22 @@ public:
     void checkCollisions();
     void bulletCollisionWithEnemy(Player* p, enemies* e);
     void bulletCollisionWithPlayer(Player* p, bullet* b);
+    void createLevel(int level);
+    void loadBackgroundSprites();
+    void playMusic();
 };
 
-metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), activeEnemies(nullptr), hud(score), gamePaused(false), keyPressed(false), deathTimerStarted(false)
+void metalSlug::playMusic()
 {
-    players[0] = new MarcoRossi();
-    players[1] = new Tarma();
-    players[2] = new EriKasamoto();
-    players[3] = new FiolinaGermi();
-    maxEnemies = 25;
-    activeEnemies = new enemies*[25];
+    //music
+    music.openFromFile("Sprites\\Music\\2.ogg");
+    music.setVolume(25);
+    music.play();
+    music.setLoop(true);
+}
 
-    window.setFramerateLimit(60);
-    lvl = new char* [height];
-    for (int i = 0; i < height; i += 1)
-    {
-        lvl[i] = new char[width] {'\0'};
-    }
-    for (int i = 0; i < width; i++)
-    {
-        for (int j = 0; j < height; j++)
-        {
-            lvl[j][i] = 'a';
-            //air
-        }
-    }
-
-    for (int i = 0; i < width; i++)
-    {
-        lvl[height - 2][i] = 'g';
-        lvl[height - 1][i] = 'd';
-    }
-
-    for (int i = 0; i < width; i++)
-    {
-        // ground floor
-        lvl[height - 2][i] = 'g';
-        lvl[height - 1][i] = 'd';
-    }
-
-    // wall to walk into from the right
-    for (int j = height - 3; j < height - 2; j++)
-        lvl[j][20] = 'g';
-
-    // wall to walk into from the left
-    for (int j = height - 3; j < height - 2; j++)
-        lvl[j][30] = 'g';
-
-    // gap between walls - player should be able to walk through
-    // walls at 20 and 30 with open space between them
+void metalSlug::loadBackgroundSprites()
+{
     //background sprite
     bgPlains1.loadFromFile("Sprites\\BackgroundSprites\\Plain1.png");
     bgSprite1.setTexture(bgPlains1);
@@ -128,17 +99,62 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     //dirt block
     wallTex2.loadFromFile("Sprites/blocks/deepslate_top.png");
     wallSprite2.setTexture(wallTex2);
-    //music
-/*    music.openFromFile("Sprites\\Music\\2.ogg");
-    music.setVolume(25);
-    music.play();
-    music.setLoop(true);
-    offset = 0;*/
+}
+void metalSlug::createLevel(int level)
+{
+    if (level <= 0) return;
 
-    enemyCount = 0;
-    activeEnemies[enemyCount++] = new RebelSoldier(6 * 64, 7 * 64);
-    activeEnemies[enemyCount++] = new ShieldedSoldier(2 * 64, 3 * 64);
-    activeEnemies[enemyCount++] = new BazookaSoldier(7 * 64, 5 * 64);
+    for (int i = 0; i < height; i++)
+        for (int j = 0; j < width; j++)
+            lvl[i][j] = 'a';
+
+    if (level == 1)
+    {
+
+        for (int i = 0; i < width; i++)
+        {
+            lvl[height - 2][i] = 'g';
+            lvl[height - 1][i] = 'd';
+        }
+
+        for (int i = 0; i < width; i++)
+        {
+            // ground floor
+            lvl[height - 2][i] = 'g';
+            lvl[height - 1][i] = 'd';
+        }
+
+        // wall to walk into from the right
+        for (int j = height - 3; j < height - 2; j++)
+            lvl[j][20] = 'g';
+
+        // wall to walk into from the left
+        for (int j = height - 3; j < height - 2; j++)
+            lvl[j][30] = 'g';
+
+        // gap between walls - player should be able to walk through
+        // walls at 20 and 30 with open space between them
+    }
+}
+metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), hud(score), gamePaused(false), keyPressed(false), deathTimerStarted(false)
+{
+    players[0] = new MarcoRossi();
+    players[1] = new Tarma();
+    players[2] = new EriKasamoto();
+    players[3] = new FiolinaGermi();
+
+    window.setFramerateLimit(60);
+    lvl = new char* [height];
+    for (int i = 0; i < height; i += 1)
+    {
+        lvl[i] = new char[width] {'\0'};
+    }
+    offset = 0;
+    createLevel(currentLevel);
+    loadBackgroundSprites();
+    playMusic();
+
+    lvlManager.loadLevel1();
 }
 
 void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
@@ -181,6 +197,10 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         {
             e->takeDamage(b->getDamage());
 
+            if (!e->isAlive())// if enemy is dead than, add score 
+            {
+                lvlManager.addScore(e);
+            }
             b->setActive(false,lvl,width,height);
         }
         
@@ -215,6 +235,10 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         if (collided)
         {
             e->takeDamage(b->getDamage());
+            if (!e->isAlive())
+            {
+                lvlManager.addScore(e);// to update the score accordingly depending on the enemy killed
+            }
             b->setActive(false, lvl, width, height);//explosion for rpg 
         }
 
@@ -246,14 +270,6 @@ void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
         p->takeDamage(damage);
         b->setActive(false,lvl,width,height);
     }
-
-
-
-
-
-
-
-
 }
 
 void metalSlug::checkCollisions()
@@ -261,14 +277,14 @@ void metalSlug::checkCollisions()
     Player* p = players[currentPlayer];
     if (p->isAlive() == false) return;
 
-    for (int i = 0; i < enemyCount; i++)
+    for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
-        if (activeEnemies[i]->isAlive() == false) continue;
+        if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
 
 
-        bulletCollisionWithEnemy(p, activeEnemies[i]);
+        bulletCollisionWithEnemy(p, lvlManager.getEnemies()[i]);
 
-        fireArms* enemy_gun = activeEnemies[i]->getWeapon();
+        fireArms* enemy_gun = lvlManager.getEnemies()[i]->getWeapon();
 
         if (enemy_gun == nullptr) continue;
 
@@ -293,15 +309,15 @@ void metalSlug::updateWorld()
     p->updateBulltes();
     p->drawAndUpdateGrenade(window,offset);
 
-    for (int i = 0; i < enemyCount; i++)
+    for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
         if (p->isAlive())
         {
-            activeEnemies[i]->update(p->getX()+p->getWidth()/2, p->getY() + p->getHeight() / 2, lvl, cell_size);
+            lvlManager.getEnemies()[i]->update(p->getX()+p->getWidth()/2, p->getY() + p->getHeight() / 2, lvl, cell_size);
         }
         else
         {
-            activeEnemies[i]->gravity(lvl, cell_size);
+            lvlManager.getEnemies()[i]->gravity(lvl, cell_size);
         }
 
     }
@@ -320,10 +336,10 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused)
         players[currentPlayer]->drawBullets(window, offset);
     }
     // enemies
-    for (int i = 0; i < enemyCount; i++)
+    for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
-        if (!activeEnemies[i]->isAlive()) continue;
-        activeEnemies[i]->draw(window, offset);
+        if (!lvlManager.getEnemies()[i]->isAlive()) continue;
+        lvlManager.getEnemies()[i]->draw(window, offset);
     }
 
     hud.draw(window);
@@ -480,7 +496,7 @@ void metalSlug::run()
             offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
             updateWorld();
         }
-
+        score = lvlManager.getCurrentScore();
         window.clear();
         drawWorld(window, offset, gamePaused);
         window.display();
