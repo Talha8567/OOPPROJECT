@@ -97,7 +97,7 @@ public:
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
 		damage = 1;
-		
+		bulletSprite.setScale(0.1f, 0.1f);
 		initialX = xx;
 		initialY = yy;
 		//to decide whether it can hurt shieldedSoldier
@@ -164,9 +164,23 @@ public:
 		explodingTex.loadFromFile("Sprites/Enemies/explosion.png");
 		explosionSprite.setTexture(explodingTex);
 		explosionSprite.setTextureRect(IntRect(0,0,28,frameHeight));
+		bulletSprite.setScale(0.1f, 0.1f);
 		
 	}
-
+	float getWidth()
+	{
+	    if (direction == 1)
+		   return texR.getSize().x * bulletSprite.getScale().x;
+	    else
+		   return texL.getSize().x * bulletSprite.getScale().x;
+	}
+	float getHeight()
+	{
+	    if (direction == 1)
+		   return texR.getSize().y * bulletSprite.getScale().y;
+	    else
+		   return texL.getSize().y * bulletSprite.getScale().y;
+	}
 	void explode(char** lvl,float width,float height)
 	{
 	    explosionX = x/64;

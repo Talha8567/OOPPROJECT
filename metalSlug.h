@@ -72,6 +72,8 @@ public:
     void createLevel(int level);
     void loadBackgroundSprites();
     void playMusic();
+    void collisionWithTiles(bullet* b);
+
 };
 
 void metalSlug::playMusic()
@@ -174,6 +176,8 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
     for (int i = 0; i < 25; i++)
     {   
         bullet* b = gunPistol->bullets[i];
+        
+        collisionWithTiles(b);
         if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
 
         float bullet_x = b->getX();
@@ -219,6 +223,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
     for (int i = 0; i < weapon->getAmmo(); i++)
     {
         bullet* b = weapon->bullets[i];
+        collisionWithTiles(b);
         if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
 
         float bullet_x = b->getX();
@@ -305,11 +310,56 @@ void metalSlug::checkCollisions()
 
         for (int j = 0; j < enemy_gun->getAmmo(); j++)
         {
+            collisionWithTiles(enemy_gun->bullets[j]);
             bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
         }
     }
 }
 
+void metalSlug::collisionWithTiles(bullet* b)
+{
+    
+    if (b == nullptr || b->getActive() == false)
+        return;
+
+
+    float bX = b->getX();
+    float bY = b->getY();
+    float bWidth = b->getWidth();
+    float bHeight = b->getHeight();
+
+
+/*    if (bX < 0 || bX + bWidth>width * cell_size || bY<0 || bY + bHeight>height * cell_size)
+    {
+        b->setActive(false, lvl, width, height);
+        return;
+    }
+
+    char leftTop = lvl[int(bY / cell_size)][int(bX / cell_size)];
+    char rightTop = lvl[int(bY / cell_size)][int((bX + bWidth) / cell_size)];
+    char leftBot = lvl[int((bY + bHeight) / cell_size)][int(bX / cell_size)];
+    char rightBot = lvl[int((bY + bHeight) / cell_size)][int((bX + bWidth) / cell_size)];
+    bool collide = false;
+    if (leftTop != 'a' || rightTop != 'a' || leftBot != 'a' || rightBot != 'a')
+        collide = true;*/
+
+    bool collide = false;
+    
+    if (bY + bHeight / 2 > height * cell_size || bY + bHeight / 2 < 0 || bX + bWidth / 2 < 0 || bX + bWidth / 2 > width * cell_size)
+    {
+        b->setActive(false, lvl, width, height);
+        return;
+    }
+    char middle = lvl[int((bY + bHeight / 2) / cell_size)][int((bX + bWidth / 2) / cell_size)];
+   
+    if ( middle!= 'a')
+        collide = true;
+
+
+    if (collide)
+        b->setActive(false, lvl, width, height);
+
+}
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
     players[currentPlayer]->gravity(lvl, cell_size, height, width);
@@ -375,7 +425,8 @@ void metalSlug::run()
         survivalMenu(window, currentPlayer);
     }
     Event ev;
-    
+  
+    srand(time(nullptr));
     while (window.isOpen())
     {
         bool shoot = 0;
