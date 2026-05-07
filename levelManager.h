@@ -89,7 +89,7 @@ void levelManager::loadLevel1()
 	targetLevelScore = 0;
 	enemyCount = 0;
 
-	activeEnemies[enemyCount++] = new RebelSoldier(500, 300);
+	/*activeEnemies[enemyCount++] = new RebelSoldier(500, 300);
 	targetLevelScore += 50;
 
 	activeEnemies[enemyCount++] = new RebelSoldier(750, 300);
@@ -111,7 +111,7 @@ void levelManager::loadLevel1()
 	targetLevelScore += 75;
 
 	activeEnemies[enemyCount++] = new RebelSoldier(2500, 300);
-	targetLevelScore += 50;
+	targetLevelScore += 50;*/
 
 	activeEnemies[enemyCount++] = new BazookaSoldier(2900, 300);
 	targetLevelScore += 100;

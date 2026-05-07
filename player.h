@@ -92,8 +92,10 @@ public:
         {
             *(bullets + i) = nullptr;
         }*/
+        weapon = new RocketLauncher();
+        activeWeapon = 1;
 
-
+       
     }
     void setX(float xx)
     {
