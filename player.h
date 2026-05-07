@@ -198,7 +198,6 @@ void Player::shootBullets()
     float velX = -bulletSpeed*cos(rad);
     float velY = bulletSpeed* -sin(rad);
 
-
     if (activeWeapon==0)
     {
         if (pistol->shoot())
@@ -484,8 +483,7 @@ public:
         marco_movingRightTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopRight.png");// hieght = 22, width = 37
         marco_movingLeftTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopLeft.png");
 
-       
-
+  
     }
 
     void update(float MouseX,float MouseY,int offset) override
@@ -530,6 +528,7 @@ public:
         lowerSize*= playerSprite.getScale().y;
 
         pHeight = upperSize + lowerSize-65;
+        pWidth = 58;
         //should i do this?
        
 
@@ -895,7 +894,7 @@ public:
 float Player::updateAim(float mouseX, float mouseY,int offset)
 {
     float run = (x-offset + pWidth / 2) - mouseX;
-    float rise = (y +pHeight/3) - mouseY;
+    float rise = (y +pHeight/2) - mouseY;
 
 
 
@@ -922,7 +921,7 @@ float Player::updateAim(float mouseX, float mouseY,int offset)
 
     if (direction == 2)
     {
-        if (degrees < 0)
+        if (degrees <= 0)
         {
             degrees = 0;
         }

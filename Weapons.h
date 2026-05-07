@@ -56,7 +56,7 @@ public:
     Clock shootTracker;
     bullet** bullets;
     int bulletCount = 0;
-    bool firstShoot = 0;
+    bool firstShoot = 1;
     //defaults for pistol
     fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
         , Weapon(type)

@@ -22,7 +22,10 @@ protected:
 public:	
     bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1)
 	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly) {}
-
+    virtual bool getFriendly()
+    {
+	   return friendly;
+    }
 	float getX();
 	float getY();
 	bool getActive();
@@ -98,6 +101,7 @@ public:
 		initialX = xx;
 		initialY = yy;
 		//to decide whether it can hurt shieldedSoldier
+		active = 1;
 	}
 	void update() override
 	{
@@ -116,12 +120,15 @@ public:
 	void draw(RenderWindow& window, int offset) override
 	{
 		bulletSprite.setPosition(x - offset, y);
-		if (direction == 1)
+		if (direction <= 1)
 		{
 			bulletSprite.setTexture(texR);
 		}
 		else
 			bulletSprite.setTexture(texL);
+
+	
+
 
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);
@@ -162,8 +169,8 @@ public:
 
 	void explode(char** lvl,float width,float height)
 	{
-	    explosionX = x;
-	    explosionY = y;
+	    explosionX = x/64;
+	    explosionY = y/64;
 	    
 	    exploding = true;
 
@@ -183,6 +190,8 @@ public:
 				 continue;
 
 			  //also check for bedrock
+			  if (lvl[i][j] == 'd')
+				 continue;
 
 			  lvl[i][j] = 'a';
 		   }
@@ -215,6 +224,9 @@ public:
 		   if (x < 0 || x>110 * 64) active = false;
 		   speedY += 0.5f;
 		   y += speedY;
+
+		   
+
 	    }
 	    
 

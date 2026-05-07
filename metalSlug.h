@@ -79,7 +79,7 @@ void metalSlug::playMusic()
     //music
     music.openFromFile("Sprites\\Music\\2.ogg");
     music.setVolume(25);
-    music.play();
+    //music.play();
     music.setLoop(true);
 }
 
@@ -120,10 +120,12 @@ void metalSlug::createLevel(int level)
         for (int i = 0; i < width; i++)
         {
             // ground floor
+
             lvl[height - 2][i] = 'g';
+            lvl[height - 3][i] = 'g';
             lvl[height - 1][i] = 'd';
         }
-
+        lvl[height - 4][23] = 'g';
         // wall to walk into from the right
         for (int j = height - 3; j < height - 2; j++)
             lvl[j][20] = 'g';
@@ -172,7 +174,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
     for (int i = 0; i < 25; i++)
     {   
         bullet* b = gunPistol->bullets[i];
-        if (b == nullptr || !b->getActive()) continue;
+        if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
 
         float bullet_x = b->getX();
         float bullet_y = b->getY();
@@ -184,12 +186,16 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
             collided = true;
 
 
-        if (isShielded)
+        if (isShielded && collided)
         {
-            if (((b->getInitialX() > enemy_x && e->getDirection() == 1)
-                || (b->getInitialX() < enemy_x && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+            if (((b->getInitialX() > enemy_x+enemy_width/2 && e->getDirection() == 1)
+                || (b->getInitialX() < enemy_x+enemy_width/2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
             {
+ 
                 collided=false;
+                
+
+
             }
         }
 
@@ -213,7 +219,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
     for (int i = 0; i < weapon->getAmmo(); i++)
     {
         bullet* b = weapon->bullets[i];
-        if (b == nullptr || !b->getActive()) continue;
+        if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
 
         float bullet_x = b->getX();
         float bullet_y = b->getY();
@@ -229,6 +235,9 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
             if (((b->getInitialX() > enemy_x && e->getDirection() == 1)
                 || (b->getInitialX() < enemy_x && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
             {
+                if(collided)
+                    b->setActive(false, lvl, width, height);//explosion for rpg 
+
                 collided = false;
             }
         }
@@ -264,8 +273,14 @@ void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
     if ((bullet_x < player_x + player_width) && (bullet_x + bullet_width > player_x) && (bullet_y + bullet_height > player_y) && (bullet_y < player_y + player_height))
         collided = true;
 
+
+   
+
+
+
     if (collided)
     {
+
         int damage = b->getDamage();
         p->takeDamage(damage);
         b->setActive(false,lvl,width,height);

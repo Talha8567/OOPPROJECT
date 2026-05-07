@@ -107,6 +107,7 @@ public:
 		rebelSoldierSprite.setScale(1.5f, 1.5f);
 
 		pistol = new Pistol(1);
+		
 	}
 
 	float getWidth() override { return 34; }
@@ -123,7 +124,7 @@ public:
 
 		float absDist = (dist < 0) ? -dist : dist;
 	  
-	   canShoot = absDist < 300;
+	   canShoot = absDist <= 300;
 
 	   if (canShoot) {
 		   velocityX = 0;
@@ -194,14 +195,14 @@ public:
 
 	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
 	    double dx = playerX - (x + width / 2);
-	    double dy = playerY - (y + height / 2);
+	    double dy = (playerY ) - (y+height/2);
 	    //playerY is actually playerY+height/2
 	    //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
 
 	    //flip sign of dy
 	    double rad = atan2(dy, dx);
 	    double degree = rad * (180.f / 3.1415927f);
-	    if (dx > 0)
+	    if (direction==1)
 	    {
 		   if ((degree > -45 && degree < 45))
 		   {
@@ -210,7 +211,7 @@ public:
 		   }
 		   else canShoot = false;
 	    }
-	    else if (dx < 0)
+	    else if (direction==2)
 	    {
 		   if ((degree > 180 - 45 || degree < -180 + 45))
 		   {
@@ -223,12 +224,16 @@ public:
 	    if (canShoot == false)
 		   return;
 
+	    //cout << "dx=" << dx << " dy=" << dy << " degree=" << degree << " canShoot=" << canShoot << endl;
 	    float velX = 40 * cos(rad);
 	    float velY = 40 * sin(rad);
 
+	
+	   
 	    if (pistol->shoot())
 	    {
 		   pistol->spawnBullet(x+width/2, y+height/2, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
+		
 	    }
 
 
@@ -281,8 +286,10 @@ public:
 		if (pistol->bulletCount <= 0) return;
 		for (int i = 0; i < 25; i++)
 		{
-			if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
+		    if (pistol->bullets[i] == nullptr || !(pistol->bullets[i]->getActive())) continue;
+		
 			pistol->bullets[i]->update();
+			
 		}
 
 	}
@@ -295,7 +302,7 @@ public:
 		window.draw(rebelSoldierSprite);
 
 		if (pistol->bulletCount <= 0) return;
-		for (int i = 0; i < 25; i++)
+		for (int i = 0; i < pistol->getAmmo(); i++)
 		{
 			if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
 			pistol->bullets[i]->draw(window, offset);
