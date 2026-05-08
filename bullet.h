@@ -3,6 +3,168 @@
 using namespace std;
 using namespace sf;
 
+class Explosion
+{
+protected:
+    float explosionX = 0;
+    float explosionY = 0;
+    int explosionRadiusX = 3;
+    int explosionRadiusY = 2;
+    bool exploding = false;
+    Clock explodingTimer;
+    Texture explodingTex;
+    Sprite explosionSprite;
+    int xCoords[15] = { 0,30,55,79,104,132,163,194,229,266,304,340,378,417,449 };
+    int frameWidths[15] = { 28,24,23,25,28,30,30,35,36,36,37,38,38,33,35 };
+    int frameHeight = 37;
+    int currentFrame = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 1;
+    int frameCount = 15;
+    int damage = 0;
+    bool damageDealt = 0;
+    bool friendly = 0;
+    Clock damageTimer;
+
+public:
+    Explosion(float expX, float expY, float expRadX, float expRadY, int dmg, char** lvl, float width, float height,bool friendly) :explosionX(expX), explosionY(expY), explosionRadiusX(expRadX), explosionRadiusY(expRadY)
+	   , damage(dmg),friendly(friendly)
+    {
+	   explodingTex.loadFromFile("Sprites/Enemies/explosion.png");
+	   explosionSprite.setTexture(explodingTex);
+	   explosionSprite.setTextureRect(IntRect(0, 0, 28, frameHeight));
+	   exploding = true;
+
+	   explode(lvl, width, height);
+	   damageTimer.restart();
+    }
+    void update()
+    {
+	   if (exploding == true)	 //once explosion has begun, keep it going  until animation runs out.
+	   {
+		  if (explodingTimer.getElapsedTime().asMilliseconds() > 150)
+		  {
+
+			 exploding = false;
+		  }
+		  else
+		  {
+			 frameSpeed++;
+			 if (frameSpeed >= framesPerLoop)
+			 {
+				frameSpeed = 0;
+				currentFrame++;
+				if (currentFrame >= frameCount)
+				{
+				    currentFrame = 0;
+				}
+			 }
+
+			 explosionSprite.setTextureRect(IntRect(xCoords[currentFrame], 0, frameWidths[currentFrame], frameHeight));
+
+
+
+
+		  }
+	   }
+
+
+
+    }
+    bool getActive()
+    {
+	   return exploding;
+    }
+    void draw(RenderWindow& window, int offset)
+    {
+	   explosionSprite.setPosition(explosionX - offset, explosionY);
+	   explosionSprite.setScale(2.f, 2.f);
+	   window.draw(explosionSprite);
+
+    }
+    int getDamage()
+    {
+	   return damage;
+    }
+    float getX()
+    {
+	   return explosionX;
+    }
+    float getY()
+    {
+	   return explosionY;
+    }
+    float getRadiusY()
+    {
+	   return explosionRadiusY;
+    }
+
+    bool canDamage()
+    {
+	   if (damageTimer.getElapsedTime().asMilliseconds() < 50)
+	   {
+		  damageDealt = true;
+	   }
+	   else damageDealt = false;
+	   return damageDealt;
+    }
+    float getRadiusX()
+    {
+	   return explosionRadiusX;
+    }
+    bool getFriendly()
+    {
+	   return friendly;
+    }
+    void explode(char** lvl, float width, float height)
+    {
+
+	   float startY = explosionY/64 - explosionRadiusY;
+	   float endY = explosionY/64 + explosionRadiusY;
+
+	   int k = 0;
+	   //makes crater smaller at bottom
+	   for (int i = startY; i <= endY; i++)
+	   {
+
+	
+
+		  if (i < 0 || i >= height)
+			 continue;								   //exclude last cell
+		  for (int j = explosionX/64 - explosionRadiusX +  k; j < explosionX/64 + explosionRadiusX -  k; j++)
+		  {
+			 if (j < 0 || j >= width)
+				continue;
+
+			 //also check for bedrock
+			 if (lvl[i][j] == 'd')
+				continue;
+
+			 lvl[i][j] = 'a';
+		  }
+		  k++;
+	   }
+
+
+    }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class bullet
 {
 protected:
@@ -26,12 +188,12 @@ public:
     {
 	   return friendly;
     }
-	float getX();
-	float getY();
-	bool getActive();
+	virtual float getX();
+	virtual float getY();
+	virtual bool getActive();
 	void setX(float);
 	void setY(float);
-	virtual void setActive(bool, char** lvl, float width, float height);
+	virtual Explosion* setActive(bool, char** lvl, float width, float height);
 	virtual void setActive(bool);
 	virtual void draw(RenderWindow& window, int offset) {}
 	virtual int getDamage() { return damage; }
@@ -80,9 +242,10 @@ void bullet::setY(float yy)
 {
 	y = yy;
 }
-void bullet::setActive(bool val, char** lvl, float width, float height)
+Explosion* bullet::setActive(bool val, char** lvl, float width, float height)
 {
 	active = val;
+	return nullptr;
 }
 void bullet::setActive(bool val)
 {
@@ -97,7 +260,7 @@ public:
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
 		damage = 1;
-		
+		bulletSprite.setScale(0.1f, 0.1f);
 		initialX = xx;
 		initialY = yy;
 		//to decide whether it can hurt shieldedSoldier
@@ -139,21 +302,8 @@ public:
 class rocketBullet : public bullet
 {
 private:
-    float explosionX=0;
-    float explosionY=0;
-    int explosionRadiusX=3;
-    int explosionRadiusY=1;
-    bool exploding = false;
-    Clock explodingTimer;
-    Texture explodingTex;
-    Sprite explosionSprite;
-    int xCoords[15] = { 0,30,55,79,104,132,163,194,229,266,304,340,378,417,449 };
-    int frameWidths[15] = { 28,24,23,25,28,30,30,35,36,36,37,38,38,33,35 };
-    int frameHeight = 37;
-    int currentFrame = 0;
-    int frameSpeed = 0;
-    int framesPerLoop = 1;
-    int frameCount = 15;
+    int explosionRadiusX = 3;
+    int explosionRadiusY = 1;
 
 public:
 	rocketBullet(float xx, float yy,int dir,float speedX,float speedY,bool friendly)
@@ -161,102 +311,45 @@ public:
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\rocketSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\rocketSpriteLeft.png");
-		explodingTex.loadFromFile("Sprites/Enemies/explosion.png");
-		explosionSprite.setTexture(explodingTex);
-		explosionSprite.setTextureRect(IntRect(0,0,28,frameHeight));
+
+		bulletSprite.setScale(0.1f, 0.1f);
 		
 	}
-
-	void explode(char** lvl,float width,float height)
+	float getWidth()
 	{
-	    explosionX = x/64;
-	    explosionY = y/64;
-	    
-	    exploding = true;
-
-	    float startY = explosionY - explosionRadiusY;
-	    float endY = explosionY + explosionRadiusY;
-	    for (int i = startY; i <= endY; i++)
-	    {
-
-		   int k = 0;
-		   //makes crater smaller at bottom
-
-		   if (i<0 || i>=height)
-			  continue;
-		   for (int j = explosionX-explosionRadiusX+2*k; j <= explosionX+explosionRadiusX-2*k; j++)
-		   {
-			  if (j<0 || j>=width)
-				 continue;
-
-			  //also check for bedrock
-			  if (lvl[i][j] == 'd')
-				 continue;
-
-			  lvl[i][j] = 'a';
-		   }
-		   k++;
-	    }
-
-
+	    if (direction == 1)
+		   return texR.getSize().x * bulletSprite.getScale().x;
+	    else
+		   return texL.getSize().x * bulletSprite.getScale().x;
 	}
+	float getHeight()
+	{
+	    if (direction == 1)
+		   return texR.getSize().y * bulletSprite.getScale().y;
+	    else
+		   return texL.getSize().y * bulletSprite.getScale().y;
+	}
+	
 
-/*	void setActive(bool val) override
+
+	Explosion* setActive(bool val,char** lvl,float width,float height) override
 	{
 	    active = val;
-	}*/
-	void setActive(bool val,char** lvl,float width,float height) override
-	{
-
-	   if(val==false && exploding!=true)//if the collision triggers during explosion,dont explode again.
-	   {
-		  explode(lvl, width, height);
-		  explodingTimer.restart();
-	   }
-
-
+	    if (val == false)
+	    {
+		   
+		   return new Explosion(x, y, explosionRadiusX, explosionRadiusY,5,lvl,width,height,friendly);
+		
+	    }
+	    return nullptr;
 	}
 	void update() override
 	{
-	    if(!exploding)
-	    {
+	 
 		   x += speedX;
 		   if (x < 0 || x>110 * 64) active = false;
 		   speedY += 0.5f;
 		   y += speedY;
-
-		   
-
-	    }
-	    
-
-		if (exploding == true)	 //once explosion has begun, keep it going  until animation runs out.
-		{
-		    if (explodingTimer.getElapsedTime().asMilliseconds() > 150)
-		    {
-			   active = false;
-
-		    }
-		    else
-		    {
-			   frameSpeed++;
-			   if (frameSpeed >= framesPerLoop)
-			   {
-				  frameSpeed = 0;
-				  currentFrame++;
-				  if (currentFrame >= frameCount)
-				  {
-					 currentFrame = 0;
-				  }
-			   }
-
-			   explosionSprite.setTextureRect(IntRect(xCoords[currentFrame], 0, frameWidths[currentFrame], frameHeight));
-
-
-
-
-		    }
-		}
 
 
 	}
@@ -267,19 +360,11 @@ public:
 			bulletSprite.setTexture(texR);
 		else bulletSprite.setTexture(texL);
 
-
-		if(exploding)
-		{
-		    explosionSprite.setPosition(explosionX - offset, explosionY);
-		    explosionSprite.setScale(2.f, 2.f);
-		    window.draw(explosionSprite);
-		}
-		else
-		{
 		    bulletSprite.setScale(0.1f, 0.1f);
 		    window.draw(bulletSprite);
-		}
+		
 	}
+
 
 	int getDamage() override
 	{
@@ -295,26 +380,74 @@ public:
 	}
 };
 
-/*class grenade :public bullet
+
+class Grenade :public bullet
 {
+protected:
+    int blastRadius = 3;
+/*    Texture texR;
+    Sprite grenadeSprite;*/
+   float accX = 0, accY = 0;
+    bool thrown = false;
 public:
-	grenade(float xx, float yy, int direction)
-		: bullet(xx, yy, true, 75, direction == 1 ? 5.0f : -5.0f, -10.0f, direction)
+	Grenade(float xx, float yy, int direction)
+		: bullet(xx, yy, false, 5,5, 10, direction)
 	{	
 		texR.loadFromFile("Sprites\\ammoSprites\\grenadeSprite.png");
 		bulletSprite.setTexture(texR);
+		thrown = false;
+		active = true;
 	}
 	void update() override
 	{
 		x += speedX;
-		if (x < 0 || x>1601) active = false;
-		speedY += 0.2f;
+		if (x < 0 || x>110*64) active = false;
+		if (y > 14 * 64) active = false;
+		speedY += accY;
 		y += speedY;
+	}
+	void throwGrenade(float iniX, float iniY, float angle)
+	{
+	    x = iniX;
+	    y = iniY;
+
+	    active = 1;
+
+	    //angle is in degrees(probably)
+
+
+	    float rad = (angle) * (3.1415927 / 180.f);
+	    speedX = -23 * cos(rad);
+	    speedY = -23 * sin(rad);//negative because we want it go upwards
+
+	    //initial velocity through components
+	    accX = 0;
+	    accY = 0.5;
+	    //tweak this value it is supposed to represent gravity in projectile motion
+	    thrown = true;
+	}
+	Explosion* setActive(bool val, char** lvl, float width, float height) {
+	    active = false;
+	    return new Explosion(x, y, blastRadius, 1, damage, lvl, width, height, friendly);
 	}
 	void draw(RenderWindow& window, int offset)
 	{
 		bulletSprite.setPosition(x - offset, y);
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);
+	
 	}
-};*/
+
+	bool getActive()
+	{
+	    return active;
+	}
+	bool getThrown()
+	{
+	    return thrown;
+	}
+	int getDamage()
+	{
+	    return 0;
+	}
+};

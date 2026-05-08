@@ -56,6 +56,9 @@ private:
     bool gamePaused;
     bool keyPressed;
 
+    Clock grenadeThrow;
+
+
     int currentLevel = 1;
     int targetLevelScore = 0;
 
@@ -63,6 +66,8 @@ private:
     bool level2Loaded = false;
     bool level3Loaded = false;
 
+    Explosion** explosions;
+    int explosionCount;
 public:
     void run();
     metalSlug();
@@ -75,8 +80,28 @@ public:
     void createLevel(int level);
     void loadBackgroundSprites();
     void playMusic();
+    void collisionWithTiles(bullet* b);
+    void cleanupExplosions();
+    int getSlot();
+
 };
 
+
+
+void metalSlug::cleanupExplosions()
+{
+    for (int i = 0; i < explosionCount; i++)
+    {
+        if (explosions[i] == nullptr) continue;
+
+        if (explosions[i]->getActive() == false)
+        {
+            delete explosions[i];
+            explosions[i] = nullptr;
+        }
+    }
+
+}
 void metalSlug::playMusic()
 {
     //music
@@ -84,6 +109,16 @@ void metalSlug::playMusic()
     music.setVolume(25);
     //music.play();
     music.setLoop(true);
+}
+
+int metalSlug::getSlot()
+{
+    for (int i = 0; i < explosionCount; i++)
+    {
+        if (explosions[i] == nullptr)
+            return i;
+    }
+    return -1;
 }
 
 void metalSlug::loadBackgroundSprites()
@@ -158,6 +193,14 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     {
         lvl[i] = new char[width] {'\0'};
     }
+    explosionCount = 10;
+    explosions = new Explosion * [explosionCount];
+    for (int i = 0; i < explosionCount; i++)
+        explosions[i] = nullptr;
+
+
+
+
     offset = 0;
     createLevel(currentLevel);
     loadBackgroundSprites();
@@ -179,8 +222,10 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
 
     Pistol* gunPistol = p->getPistol();
     for (int i = 0; i < 25; i++)
-    {   
+    {
         bullet* b = gunPistol->bullets[i];
+
+        collisionWithTiles(b);
         if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
 
         float bullet_x = b->getX();
@@ -192,33 +237,73 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
             collided = true;
 
-
+        bool blocks = false;
         if (isShielded && collided)
         {
-            if (((b->getInitialX() > enemy_x+enemy_width/2 && e->getDirection() == 1)
-                || (b->getInitialX() < enemy_x+enemy_width/2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+            if (((b->getInitialX() > enemy_x + enemy_width / 2 && e->getDirection() == 1)
+                || (b->getInitialX() < enemy_x + enemy_width / 2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
             {
- 
-                collided=false;
-                
 
+                blocks = true;
 
             }
         }
 
         if (collided)
         {
-            e->takeDamage(b->getDamage());
+            if (!blocks)
+                e->takeDamage(b->getDamage());
 
             if (!e->isAlive())// if enemy is dead than, add score 
             {
                 lvlManager.addScore(e);
             }
-            b->setActive(false,lvl,width,height);
+            b->setActive(false, lvl, width, height);
         }
-        
+
     }
     // add later on for more guns - we can just change to weapons and use thru virtual funcs
+
+
+
+
+
+
+
+    for (int i = 0; i < explosionCount; i++)
+    {
+
+        if (explosions[i] == nullptr || explosions[i]->getActive() == false || explosions[i]->canDamage() == false
+            || explosions[i]->getFriendly() == false)continue;
+
+
+
+        float expX = explosions[i]->getX();
+        float expY = explosions[i]->getY();
+        float expRadX = explosions[i]->getRadiusX() * cell_size;
+        float expRadY = explosions[i]->getRadiusY() * cell_size;
+
+
+        float topLeftX = expX - expRadX;
+        float topLeftY = expY - expRadY;
+
+
+
+        bool overlap = false;
+        overlap = (topLeftX < enemy_width + enemy_x) && (expX + expRadX > enemy_x) && (topLeftY < enemy_height + enemy_y)
+            && (expY + expRadY > enemy_y);
+
+        if (overlap)
+            e->takeDamage(explosions[i]->getDamage());
+
+
+
+    }
+
+
+
+
+
 
     fireArms* weapon = p->getWeapon();
     if (weapon == nullptr)
@@ -226,6 +311,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
     for (int i = 0; i < weapon->getAmmo(); i++)
     {
         bullet* b = weapon->bullets[i];
+        collisionWithTiles(b);
         if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
 
         float bullet_x = b->getX();
@@ -237,28 +323,77 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
         if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
             collided = true;
 
-        if (isShielded)
+        bool blocks = false;
+        if (isShielded && collided)
         {
-            if (((b->getInitialX() > enemy_x && e->getDirection() == 1)
-                || (b->getInitialX() < enemy_x && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+            if (((b->getInitialX() > enemy_x + enemy_width / 2 && e->getDirection() == 1)
+                || (b->getInitialX() < enemy_x + enemy_width / 2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
             {
-                if(collided)
-                    b->setActive(false, lvl, width, height);//explosion for rpg 
-
-                collided = false;
+                blocks = true;
             }
         }
         if (collided)
         {
-            e->takeDamage(b->getDamage());
+            if (!blocks)
+                e->takeDamage(b->getDamage());
             if (!e->isAlive())
             {
                 lvlManager.addScore(e);// to update the score accordingly depending on the enemy killed
             }
-            b->setActive(false, lvl, width, height);//explosion for rpg 
+            int idx = getSlot();
+            if (idx == -1)
+            {
+                delete explosions[0];
+                explosions[0] = nullptr;
+                idx = 0;
+            }
+            explosions[idx] = b->setActive(false, lvl, width, height);//explosion for rpg 
+
+        }
+
+
+
+    }
+    //explosion
+
+
+
+
+
+
+    for (int i = 0; i < p->getGrenadeCount(); i++)
+    {
+        if (p->getGrenade(i) == nullptr)
+            continue;
+        Grenade* g = p->getGrenade(i);
+
+        if (!(g->getActive() && g->getThrown()))
+            continue;
+        float greX = g->getX();
+        float greY = g->getY();
+        float greHeight = g->getHeight();
+        float greWidth = g->getWidth();
+
+        bool collided = false;
+        if ((greX < enemy_x + enemy_width) && (greX + greWidth > enemy_x) && (greY + greHeight > enemy_y) && (greY < enemy_y + enemy_height))
+            collided = true;
+
+        if (collided)
+        {
+            int idx = getSlot();
+            if (idx == -1)
+            {
+                delete explosions[0];
+                explosions[0] = nullptr;
+                idx = 0;
+            }
+            explosions[idx] = g->setActive(false, lvl, width, height);//explosion for rpg 
         }
 
     }
+
+
+
 
 
 }
@@ -266,7 +401,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
 void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
 {
     if (b == nullptr || !b->getActive()) return;
-    
+
     float player_x = p->getX();
     float player_y = p->getY();
     float player_width = p->getWidth();
@@ -285,7 +420,14 @@ void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
 
         int damage = b->getDamage();
         p->takeDamage(damage);
-        b->setActive(false,lvl,width,height);
+        int idx = getSlot();
+        if (idx == -1)
+        {
+            delete explosions[0];
+            explosions[0] = nullptr;
+            idx = 0;
+        }
+        explosions[idx] = b->setActive(false, lvl, width, height);
     }
 }
 
@@ -293,9 +435,59 @@ void metalSlug::checkCollisions()
 {
     Player* p = players[currentPlayer];
     if (p->isAlive() == false) return;
+    //explosion checks
+    for (int i = 0; i < explosionCount; i++)
+    {
+        if (explosions[i] == nullptr || explosions[i]->getActive() == false || explosions[i]->canDamage() == true
+            || explosions[i]->getFriendly() == true)continue;
+
+        float expX = explosions[i]->getX();
+        float expY = explosions[i]->getY();
+        float expRadX = explosions[i]->getRadiusX();
+        float expRadY = explosions[i]->getRadiusY();
+
+
+        float topLeftX = expX - expRadX;
+        float topLeftY = expX - expRadY;
+
+
+
+        bool overlap = false;
+        overlap = (topLeftX < p->getWidth() + p->getX()) && (expX + expRadX > p->getX()) && (topLeftY < p->getHeight() * p->getY())
+            && (expY + expRadY > p->getY());
+
+        if (overlap)
+            p->takeDamage(explosions[i]->getDamage());
+    }
+
+
+    for (int i = 0; i < p->getPistol()->getAmmo(); i++)
+    {
+        collisionWithTiles(p->getPistol()->bullets[i]);
+    }
+    for (int i = 0; i < p->getWeapon()->getAmmo(); i++)
+    {
+        collisionWithTiles(p->getWeapon()->bullets[i]);
+    }
+
+    for (int i = 0; i < p->getGrenadeCount(); i++)
+    {
+        if (p->getGrenade(i) != nullptr)
+        {
+            Grenade* g = p->getGrenade(i);
+            if (!(g->getActive() && g->getThrown()))
+                continue;
+            collisionWithTiles(g);
+        }
+
+
+    }
+
+
+
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
-    {   
+    {
         if (lvlManager.getEnemies()[i] == nullptr) continue;
 
         if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
@@ -309,38 +501,90 @@ void metalSlug::checkCollisions()
 
         for (int j = 0; j < enemy_gun->getAmmo(); j++)
         {
+            collisionWithTiles(enemy_gun->bullets[j]);
             bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
         }
     }
 }
 
+void metalSlug::collisionWithTiles(bullet* b)
+{
+
+    if (b == nullptr || b->getActive() == false)
+        return;
+
+
+    float bX = b->getX();
+    float bY = b->getY();
+    float bWidth = b->getWidth();
+    float bHeight = b->getHeight();
+
+
+    if (bX < 0 || bX + bWidth>width * cell_size || bY<0 || bY + bHeight>height * cell_size)
+    {
+        b->setActive(false, lvl, width, height);
+        return;
+    }
+
+    char leftTop = lvl[int(bY / cell_size)][int(bX / cell_size)];
+    char rightTop = lvl[int(bY / cell_size)][int((bX + bWidth) / cell_size)];
+    char leftBot = lvl[int((bY + bHeight) / cell_size)][int(bX / cell_size)];
+    char rightBot = lvl[int((bY + bHeight) / cell_size)][int((bX + bWidth) / cell_size)];
+    bool collide = false;
+    if (leftTop != 'a' || rightTop != 'a' || leftBot != 'a' || rightBot != 'a')
+        collide = true;
+
+    /*    bool collide = false;
+
+        if (bY + bHeight / 2 > height * cell_size || bY + bHeight / 2 < 0 || bX + bWidth / 2 < 0 || bX + bWidth / 2 > width * cell_size)
+        {
+            b->setActive(false, lvl, width, height);
+            return;
+        }
+        char middle = lvl[int((bY + bHeight / 2) / cell_size)][int((bX + bWidth / 2) / cell_size)];
+
+        if ( middle!= 'a')
+            collide = true;*/
+
+
+    if (collide)
+    {
+        int idx = getSlot();
+        if (idx == -1)
+        {
+            delete explosions[0];
+            explosions[0] = nullptr;
+            idx = 0;
+        }
+        explosions[idx] = b->setActive(false, lvl, width, height);
+    }
+
+}
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
     players[currentPlayer]->gravity(lvl, cell_size, height, width);
 }
-
 void metalSlug::updateWorld()
 {
-
-    players[currentPlayer]->update(MouseX,MouseY,offset);
+    players[currentPlayer]->update(MouseX, MouseY, offset);
 
     Player* p = players[currentPlayer];
     p->updateBulltes();
-    p->drawAndUpdateGrenade(window,offset);
+    p->updateGrenades();
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
-    {   
-        if (lvlManager.getEnemies()[i] == nullptr)continue;
+    {
+        if (lvlManager.getEnemies()[i] == nullptr) continue;
         if (p->isAlive())
         {
-            lvlManager.getEnemies()[i]->update(p->getX()+p->getWidth()/2, p->getY() + p->getHeight() / 2, lvl, cell_size);
+            lvlManager.getEnemies()[i]->update(p->getX() + p->getWidth() / 2, p->getY() + p->getHeight() / 2, lvl, cell_size);
         }
         else
         {
             lvlManager.getEnemies()[i]->gravity(lvl, cell_size);
         }
-
     }
+
     if (devMode)
     {
         for (int i = 0; i < 4; i++)
@@ -348,20 +592,33 @@ void metalSlug::updateWorld()
             if (players[i]->isAlive() == false)
             {
                 players[i]->setAlive();
-                players[currentPlayer]->activateSpawnProtection();
+                players[i]->activateSpawnProtection();
             }
-
             players[i]->setDevMode(true);
         }
 
-        for (int i = 0; i < 4; i++)
+        players[currentPlayer]->setAlive();
+        if (players[currentPlayer]->getWeapon() != nullptr)
         {
-            players[currentPlayer]->setAlive();
-            players[currentPlayer]->activateSpawnProtection();
-            if (players[currentPlayer]->getWeapon() == nullptr)continue;
             players[currentPlayer]->getWeapon()->setDevMode(true);
         }
     }
+    else
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            players[i]->setDevMode(false);
+            if (players[i]->getWeapon() != nullptr)
+                players[i]->getWeapon()->setDevMode(false);
+        }
+    }
+
+    for (int i = 0; i < explosionCount; i++)
+    {
+        if (explosions[i] == nullptr || explosions[i]->getActive() == false) continue;
+        explosions[i]->update();
+    }
+
     checkCollisions();
     hud.update(p->getHp(), p->getPistol()->ammoCount, currentPlayer, players);
 }
@@ -375,13 +632,19 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int
     {
         players[currentPlayer]->draw(window, offset);
         players[currentPlayer]->drawBullets(window, offset);
+        players[currentPlayer]->drawGrenades(window, offset);
     }
     // enemies
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
-    {   
+    {
         if (lvlManager.getEnemies()[i] == nullptr) continue;
         if (!lvlManager.getEnemies()[i]->isAlive()) continue;
         lvlManager.getEnemies()[i]->draw(window, offset);
+    }
+    for (int i = 0; i < explosionCount; i++)
+    {
+        if (explosions[i] == nullptr || explosions[i]->getActive() == false)continue;
+        explosions[i]->draw(window, offset);
     }
 
     hud.draw(window);
@@ -419,7 +682,8 @@ void metalSlug::run()
         survivalMenu(window, currentPlayer);
     }
     Event ev;
-    
+    bool firstThrow = true;
+    srand(time(nullptr));
     while (window.isOpen())
     {
         bool shoot = 0;
@@ -436,7 +700,7 @@ void metalSlug::run()
                 MouseY = ev.mouseMove.y;
             }
 
-            if(ev.type == Event::KeyPressed)
+            if (ev.type == Event::KeyPressed)
             {
                 if (ev.key.code == Keyboard::P)
                 {
@@ -450,6 +714,14 @@ void metalSlug::run()
                 {
                     if (devMode) devMode = false;
                     else devMode = true;
+
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (players[i]->getWeapon() != nullptr)
+                        {
+                            players[i]->getWeapon()->setDevMode(devMode);
+                        }
+                    }
                 }
             }
         }
@@ -457,7 +729,7 @@ void metalSlug::run()
         keyPressed = false;
         if (Keyboard::isKeyPressed(Keyboard::Escape)) window.close();
         if (!gamePaused)
-        {   
+        {
             int deadCount = 0;
             for (int i = 0; i < 4; i++)
             {
@@ -471,13 +743,13 @@ void metalSlug::run()
                 gameOverMenu(window, choice);
 
                 if (choice == 1)
-                {   
+                {
                     window.close();
                     metalSlug game2;
                     game2.run();
                     return;
                 }
-                else 
+                else
                 {
                     window.close();
                     return;
@@ -495,15 +767,14 @@ void metalSlug::run()
                 {
                     int attempts = 0;
 
-                    do 
+                    do
                     {
                         currentPlayer++;
                         if (currentPlayer >= 4)
                             currentPlayer = 0;
 
                         attempts++;
-                    } 
-                    while (!players[currentPlayer]->isAlive() && attempts < 4);
+                    } while (!players[currentPlayer]->isAlive() && attempts < 4);
                     deathTimerStarted = false;
                 }
 
@@ -539,20 +810,19 @@ void metalSlug::run()
                 {
                     int attempts = 0;
 
-                    do 
+                    do
                     {
                         currentPlayer++;
                         if (currentPlayer >= 4)
                             currentPlayer = 0;
 
                         attempts++;
-                    } 
-                    while (!players[currentPlayer]->isAlive() && attempts < 4);
+                    } while (!players[currentPlayer]->isAlive() && attempts < 4);
 
                     switchClock.restart();
                 }
             }
-            
+
             if (lvlManager.isLevelComplete())
             {
                 if (currentLevel == 1)
@@ -574,15 +844,29 @@ void metalSlug::run()
             {
                 //lvlManager.loadLevel3();
             }
+
+            if (Keyboard::isKeyPressed(Keyboard::G))
+            {
+                if (grenadeThrow.getElapsedTime().asSeconds() > 2 || firstThrow == true)
+                {
+                    grenadeThrow.restart();
+                    players[currentPlayer]->throwGrenade();
+                    firstThrow = false;
+                }
+
+            }
+
             if (shoot)
             {
                 players[currentPlayer]->shootBullets();
             }
             applyGravity(lvl, cell_size, height, width);
             offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
+
             updateWorld();
+            cleanupExplosions();
         }
-        
+
         score = lvlManager.getCurrentScore();
         window.clear();
         drawWorld(window, offset, gamePaused, currentLevel);
@@ -632,7 +916,7 @@ void metalSlug::drawTiles()
                 continue;
             if (lvl[i][j + offset / cell_size] == 'g')
             {
-                wallSprite1.setPosition(j * cell_size-offset%cell_size, i * cell_size);
+                wallSprite1.setPosition(j * cell_size - offset % cell_size, i * cell_size);
                 window.draw(wallSprite1);
             }
             else if (lvl[i][j + offset / cell_size] == 'd')
@@ -708,4 +992,3 @@ bool metalSlug::upCollide(float x, float y, float dx, float dy, float width, flo
     }
     return 0;
 }
-

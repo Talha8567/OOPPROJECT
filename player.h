@@ -40,7 +40,10 @@ protected:
     Grenade** grenades;
     int grenadeCount = 0;
     bool alive;
+
+    // Merged Dev Mode logic
     bool devMode = false;
+
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 
     Clock spawnProtectionClock;
@@ -98,14 +101,22 @@ public:
         alive = true;
 
         grenades = nullptr;
-        grenadeCount = 0;
+        grenadeCount = 3;
         weapon = nullptr;
         pistol = new Pistol();
-/*        bulletCount = 0;
-        for (int i = 0; i < 100; i++)
+        /*        bulletCount = 0;
+                for (int i = 0; i < 100; i++)
+                {
+                    *(bullets + i) = nullptr;
+                }*/
+        weapon = new RocketLauncher();
+        activeWeapon = 0;
+
+        grenades = new Grenade * [grenadeCount];
+        for (int i = 0; i < grenadeCount; i++)
         {
-            *(bullets + i) = nullptr;
-        }*/
+            grenades[i] = new Grenade(x, y, direction);
+        }
 
 
     }
@@ -145,25 +156,39 @@ public:
     {
         return onGround;
     }
+    virtual Grenade* getGrenade(int i)
+    {
+        if (grenades == nullptr)
+            return nullptr;
+        return grenades[i];
+    }
+    virtual int getGrenadeCount()
+    {
+        return grenadeCount;
+    }
 
     void moveRight(int width, int cell_size, char** lvl, int height);
     void moveLeft(int width, int cell_size, char** lvl, int height);
     void jump();
-    virtual void update(float x,float y,int offset);
+    virtual void update(float x, float y, int offset);
     void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth);
     virtual void draw(RenderWindow& window, int offset);
-    float updateAim(float x, float y,int offset);
+    float updateAim(float x, float y, int offset);
     void shootBullets();
     void updateBulltes();
     void drawBullets(RenderWindow& window, int offset);
     void throwGrenade();
-    void drawAndUpdateGrenade(RenderWindow& window, int offset);
+
+    void drawGrenades(RenderWindow& window, int offset);
+    void updateGrenades();
     void takeDamage(int d);
     bool isAlive();
     void setAlive();
     fireArms* getWeapon()
     {
         return weapon;
+
+
     }
 };
 void Player::setAlive()
@@ -176,7 +201,7 @@ bool Player::isAlive()
 }
 
 void Player::takeDamage(int damage)
-{   
+{
     if (devMode)return;
 
     if (spawnProtected == true)
@@ -186,9 +211,9 @@ void Player::takeDamage(int damage)
             return;
         }
         spawnProtected = false;
-
     }
     hp -= damage;
+
     if (hp <= 0)
     {
         alive = false;
@@ -204,34 +229,34 @@ void Player::throwGrenade()
 
     float xSpawn = x + pWidth / 2;
     float ySpawn = y + pHeight / 2;
-    
+
     for (int i = 0; i < grenadeCount; i++)
     {
-        if (grenades[i]->active == false)
-        {
-            grenades[i]->throwGrenade(xSpawn, ySpawn, degrees);
-            return;
-        }
+        if (grenades[i] == nullptr || grenades[i]->getThrown() || grenades[i]->getActive() != true)
+            continue;
 
+        grenades[i]->throwGrenade(xSpawn, ySpawn, degrees);
+
+        return;
     }
 }
 void Player::shootBullets()
-{   
+{
 
     float bulletSpeed = 34;
     float xSpawn = 0, ySpawn = 0;
-    ySpawn = y+pHeight/3;
+    ySpawn = y + pHeight / 3;
     xSpawn = x + pWidth / 2;
 
     float rad = degrees * (3.1415927f / 180.0f);
-    float velX = -bulletSpeed*cos(rad);
-    float velY = bulletSpeed* -sin(rad);
+    float velX = -bulletSpeed * cos(rad);
+    float velY = bulletSpeed * -sin(rad);
 
-    if (activeWeapon==0)
+    if (activeWeapon == 0)
     {
         if (pistol->shoot())
         {
-            pistol->spawnBullet(xSpawn, ySpawn, direction,velX,velY,true);
+            pistol->spawnBullet(xSpawn, ySpawn, direction, velX, velY, true);
         }
         else
         {
@@ -240,36 +265,48 @@ void Player::shootBullets()
     }
     else if (activeWeapon == 1)//the last "true"s are for telling the bullet its friendly(useful for collision)
     {
-       
+
         if (weapon->shoot())
         {
-            weapon->spawnBullet(xSpawn, ySpawn, direction,velX,velY,true);
-            
+            weapon->spawnBullet(xSpawn, ySpawn, direction, velX, velY, true);
+
         }
     }
 
 }
-void Player::drawAndUpdateGrenade(RenderWindow& window,int offset) {
+void Player::updateGrenades() {
     if (grenades == nullptr)
         return;
 
     for (int i = 0; i < grenadeCount; i++)
     {
-        if (grenades[i]->active == false)
+        if (grenades[i]->getThrown() == false || grenades[i]->getActive() == false)
             continue;
         grenades[i]->update();
-        grenades[i]->draw(window,offset);
+
+
 
     }
 
 
 
 }
+void Player::drawGrenades(RenderWindow& window, int offset)
+{
+    for (int i = 0; i < grenadeCount; i++)
+    {
+        {
+            if (grenades[i]->getThrown() == false || grenades[i]->getActive() == false)
+                continue;
+            grenades[i]->draw(window, offset);
+        }
+    }
+}
 
 void Player::drawBullets(RenderWindow& window, int offset)
 {
 
-    if (pistol->bulletCount <= 0 &&weapon!=nullptr&& weapon->bulletCount <= 0)
+    if (pistol->bulletCount <= 0 && weapon != nullptr && weapon->bulletCount <= 0)
     {
         return;
     }
@@ -289,36 +326,36 @@ void Player::drawBullets(RenderWindow& window, int offset)
             continue;
         weapon->bullets[j]->draw(window, offset);
     }
-    
+
 
 }
 void Player::updateBulltes()
 {
-    if (pistol->bulletCount <= 0 && weapon!=nullptr&&weapon->bulletCount <= 0)
+    if (pistol->bulletCount <= 0 && weapon != nullptr && weapon->bulletCount <= 0)
     {
         return;
     }
 
     for (int i = 0; i < 25; i++)
-    {   
+    {
         if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false) continue;
         pistol->bullets[i]->update();
     }
     if (weapon == nullptr)
         return;
     for (int i = 0; i < weapon->bulletCount; i++)
-    {   
+    {
         if (weapon->bullets[i] == nullptr || weapon->bullets[i]->getActive() == false) continue;
         weapon->bullets[i]->update();
     }
 
-} 
+}
 void Player::update(float MouseX, float MouseY, int offset)
 {
     //upward collision
 
-   x += velocityX;
-   /*  y += velocityY;*/
+    x += velocityX;
+    /*  y += velocityY;*/
     velocityX *= 0.9f;
 
     if (velocityX > -0.5f && velocityX < 0.5f)
@@ -413,8 +450,8 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
 {
     float offset_y = y;
     offset_y += velocityY;
-   // int Pheight = getHeight();
-   // int Pwidth = getWidth();
+    // int Pheight = getHeight();
+    // int Pwidth = getWidth();
 
     int bottomRow = (int)(offset_y + pHeight) / cell_size;
     int midCol = (int)(x + pWidth / 2) / cell_size;
@@ -465,7 +502,7 @@ void Player::gravity(char** lvl, int cell_size, int height, int width)// height/
     if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
     {
         int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
-        y -= (roofblock-y)*0.2; // move players top to the bottom edge of roof tile
+        y -= (roofblock - y) * 0.2; // move players top to the bottom edge of roof tile
         velocityY = 0;  // stop it from goin up
     }
 
@@ -512,13 +549,13 @@ public:
         marco_movingRightTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopRight.png");// hieght = 22, width = 37
         marco_movingLeftTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopLeft.png");
 
-  
+
     }
 
-    void update(float MouseX,float MouseY,int offset) override
+    void update(float MouseX, float MouseY, int offset) override
     {
         float angle = updateAim(MouseX, MouseY, offset);
-        Player::update(MouseX,MouseY,offset);
+        Player::update(MouseX, MouseY, offset);
 
         if (moving)
         {
@@ -553,13 +590,13 @@ public:
         }
         playerSprite.setScale(1.5f, 1.5f);
         topSprite.setScale(3.0f, 3.0f);
-        upperSize*= topSprite.getScale().y;
-        lowerSize*= playerSprite.getScale().y;
+        upperSize *= topSprite.getScale().y;
+        lowerSize *= playerSprite.getScale().y;
 
-        pHeight = upperSize + lowerSize-65;
+        pHeight = upperSize + lowerSize - 65;
         pWidth = 58;
         //should i do this?
-       
+
 
 
     }
@@ -609,10 +646,10 @@ public:
         tarma_movingLeftTop.loadFromFile("Sprites\\tarmaSprites\\tarmaTopLeft.png");
     }
 
-    void update(float MouseX,float MouseY,int offset) override
+    void update(float MouseX, float MouseY, int offset) override
     {
         float angle = updateAim(MouseX, MouseY, offset);
-        Player::update(MouseX,MouseY, offset);
+        Player::update(MouseX, MouseY, offset);
 
         if (moving)
         {
@@ -642,7 +679,7 @@ public:
             topSprite.setTexture(tarma_movingLeftTop);
             upperSize += tarma_movingRightTop.getSize().y;
             lowerSize += tarma_frameHeightLegs;
-        
+
         }
         playerSprite.setScale(3.3f, 3.3f);
         topSprite.setScale(3.0f, 3.0f);
@@ -681,9 +718,9 @@ private:
     int upperFrameCount;
     int pixelCoordsX[14] = { 68,96,127,153,178,202,230,265,297,326,347,372,399,431 };
     int frameWidths[14] = { 28,28,26,22,22,26,29,29,28,19,26,22,28,32 };
-    
+
 public:
-    EriKasamoto():Player()
+    EriKasamoto() :Player()
     {
         eriSpriteSheet.loadFromFile("Sprites\\Eri Kasamoto.png");
         defaultUpper.top = 893;
@@ -693,31 +730,31 @@ public:
 
         defaultLower.top = 572;
         defaultLower.left = 68;
-        defaultLower.width = 392/14;
+        defaultLower.width = 392 / 14;
         defaultLower.height = 27;
 
-       
-      
+
+
         lowerFrameCount = 14;
         upperFrameCount = 1;
-        lowerFrameWidth = 392 / lowerFrameCount ;
+        lowerFrameWidth = 392 / lowerFrameCount;
         upperFrameWidth = 37;
 
         eriSpriteUpper.setTexture(eriSpriteSheet);
-            eriSpriteUpper.setTextureRect(defaultUpper);
-            eriSpriteUpper.setScale(64.0f / upperFrameWidth, 64.0f / defaultUpper.height);
+        eriSpriteUpper.setTextureRect(defaultUpper);
+        eriSpriteUpper.setScale(64.0f / upperFrameWidth, 64.0f / defaultUpper.height);
 
 
 
-            eriSpriteLower.setTexture(eriSpriteSheet);
-            eriSpriteLower.setTextureRect(defaultLower);
-            eriSpriteLower.setScale(64.0f / lowerFrameWidth, 64.0f / defaultLower.height);
+        eriSpriteLower.setTexture(eriSpriteSheet);
+        eriSpriteLower.setTextureRect(defaultLower);
+        eriSpriteLower.setScale(64.0f / lowerFrameWidth, 64.0f / defaultLower.height);
 
-            pWidth = upperFrameWidth * eriSpriteUpper.getScale().x;
-            pHeight = defaultUpper.height * eriSpriteUpper.getScale().y + defaultLower.height * eriSpriteLower.getScale().y -10;
+        pWidth = upperFrameWidth * eriSpriteUpper.getScale().x;
+        pHeight = defaultUpper.height * eriSpriteUpper.getScale().y + defaultLower.height * eriSpriteLower.getScale().y - 10;
 
 
-   
+
     }
 
 
@@ -727,23 +764,23 @@ public:
         int correction = 10;
         if (eriSpriteLower.getScale().x < 0)
         {
-           negativeOffset = pWidth;
-           correction = -10;
+            negativeOffset = pWidth;
+            correction = -10;
         }
 
-        eriSpriteLower.setPosition(x - offset + negativeOffset, y + pHeight / 2 -8);  
+        eriSpriteLower.setPosition(x - offset + negativeOffset, y + pHeight / 2 - 8);
         window.draw(eriSpriteLower);
 
 
-        eriSpriteUpper.setPosition(x +correction- offset +negativeOffset, y+12);
+        eriSpriteUpper.setPosition(x + correction - offset + negativeOffset, y + 12);
         window.draw(eriSpriteUpper);
 
 
 
     }
-    void update(float MouseX,float MouseY,int offset) override {
+    void update(float MouseX, float MouseY, int offset) override {
 
-        float angle = updateAim(MouseX, MouseY,offset);
+        float angle = updateAim(MouseX, MouseY, offset);
         Player::update(MouseX, MouseY, offset);
 
 
@@ -781,14 +818,14 @@ public:
         {
             multiplier = 0;
         }
-        eriSpriteLower.setTextureRect(IntRect( pixelCoordsX[multiplier] + frameOffset, defaultLower.top, frameWidths[multiplier], defaultLower.height));
+        eriSpriteLower.setTextureRect(IntRect(pixelCoordsX[multiplier] + frameOffset, defaultLower.top, frameWidths[multiplier], defaultLower.height));
 
         if (moving)
             count++;
-        if (count >= 14*5)
+        if (count >= 14 * 5)
             count = 0;
 
-     
+
     }
 
 };
@@ -805,8 +842,8 @@ private:
     int lowerFrameWidth;
     int lowerFrameCount;
     int upperFrameCount;
-    int pixelCoordsX[12] = { 10,36,67,99,128,150,173,200,231,266,294,318};
-    int frameWidths[12] = { 23,25,28,25,19,21,23,27,31,24,19,21};
+    int pixelCoordsX[12] = { 10,36,67,99,128,150,173,200,231,266,294,318 };
+    int frameWidths[12] = { 23,25,28,25,19,21,23,27,31,24,19,21 };
 
 public:
     FiolinaGermi() :Player()
@@ -920,10 +957,10 @@ public:
 };
 
 
-float Player::updateAim(float mouseX, float mouseY,int offset)
+float Player::updateAim(float mouseX, float mouseY, int offset)
 {
-    float run = (x-offset + pWidth / 2) - mouseX;
-    float rise = (y +pHeight/2) - mouseY;
+    float run = (x - offset + pWidth / 2) - mouseX;
+    float rise = (y + pHeight / 2) - mouseY;
 
 
 
@@ -938,13 +975,13 @@ float Player::updateAim(float mouseX, float mouseY,int offset)
 
     float angle = atan2(rise, run);
 
-     degrees = angle * (180.0f / 3.1415927);
+    degrees = angle * (180.0f / 3.1415927);
 
-   /* if (run <= 0)
-    {
-        direction = 1;
-    }
-    else direction = 2;*/
+    /* if (run <= 0)
+     {
+         direction = 1;
+     }
+     else direction = 2;*/
 
 
 
@@ -999,7 +1036,7 @@ float Player::updateAim(float mouseX, float mouseY,int offset)
     {
         aimDir = 4;
     }
-    else if (degrees >= 90 && degrees <112.5)
+    else if (degrees >= 90 && degrees < 112.5)
     {
         aimDir = 3;
     }
@@ -1017,7 +1054,7 @@ float Player::updateAim(float mouseX, float mouseY,int offset)
     }
 
 
-    
+
     //cout << pHeight<<endl;
   //  cout << aimDir << "  " << degrees << " " <<direction<<" " << endl;
     return degrees;

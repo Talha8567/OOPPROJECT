@@ -23,6 +23,7 @@ protected:
 	bool alive;
 	int direction = 1;
 	char typeE[20];
+	
 public:
 	enemies(float xx = 0, float yy = 0, float h = 0, int batch = 0, int pf = 0, int sped = 0, int ac = 0, int rc = 0, bool hasSh = false, bool hasBa = false, bool hasGe = false, int gernadeC = 0,const char* type="N/A") :
 		x(xx), y(yy), hp(h), batchSize(batch), pistolFireRate(pf), speed(sped), ammoCount(ac), rocketCount(rc), hasShield(hasSh), alive(true),
@@ -71,10 +72,12 @@ class infantry : public enemies
 {
 protected:
     bool canShoot = 0;
-
+    int shootDist;
 public:
 	infantry(float xx, float yy, int hp, int batch, int speed, int ac, int rc, bool hasSh, bool hasBa, bool hasGe, int gc,const char* type)
-		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc,type) { }
+		: enemies(xx, yy, hp, batch, 0, speed, ac, rc, hasSh, hasBa, hasGe, gc,type) {
+	    shootDist = (rand() % 5 + 5) *64;
+	}
 
 };
 
@@ -128,7 +131,7 @@ public:
 
 		float absDist = (dist < 0) ? -dist : dist;
 	  
-	   canShoot = absDist <= 300;
+	   canShoot = absDist <= shootDist;
 
 	   if (canShoot) {
 		   velocityX = 0;
@@ -433,7 +436,7 @@ public:
 
 	    float absDist = (dist < 0) ? -dist : dist;
 
-	    canShoot = absDist < 200;
+	    canShoot = absDist < shootDist;
 
 	    if (canShoot) {
 		   velocityX = 0;
@@ -767,7 +770,7 @@ public:
 
 	   float absDist = (dist < 0) ? -dist : dist;
 
-	   canShoot = absDist < 600;
+	   canShoot = absDist < shootDist;
 
 	   if (canShoot) {
 		  velocityX = 0;
