@@ -294,7 +294,13 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
             && (expY + expRadY > enemy_y);
 
         if (overlap)
+        {   
             e->takeDamage(explosions[i]->getDamage());
+            if (e->isAlive() == false)
+            {
+                lvlManager.addScore(e);
+            }
+        }
 
 
 
