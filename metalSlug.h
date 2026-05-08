@@ -459,16 +459,18 @@ void metalSlug::checkCollisions()
             p->takeDamage(explosions[i]->getDamage());
     }
 
-    
+    //pistol against tiles
     for (int i = 0; i < p->getPistol()->getAmmo(); i++)
     {
         collisionWithTiles(p->getPistol()->bullets[i]);
     }
+    //weapon against tiles
     for (int i = 0; i < p->getWeapon()->getAmmo(); i++)
     {
         collisionWithTiles(p->getWeapon()->bullets[i]);
     }
 
+    //grenades against tiles
     for (int i = 0; i < p->getGrenadeCount(); i++)
     {
         if (p->getGrenade(i) != nullptr)
@@ -484,7 +486,7 @@ void metalSlug::checkCollisions()
 
 
 
-
+    
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
         if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
@@ -494,13 +496,30 @@ void metalSlug::checkCollisions()
 
         fireArms* enemy_gun = lvlManager.getEnemies()[i]->getWeapon();
 
-        if (enemy_gun == nullptr) continue;
-
-        for (int j = 0; j < enemy_gun->getAmmo(); j++)
+        if (enemy_gun != nullptr)
         {
-            collisionWithTiles(enemy_gun->bullets[j]);
-            bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
+            for (int j = 0; j < enemy_gun->getAmmo(); j++)
+            {
+                collisionWithTiles(enemy_gun->bullets[j]);
+                bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
+            }
+        };
+
+        //guns
+
+       
+        //add grenades
+  
+        for (int j = 0; j <lvlManager.getEnemies()[i]->getGrenadeCount();j++)
+        {
+            Grenade* g = lvlManager.getEnemies()[i]->getGrenades(j);
+   
+
+            if (g == nullptr || !g->getActive() || !g->getThrown()) continue;
+            collisionWithTiles(g);
+            bulletCollisionWithPlayer(p, g);
         }
+
     }
 }
 

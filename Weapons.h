@@ -54,18 +54,19 @@ public:
     float fireRate = 4;
     int damageperBullet = 3;
     Clock shootTracker;
-    bullet** bullets;
+    bullet** bullets=nullptr;
     int bulletCount = 0;
     bool firstShoot = 1;
+    bool inf = 0;
     //defaults for pistol
-    fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
-        , Weapon(type)
+    fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type,bool inf) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
+        , Weapon(type),inf(inf)
     {
         bulletCount = 0;
     }
     virtual int getAmmo()
     {
-        return ammoCount;
+        return maxAmmo;
     }
 
     void refillAmmo()
@@ -77,8 +78,23 @@ public:
     virtual bool shoot()
     {
 
-        if (ammoCount <= 0)
+        if (ammoCount <= 0 && !inf)
             return 0;
+
+        if (ammoCount <= 0 && inf)
+        {
+            for (int i = 0; i < maxAmmo; i++)
+            {
+                if (bullets[i] == nullptr || bullets[i]->getActive())
+                    continue;
+
+                delete bullets[i];
+                bullets[i] = nullptr;
+                ammoCount++;
+            }
+
+
+        }
 
 
         if (firstShoot)
@@ -128,7 +144,7 @@ public:
 
     int pistolAmmo = 25;
 
-    Pistol(int fireRate=4) :fireArms(100000, fireRate, 3, "Pistol") {
+    Pistol(int fireRate=4) :fireArms(25, fireRate, 3, "Pistol",1) {
 
         bullets = new bullet*[pistolAmmo];
         for (int i = 0; i < pistolAmmo; i++)
@@ -139,12 +155,11 @@ public:
     }
     virtual void spawnBullet(float xx, float yy, int dir,float velX,float velY,bool friendly) override
     {
-        for (int i = 0; i < pistolAmmo; i++)
-        {
-            if (bullets[i] == nullptr || !bullets[i]->getActive())
+        for (int i = 0; i < maxAmmo; i++)
+        {                           //for non-inf this will increase linearly; earier wont be null, later will be
+            if (bullets[i] == nullptr)
             {
-                delete bullets[i];
-                bullets[i] = new pistolBullet(xx, yy, dir, velX, velY, friendly);
+                bullets[i] = new pistolBullet(xx, yy, dir, velX, velY, friendly,inf);
                 bullets[i]->setActive(true);
                 return;
             }
@@ -159,7 +174,7 @@ public:
 class HMG :public fireArms
 {
 public:
-    HMG() :fireArms(100, 8, 3,"HMG") {
+    HMG(bool inf=0) :fireArms(100, 8, 3,"HMG",inf) {
 
         bullets = new bullet * [ammoCount];
         for (int i = 0; i < ammoCount; i++)
@@ -180,23 +195,22 @@ class RocketLauncher :public fireArms
 private:
     int rocketAmmo=15;
 public:
-    RocketLauncher() :fireArms(15, 0.5, 5, "RocketLauncher")
+    RocketLauncher(bool inf=0) :fireArms(15, 0.5, 5, "RocketLauncher",inf)
     {
-        bullets = new bullet * [rocketAmmo];
-        for (int i = 0; i < rocketAmmo; i++)
+        bullets = new bullet * [maxAmmo];
+        for (int i = 0; i < maxAmmo; i++)
         {
             bullets[i] = nullptr;
         }
-        bulletCount = rocketAmmo;
+        bulletCount = maxAmmo;
     }
     virtual void spawnBullet(float xx, float yy, int dir,float speedX, float speedY, bool friendly) override
     {
-        for (int i = 0; i < rocketAmmo; i++)
+        for (int i = 0; i < maxAmmo; i++)
         {
-            if (bullets[i] == nullptr || !bullets[i]->getActive())
+            if (bullets[i] == nullptr)
             {
-                delete bullets[i];
-                bullets[i] = new rocketBullet(xx, yy, dir, speedX, speedY, friendly);
+                bullets[i] = new rocketBullet(xx, yy, dir, speedX, speedY, friendly,inf);
                 bullets[i]->setActive(true);
                 return;
             }
@@ -204,7 +218,7 @@ public:
     }
     virtual int getAmmo() override
     {
-        return rocketAmmo;
+        return maxAmmo;
     }
                       
 };
@@ -214,7 +228,7 @@ class FlameShot :public fireArms
 public:
     //let fire every half a second
     //if 2 hp per second, then 1 per half second
-    FlameShot() :fireArms(125, 50, 1, "FlameShot")
+    FlameShot(bool inf=0) :fireArms(125, 50, 1, "FlameShot",inf)
     {
         bullets = new bullet * [ammoCount];
         for (int i = 0; i < ammoCount; i++)
@@ -233,7 +247,7 @@ class LaserGun :public fireArms
 {
 public:
 
-    LaserGun() :fireArms(4, 0.5, 1000, "LaserGun")
+    LaserGun(bool inf=0) :fireArms(4, 0.5, 1000, "LaserGun",inf)
     {
         bullets = new bullet * [ammoCount];
         for (int i = 0; i < ammoCount; i++)

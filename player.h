@@ -99,7 +99,7 @@ public:
         grenades = new Grenade * [grenadeCount];
         for (int i = 0; i < grenadeCount; i++)
         {
-            grenades[i] = new Grenade(x, y, direction);
+            grenades[i] = new Grenade(x, y, direction,1);
         }
 
        

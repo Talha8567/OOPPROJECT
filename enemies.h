@@ -62,6 +62,13 @@ public:
 	}
 
 	virtual fireArms* getWeapon() { return nullptr; }
+	virtual Grenade* getGrenades(int i) {
+	    return nullptr;
+	}
+	virtual int getGrenadeCount()
+	{
+	    return 0;
+	}
 }; 
 
 class infantry : public enemies
@@ -1070,14 +1077,362 @@ public:
 };
 class GrenadeSoldier : public infantry
 {
+protected:
+    Grenade* grenades[5];
+    int grenadeCount=5;
+    int idx=0;
+    Texture leftTex;
+    Texture rightTex;
+    int pixelCoordsX[12] = { 0, 38, 78, 119, 162, 203,240, 279, 319, 365, 410, 450 };
+    int frameWidths[12] = { 35,37,38,40,38,34,36,37,43,42,37,34 };
+    int frameWidthsLeft[12] = { 34,37,42,43,37,36,34,38,40,38,37,35 };
+    int pixelCoordsXLeft[12] = { 0, 37, 77, 122, 168, 208, 247, 284, 325, 365, 406, 446 };
+    Sprite soldierSprite;
+    IntRect soldierRect;
+    int frameCount = 12;
+    int frameHeight = 37;
+    Clock grenadeTimer;
+
+    int currentFrame = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 8;
+
 public:
+    int getGrenadeCount()override
+    {
+	   return grenadeCount;
+    }
 	GrenadeSoldier(float xx = 0, float yy = 0)
 		: infantry(xx, yy, 2, rand() % 2 + 1, 3, 0, 0, false, false, true, 5,"GrenadeSoldier")
 	{
+	    for (int i = 0; i < grenadeCount; i++)
+	    {
+		   grenades[i] = new Grenade(xx, yy, direction,0);
+	    }
+	    rightTex.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
+	    leftTex.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");
+	    soldierSprite.setTexture(rightTex);
+	    soldierRect.top = 42;
+	    soldierRect.left = 0;
+	    soldierRect.height = 40;
+	    soldierRect.width = 34;
+	    soldierSprite.setTextureRect(soldierRect);
+	    soldierSprite.setScale(2.5f, 2.5f);
+	    width = soldierRect.width * soldierSprite.getScale().x;
+	    height = soldierRect.height * soldierSprite.getScale().y;
+	    
 	}
-	void move(float playerX, float playerY, char** lvl) override {}
-	void attack(float playerX, float playerY) override {}
-	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {};
+	void move(float playerX, float playerY, char** lvl) override {
+	    if (playerX > x) direction = 1;
+	    else direction = 2;
+
+
+	    float dist = playerX - x;
+	    if (dist == 0) return;
+
+	    float absDist = (dist < 0) ? -dist : dist;
+
+	    canShoot = absDist < shootDist;
+
+	    if (canShoot) {
+		   velocityX = 0;
+		   return;
+	    }
+
+	    int multiplier = (dist < 0) ? -1 : 1;
+
+	    velocityX = speed * multiplier;
+
+	    char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
+	    char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+	    char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
+	    char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
+	    char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
+	    char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
+
+
+	    if (velocityX < 0)
+	    {
+		   bool wall;
+		   if (top_left != 'a' || mid_left != 'a')
+			  wall = true;
+		   else wall = false;
+
+		   if (wall)
+		   {
+			  char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+			  if (above == 'a' && onGround)
+			  {
+				 velocityY = -10; //to jump off the block
+			  }
+			  else
+			  {
+				 velocityX = 0;
+			  }
+		   }
+	    }
+	    else if (velocityX > 0)
+	    {
+		   bool wall = (top_right != 'a') || (mid_right != 'a');
+
+		   if (wall)
+		   {
+			  char above = lvl[int(y - 20) / 64][int(x + width) / 64];
+			  if (above == 'a' && onGround)
+			  {
+				 velocityY = -10; //to jump off the block
+			  }
+			  else
+			  {
+				 velocityX = 0;
+			  }
+		   }
+	    }
+	    x += velocityX;
+	}
+	void attack(float playerX, float playerY) override {
+	    if (playerX - x > 0)
+		   direction = 1;
+	    else direction = 2;
+
+
+	    if (!canShoot)
+		   return;
+		  
+	    if (grenadeTimer.getElapsedTime().asSeconds() < 2)
+		   return;
+
+
+	    grenadeTimer.restart();
+
+	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
+	    double dx = (float)playerX - (x + width / 2.f);
+	    double dy = (float)playerY - (y + height / 3.f);
+	    //playerY is actually playerY+height/2
+
+
+
+ /*	   //account for drop
+		double distance=sqrt(dx * dx + dy * dy);
+		//t=d/s
+
+
+		double adjustment = (0.25 * (distance / 40.f) * (distance / 40.f) );
+		dy -= adjustment;*/
+		//will work on this later.
+
+
+
+	    double rad = atan2(dy, dx);
+	    double degree = rad * (180.f / 3.1415927f);
+
+
+	    for (int i = 0; i < grenadeCount; i++)
+	    {
+		   if(grenades[i]==nullptr)
+			  continue;
+			  
+		   if (!grenades[i]->getActive() && grenades[i]->getThrown())
+		   {
+			  delete grenades[i];
+			  grenades[i] = nullptr;
+		   }
+	    }
+
+	    for (int i = 0; i < grenadeCount; i++)
+	    {
+		   if (grenades[i] == nullptr || grenades[i]->getThrown())
+		   {
+			  grenades[i] = new Grenade(x, y, direction,0);
+		   }
+
+		   grenades[i]->throwGrenade(x + width / 2.f, y + height / 3.f, degree);
+		   return;
+	    }
+	}
+	void gravity(char** lvl, int cell_size)override {
+	    float offset_y = y;
+	    offset_y += velocityY;
+	    // int Pheight = getHeight();
+	    // int Pwidth = getWidth();
+
+	    int bottomRow = (int)(offset_y + height) / cell_size;
+	    int midCol = (int)(x + width / 2) / cell_size;
+	    int leftCol = (int)(x) / cell_size;
+	    int rightCol = (int)(x + width) / cell_size;
+
+	    if (bottomRow >= height) bottomRow = height - 1;
+	    if (bottomRow < 0)       bottomRow = 0;
+	    if (leftCol >= width)   leftCol = width - 1;
+	    if (leftCol < 0)        leftCol = 0;
+	    if (rightCol >= width)   rightCol = width - 1;
+	    if (rightCol < 0)        rightCol = 0;
+
+	    char bottom_mid_down = lvl[bottomRow][midCol];
+	    char bottom_left_down = lvl[bottomRow][leftCol];
+	    char bottom_right_down = lvl[bottomRow][rightCol];
+
+	    int top_mid_row = (int)(offset_y / cell_size);
+	    int top_mid_col = (int)(x + width / 2) / cell_size;
+
+	    if (top_mid_row < 0) top_mid_row = 0;
+	    if (top_mid_row >= height)  top_mid_row = height - 1;
+
+	    char top_mid = lvl[top_mid_row][top_mid_col];
+	    if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
+	    {
+		   onGround = true;
+		   int block = ((int)(offset_y + height) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+		   float targetblock = block - height;
+		   y += (targetblock - y) * 0.2;
+		   velocityY = 0;
+	    }
+	    else
+	    {
+		   onGround = false;
+		   y = offset_y;
+	    }
+
+
+	    if (top_mid == 'd' || top_mid == 'g')
+	    {
+		   int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
+		   y = blockBottom;
+		   velocityY = 0;
+	    }
+
+	    int rowblockabove = offset_y / cell_size; // row index of the block above the player
+	    if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
+	    {
+		   int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
+		   y -= (roofblock - y) * 0.2; // move players top to the bottom edge of roof tile
+		   velocityY = 0;  // stop it from goin up
+	    }
+
+	    if (!onGround)
+	    {
+		   velocityY += 0.5;
+		   if (velocityY > 9.8) velocityY = 9.8;
+	    }
+	    else
+	    {
+		   velocityY = 0;
+	    }
+	}
+	void draw(RenderWindow& window, int offset) override
+	{
+	    soldierSprite.setPosition(x - offset, y);
+	    window.draw(soldierSprite);
+
+	    for (int i = 0; i < grenadeCount; i++)
+	    {
+		   if (grenades[i] == nullptr)
+			  continue;
+
+		   if (grenades[i]->getActive() && grenades[i]->getThrown())
+			  grenades[i]->draw(window, offset);
+	    }
+	}
+	void update(float playerX, float playerY, char** lvl, int offset)
+	{
+	    gravity(lvl, 64);
+	    move(playerX, playerY, lvl);
+	    attack(playerX, playerY +32);
+	    if (playerX > x) direction = 1;
+	    else direction = 2;
+
+
+	    //still
+
+ /*	    soldierSprite.setTexture(shieldSoldier);
+		soldierSprite.setTextureRect(stillRect);*/
+
+		//shoot
+
+ /*	    static bool first = 1;
+		if (canShoot)
+		{
+		    shootTracker.restart();
+		}
+
+		if (shootTracker.getElapsedTime().asSeconds() < 1)
+		{
+		    if (direction == 2)
+		    {
+			   soldierSprite.setTexture(leftTex);
+			   soldierSprite.setTextureRect(shootRect);
+		    }
+		    else
+		    {
+			   soldierSprite.setTexture(shieldRight);
+			   soldierSprite.setTextureRect(IntRect(0, 0, 31, 38));
+		    }
+		}*/
+		//walk
+	    bool moving;
+	    if (velocityX > -0.5f && velocityX < 0.5f)
+		   moving = false;
+	    else moving = true;
+
+
+	    if (moving)
+	    {
+		   frameSpeed++;
+		   if (frameSpeed >= framesPerLoop)
+		   {
+			  frameSpeed = 0;
+			  currentFrame++;
+			  if (currentFrame >= frameCount)
+				 currentFrame = 0;
+		   }
+
+		   if (direction == 2)
+		   {
+
+			  soldierSprite.setTexture(leftTex);
+			  soldierSprite.setTextureRect(IntRect(pixelCoordsXLeft[currentFrame], 1, frameWidthsLeft[currentFrame], frameHeight));
+		   }
+		   else
+		   {
+			  soldierSprite.setTexture(rightTex);
+			  soldierSprite.setTextureRect(IntRect(pixelCoordsX[currentFrame], 1, frameWidths[currentFrame], frameHeight));
+		   }
+
+	    }
+	    else
+	    {
+		   if (direction == 2)
+		   {
+
+			  soldierSprite.setTexture(leftTex);
+			  soldierSprite.setTextureRect(IntRect(pixelCoordsXLeft[4], 1, frameWidthsLeft[4], frameHeight));
+		   }
+		   else
+		   {
+			  soldierSprite.setTexture(rightTex);
+			  soldierSprite.setTextureRect(IntRect(pixelCoordsX[4], 1, frameWidths[4], frameHeight));
+		   }
+	    }
+
+	    if (grenades == nullptr)return;
+	    for (int i = 0; i < grenadeCount; i++)
+	    {
+		   if (grenades[i] == nullptr || !grenades[i]->getActive()) continue;
+
+		   grenades[i]->update();
+
+	    }
+
+	}
+	
+	Grenade* getGrenades(int i)override
+	{
+	    if (grenades == nullptr)
+		   return nullptr;
+	    return grenades[i];
+	}
+	float getWidth() override { return width; }
+	float getHeight() override { return height; }
 };
 
 class Paratrooper

@@ -181,9 +181,10 @@ protected:
 	bool friendly;
 	float height, width;
 	float initialX = 0, initialY = 0;
+	bool inf;
 public:	
-    bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1)
-	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly) {}
+    bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1,bool inf=0)
+	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly),inf(inf) {}
     virtual bool getFriendly()
     {
 	   return friendly;
@@ -254,8 +255,8 @@ void bullet::setActive(bool val)
 class pistolBullet : public bullet
 {
 public:
-	pistolBullet(float xx, float yy, int dir,float speedX,float speedY,bool friendly)
-		: bullet(xx, yy, true, 1, speedX, speedY, dir,friendly)
+	pistolBullet(float xx, float yy, int dir,float speedX,float speedY,bool friendly,bool inf)
+		: bullet(xx, yy, true, 1, speedX, speedY, dir,friendly,inf)
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
@@ -306,8 +307,8 @@ private:
     int explosionRadiusY = 1;
 
 public:
-	rocketBullet(float xx, float yy,int dir,float speedX,float speedY,bool friendly)
-		: bullet(xx, yy, true, 50, speedX, speedY, direction,friendly)
+	rocketBullet(float xx, float yy,int dir,float speedX,float speedY,bool friendly,bool inf)
+		: bullet(xx, yy, true, 50, speedX, speedY, direction,friendly,inf)
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\rocketSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\rocketSpriteLeft.png");
@@ -390,11 +391,12 @@ protected:
    float accX = 0, accY = 0;
     bool thrown = false;
 public:
-	Grenade(float xx, float yy, int direction)
-		: bullet(xx, yy, false, 5,5, 10, direction)
+	Grenade(float xx, float yy, int direction,bool friendly)
+		: bullet(xx, yy, false, 5,5, 10, direction,friendly)
 	{	
 		texR.loadFromFile("Sprites\\ammoSprites\\grenadeSprite.png");
 		bulletSprite.setTexture(texR);
+		bulletSprite.setScale(0.1f, 0.1f);
 		thrown = false;
 		active = true;
 	}
@@ -417,7 +419,14 @@ public:
 
 
 	    float rad = (angle) * (3.1415927 / 180.f);
-	    speedX = -23 * cos(rad);
+
+
+	
+		   speedX = -23 * cos(rad);
+	    
+		   if (!friendly)
+			  speedX *= -1;
+
 	    speedY = -23 * sin(rad);//negative because we want it go upwards
 
 	    //initial velocity through components
@@ -432,6 +441,8 @@ public:
 	}
 	void draw(RenderWindow& window, int offset)
 	{
+	    if (!active || !thrown)
+		   return;
 		bulletSprite.setPosition(x - offset, y);
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);

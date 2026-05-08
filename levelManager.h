@@ -115,4 +115,6 @@ void levelManager::loadLevel1()
 
 	activeEnemies[enemyCount++] = new BazookaSoldier(2900, 300);
 	targetLevelScore += 100;
+	activeEnemies[enemyCount++] = new GrenadeSoldier(500, 300);
+	targetLevelScore += 100;
 }
