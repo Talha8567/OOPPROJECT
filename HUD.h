@@ -15,6 +15,12 @@ private:
 	Text currentPlayerText;
 	int& score;
 	Text gamePaused;
+	Sprite level1;
+	Sprite level2;
+	Sprite level3;
+	Texture level1Tex, level2Tex, level3Tex;
+	Sprite devModeSp;
+	Texture devModeTex;
 public:
 	HUD(int& scoree) : score(scoree)
 	{
@@ -59,14 +65,53 @@ public:
 		gamePaused.setPosition(380, 420);
 		gamePaused.setFillColor(Color::Red);
 		gamePaused.setCharacterSize(140);
+
+		level1Tex.loadFromFile("Sprites\\levelTextSprites\\level1.png");
+		level1.setTexture(level1Tex);
+		level2Tex.loadFromFile("Sprites\\levelTextSprites\\level2.png");
+		level2.setTexture(level2Tex);
+		level3Tex.loadFromFile("Sprites\\levelTextSprites\\level3.png");
+		level3.setTexture(level3Tex);
+
+		devModeTex.loadFromFile("Sprites\\devMode.png");
+		devModeSp.setTexture(devModeTex);
 	}
 
 	void draw(RenderWindow& window);
 	void updateColors(float hp, int ammo);
 	void update(int hp, int ammo, int currentPlayer, Player* players[4]);
 	void drawPaused(RenderWindow& window);
+	void drawLevel1(RenderWindow& window);
+	void drawLevel2(RenderWindow& window);
+	void drawLevel3(RenderWindow& window);
+	void devModeDraw(RenderWindow& window);
 };
+void HUD::devModeDraw(RenderWindow& window)
+{
+	devModeSp.setPosition(500, -50);
+	devModeSp.setScale(0.3f, 0.3f);
+	window.draw(devModeSp);
+}
 
+void HUD::drawLevel1(RenderWindow& window)
+{
+	level1.setPosition(1230, 8);
+	level1.setScale(0.3f, 0.3f);
+	window.draw(level1);
+}
+
+void HUD::drawLevel2(RenderWindow& window)
+{
+	level2.setPosition(1230, 8);
+	level2.setScale(0.3f, 0.3f);
+	window.draw(level2);
+}
+void HUD::drawLevel3(RenderWindow& window)
+{
+	level3.setPosition(1230, 8);
+	level3.setScale(0.3f, 0.3f);
+	window.draw(level3);
+}
 void HUD::drawPaused(RenderWindow& window)
 {
 	window.draw(gamePaused);

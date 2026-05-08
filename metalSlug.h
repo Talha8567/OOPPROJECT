@@ -34,7 +34,7 @@ private:
     Sprite bgSprite2;
     Texture bgDirt1;
     Texture bgPlains1;
-   
+    bool devMode = false;
     int screenOffset = 0;
     int screen_x = 1600;
     int screen_y = 900;
@@ -60,12 +60,15 @@ private:
     int targetLevelScore = 0;
 
     levelManager lvlManager;
+    bool level2Loaded = false;
+    bool level3Loaded = false;
+
 public:
     void run();
     metalSlug();
     void applyGravity(char** lvl, int cell_size, int height, int width);
     void updateWorld();
-    void drawWorld(RenderWindow& window, int offset, bool);
+    void drawWorld(RenderWindow& window, int offset, bool, int);
     void checkCollisions();
     void bulletCollisionWithEnemy(Player* p, enemies* e);
     void bulletCollisionWithPlayer(Player* p, bullet* b);
@@ -145,6 +148,10 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     players[2] = new EriKasamoto();
     players[3] = new FiolinaGermi();
 
+    for (int i = 0; i < 4; i++)
+    {
+        players[i]->activateSpawnProtection();
+    }
     window.setFramerateLimit(60);
     lvl = new char* [height];
     for (int i = 0; i < height; i += 1)
@@ -273,11 +280,6 @@ void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
     if ((bullet_x < player_x + player_width) && (bullet_x + bullet_width > player_x) && (bullet_y + bullet_height > player_y) && (bullet_y < player_y + player_height))
         collided = true;
 
-
-   
-
-
-
     if (collided)
     {
 
@@ -293,7 +295,9 @@ void metalSlug::checkCollisions()
     if (p->isAlive() == false) return;
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
-    {
+    {   
+        if (lvlManager.getEnemies()[i] == nullptr) continue;
+
         if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
 
 
@@ -325,7 +329,8 @@ void metalSlug::updateWorld()
     p->drawAndUpdateGrenade(window,offset);
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
-    {
+    {   
+        if (lvlManager.getEnemies()[i] == nullptr)continue;
         if (p->isAlive())
         {
             lvlManager.getEnemies()[i]->update(p->getX()+p->getWidth()/2, p->getY() + p->getHeight() / 2, lvl, cell_size);
@@ -336,11 +341,32 @@ void metalSlug::updateWorld()
         }
 
     }
+    if (devMode)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (players[i]->isAlive() == false)
+            {
+                players[i]->setAlive();
+                players[currentPlayer]->activateSpawnProtection();
+            }
+
+            players[i]->setDevMode(true);
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            players[currentPlayer]->setAlive();
+            players[currentPlayer]->activateSpawnProtection();
+            if (players[currentPlayer]->getWeapon() == nullptr)continue;
+            players[currentPlayer]->getWeapon()->setDevMode(true);
+        }
+    }
     checkCollisions();
     hud.update(p->getHp(), p->getPistol()->ammoCount, currentPlayer, players);
 }
 
-void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused)
+void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int level)
 {
     drawBackground();
     drawTiles();
@@ -352,7 +378,8 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused)
     }
     // enemies
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
-    {
+    {   
+        if (lvlManager.getEnemies()[i] == nullptr) continue;
         if (!lvlManager.getEnemies()[i]->isAlive()) continue;
         lvlManager.getEnemies()[i]->draw(window, offset);
     }
@@ -361,6 +388,23 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused)
     if (gamePaused)
     {
         hud.drawPaused(window);
+    }
+    if (currentLevel == 1)
+    {
+        hud.drawLevel1(window);
+    }
+    else if (currentLevel == 2)
+    {
+        hud.drawLevel2(window);
+    }
+    else if (currentLevel == 3)
+    {
+        hud.drawLevel3(window);
+    }
+
+    if (devMode)
+    {
+        hud.devModeDraw(window);
     }
 }
 
@@ -401,6 +445,11 @@ void metalSlug::run()
                         gamePaused = !gamePaused;
                         keyPressed = true;
                     }
+                }
+                if (ev.key.code == Keyboard::BackSlash)
+                {
+                    if (devMode) devMode = false;
+                    else devMode = true;
                 }
             }
         }
@@ -463,7 +512,7 @@ void metalSlug::run()
                 updateWorld();
 
                 window.clear();
-                drawWorld(window, offset, gamePaused);
+                drawWorld(window, offset, gamePaused, currentLevel);
                 window.display();
 
                 continue;
@@ -503,17 +552,40 @@ void metalSlug::run()
                     switchClock.restart();
                 }
             }
-            applyGravity(lvl, cell_size, height, width);
+            
+            if (lvlManager.isLevelComplete())
+            {
+                if (currentLevel == 1)
+                {
+                    level2Loaded = true;
+                    currentLevel = 2;
+                }
+                else if (currentLevel == 2)
+                {
+                    level3Loaded = true;
+                    currentLevel = 3;
+                }
+            }
+            if (currentLevel == 2)
+            {
+                lvlManager.loadLevel2();
+            }
+            if (currentLevel == 3)
+            {
+                //lvlManager.loadLevel3();
+            }
             if (shoot)
             {
                 players[currentPlayer]->shootBullets();
             }
+            applyGravity(lvl, cell_size, height, width);
             offset = getScreenOffset(players[currentPlayer]->getX(), players[currentPlayer]->getY(), width, cell_size);
             updateWorld();
         }
+        
         score = lvlManager.getCurrentScore();
         window.clear();
-        drawWorld(window, offset, gamePaused);
+        drawWorld(window, offset, gamePaused, currentLevel);
         window.display();
     }
 }

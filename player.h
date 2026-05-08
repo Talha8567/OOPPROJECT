@@ -40,8 +40,12 @@ protected:
     Grenade** grenades;
     int grenadeCount = 0;
     bool alive;
-
+    bool devMode = false;
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
+
+    Clock spawnProtectionClock;
+    bool spawnProtected = false;
+
 public:
     void setVelX(float x)
     {
@@ -51,7 +55,10 @@ public:
     {
         velocityY = y;
     }
-
+    void setDevMode(bool val)
+    {
+        devMode = val;
+    }
     float getWidth()
     {
         return pWidth;
@@ -72,7 +79,14 @@ public:
     {
         return pistol;
     }
-    Player(int xx = 380, int yy = 300, int h = 10, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
+
+    void activateSpawnProtection()
+    {
+        spawnProtectionClock.restart();
+        spawnProtected = true;
+    }
+
+    Player(int xx = 380, int yy = 300, int h = 100, int sped = 3) : x(xx), y(yy), hp(h), speed(sped), onGround(false), jumpStrength(10), maxSpeedX(8), maxSpeedY(15), velocityY(0)
         , accelerationX(1.5f), accelerationY(0.5f), velocityX(0), moving(false), direction(2)
     {
         playerTexture.loadFromFile("Sprites\\Character.png");
@@ -146,20 +160,35 @@ public:
     void drawAndUpdateGrenade(RenderWindow& window, int offset);
     void takeDamage(int d);
     bool isAlive();
+    void setAlive();
     fireArms* getWeapon()
     {
         return weapon;
     }
 };
-
+void Player::setAlive()
+{
+    hp = 100;
+}
 bool Player::isAlive()
 {
     return alive;
 }
 
 void Player::takeDamage(int damage)
-{
-    //hp -= damage;
+{   
+    if (devMode)return;
+
+    if (spawnProtected == true)
+    {
+        if (spawnProtectionClock.getElapsedTime().asSeconds() < 2.0f)
+        {
+            return;
+        }
+        spawnProtected = false;
+
+    }
+    hp -= damage;
     if (hp <= 0)
     {
         alive = false;

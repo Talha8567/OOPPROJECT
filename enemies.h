@@ -59,10 +59,14 @@ public:
 	{
 	    return direction;
 	}
-
+	int getBatchSize();
 	virtual fireArms* getWeapon() { return nullptr; }
 }; 
 
+int enemies::getBatchSize()
+{
+	return batchSize;
+}
 class infantry : public enemies
 {
 protected:

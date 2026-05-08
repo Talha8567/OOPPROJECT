@@ -57,6 +57,8 @@ public:
     bullet** bullets;
     int bulletCount = 0;
     bool firstShoot = 1;
+
+    bool devMode = false;
     //defaults for pistol
     fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
         , Weapon(type)
@@ -101,7 +103,14 @@ public:
 
         }
         Time t = shootTracker.getElapsedTime();
-        if (t.asMilliseconds() < (1000 / (fireRate)))
+
+        float currentFireRate = fireRate;
+        if (devMode)
+        {
+            currentFireRate = fireRate * 15;
+        }
+
+        if (t.asMilliseconds() < (1000 / (currentFireRate)))
         {
             return 0;
         }
@@ -118,6 +127,11 @@ public:
         shootTracker.restart();
   
         return 1;
+    }
+
+    void setDevMode(bool val)
+    {
+        devMode = val;
     }
 };
 
