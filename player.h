@@ -40,6 +40,7 @@ protected:
     Grenade** grenades;
     int grenadeCount = 0;
     bool alive;
+  
 
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 public:
@@ -84,7 +85,7 @@ public:
         alive = true;
 
         grenades = nullptr;
-        grenadeCount = 0;
+        grenadeCount =3;
         weapon = nullptr;
         pistol = new Pistol();
 /*        bulletCount = 0;
@@ -94,6 +95,12 @@ public:
         }*/
         weapon = new RocketLauncher();
         activeWeapon = 1;
+
+        grenades = new Grenade * [grenadeCount];
+        for (int i = 0; i < grenadeCount; i++)
+        {
+            grenades[i] = new Grenade(x, y, direction);
+        }
 
        
     }
@@ -133,6 +140,16 @@ public:
     {
         return onGround;
     }
+    virtual Grenade* getGrenade(int i)
+    {
+        if (grenades == nullptr)
+            return nullptr;
+        return grenades[i];
+    }
+    virtual int getGrenadeCount()
+    {
+        return grenadeCount;
+    }
 
     void moveRight(int width, int cell_size, char** lvl, int height);
     void moveLeft(int width, int cell_size, char** lvl, int height);
@@ -145,12 +162,16 @@ public:
     void updateBulltes();
     void drawBullets(RenderWindow& window, int offset);
     void throwGrenade();
-    void drawAndUpdateGrenade(RenderWindow& window, int offset);
+
+    void drawGrenades(RenderWindow& window, int offset);
+    void updateGrenades();
     void takeDamage(int d);
     bool isAlive();
     fireArms* getWeapon()
     {
         return weapon;
+
+
     }
 };
 
@@ -180,12 +201,12 @@ void Player::throwGrenade()
     
     for (int i = 0; i < grenadeCount; i++)
     {
-        if (grenades[i]->active == false)
-        {
-            grenades[i]->throwGrenade(xSpawn, ySpawn, degrees);
-            return;
-        }
+        if (grenades[i] == nullptr || grenades[i]->getThrown()||grenades[i]->getActive()!=true)
+            continue;
 
+        grenades[i]->throwGrenade(xSpawn, ySpawn, degrees);
+  
+        return;
     }
 }
 void Player::shootBullets()
@@ -222,21 +243,33 @@ void Player::shootBullets()
     }
 
 }
-void Player::drawAndUpdateGrenade(RenderWindow& window,int offset) {
+void Player::updateGrenades() {
     if (grenades == nullptr)
         return;
 
     for (int i = 0; i < grenadeCount; i++)
     {
-        if (grenades[i]->active == false)
+        if (grenades[i]->getThrown() == false || grenades[i]->getActive()==false)
             continue;
         grenades[i]->update();
-        grenades[i]->draw(window,offset);
+ 
+
 
     }
 
 
 
+}
+void Player::drawGrenades(RenderWindow& window, int offset)
+{
+    for (int i = 0; i < grenadeCount; i++)
+    {
+        {
+            if (grenades[i]->getThrown() == false || grenades[i]->getActive() == false)
+                continue;
+            grenades[i]->draw(window, offset);
+        }
+    }
 }
 
 void Player::drawBullets(RenderWindow& window, int offset)

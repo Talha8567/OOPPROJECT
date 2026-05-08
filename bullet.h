@@ -24,9 +24,11 @@ protected:
     int damage = 0;
     bool damageDealt = 0;
     bool friendly = 0;
+    Clock damageTimer;
+
 public:
     Explosion(float expX, float expY, float expRadX, float expRadY, int dmg, char** lvl, float width, float height,bool friendly) :explosionX(expX), explosionY(expY), explosionRadiusX(expRadX), explosionRadiusY(expRadY)
-	   , damage(dmg)
+	   , damage(dmg),friendly(friendly)
     {
 	   explodingTex.loadFromFile("Sprites/Enemies/explosion.png");
 	   explosionSprite.setTexture(explodingTex);
@@ -34,6 +36,7 @@ public:
 	   exploding = true;
 
 	   explode(lvl, width, height);
+	   damageTimer.restart();
     }
     void update()
     {
@@ -96,12 +99,13 @@ public:
 	   return explosionRadiusY;
     }
 
-    void setDamageDealt( bool x )
+    bool canDamage()
     {
-	   damageDealt = x;
-    }
-    bool getDamageDealt()
-    {
+	   if (damageTimer.getElapsedTime().asMilliseconds() < 50)
+	   {
+		  damageDealt = true;
+	   }
+	   else damageDealt = false;
 	   return damageDealt;
     }
     float getRadiusX()
@@ -118,16 +122,16 @@ public:
 	   float startY = explosionY/64 - explosionRadiusY;
 	   float endY = explosionY/64 + explosionRadiusY;
 
-
+	   int k = 0;
 	   //makes crater smaller at bottom
 	   for (int i = startY; i <= endY; i++)
 	   {
 
-		  int k = 0;
+	
 
 		  if (i < 0 || i >= height)
 			 continue;								   //exclude last cell
-		  for (int j = explosionX/64 - explosionRadiusX + 2 * k; j < explosionX/64 + explosionRadiusX - 2 * k; j++)
+		  for (int j = explosionX/64 - explosionRadiusX +  k; j < explosionX/64 + explosionRadiusX -  k; j++)
 		  {
 			 if (j < 0 || j >= width)
 				continue;
@@ -184,9 +188,9 @@ public:
     {
 	   return friendly;
     }
-	float getX();
-	float getY();
-	bool getActive();
+	virtual float getX();
+	virtual float getY();
+	virtual bool getActive();
 	void setX(float);
 	void setY(float);
 	virtual Explosion* setActive(bool, char** lvl, float width, float height);
@@ -377,26 +381,73 @@ public:
 };
 
 
-/*class grenade :public bullet
+class Grenade :public bullet
 {
+protected:
+    int blastRadius = 3;
+/*    Texture texR;
+    Sprite grenadeSprite;*/
+   float accX = 0, accY = 0;
+    bool thrown = false;
 public:
-	grenade(float xx, float yy, int direction)
-		: bullet(xx, yy, true, 75, direction == 1 ? 5.0f : -5.0f, -10.0f, direction)
+	Grenade(float xx, float yy, int direction)
+		: bullet(xx, yy, false, 5,5, 10, direction)
 	{	
 		texR.loadFromFile("Sprites\\ammoSprites\\grenadeSprite.png");
 		bulletSprite.setTexture(texR);
+		thrown = false;
+		active = true;
 	}
 	void update() override
 	{
 		x += speedX;
-		if (x < 0 || x>1601) active = false;
-		speedY += 0.2f;
+		if (x < 0 || x>110*64) active = false;
+		if (y > 14 * 64) active = false;
+		speedY += accY;
 		y += speedY;
+	}
+	void throwGrenade(float iniX, float iniY, float angle)
+	{
+	    x = iniX;
+	    y = iniY;
+
+	    active = 1;
+
+	    //angle is in degrees(probably)
+
+
+	    float rad = (angle) * (3.1415927 / 180.f);
+	    speedX = -23 * cos(rad);
+	    speedY = -23 * sin(rad);//negative because we want it go upwards
+
+	    //initial velocity through components
+	    accX = 0;
+	    accY = 0.5;
+	    //tweak this value it is supposed to represent gravity in projectile motion
+	    thrown = true;
+	}
+	Explosion* setActive(bool val, char** lvl, float width, float height) {
+	    active = false;
+	    return new Explosion(x, y, blastRadius, 1, damage, lvl, width, height, friendly);
 	}
 	void draw(RenderWindow& window, int offset)
 	{
 		bulletSprite.setPosition(x - offset, y);
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);
+	
 	}
-};*/
+
+	bool getActive()
+	{
+	    return active;
+	}
+	bool getThrown()
+	{
+	    return thrown;
+	}
+	int getDamage()
+	{
+	    return 0;
+	}
+};

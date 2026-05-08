@@ -178,9 +178,9 @@ public:
 class RocketLauncher :public fireArms
 {
 private:
-    int rocketAmmo=5;
+    int rocketAmmo=15;
 public:
-    RocketLauncher() :fireArms(5, 0.5, 5, "RocketLauncher")
+    RocketLauncher() :fireArms(15, 0.5, 5, "RocketLauncher")
     {
         bullets = new bullet * [rocketAmmo];
         for (int i = 0; i < rocketAmmo; i++)
@@ -249,7 +249,7 @@ public:
 };
 
 
-class Grenade :public Weapon {
+/*class Grenade :public Weapon {
 public:
     int blastRadius = 3;
     int damage = 5;
@@ -257,6 +257,7 @@ public:
     Texture texR;
     Sprite grenadeSprite;
     float x=0, y=0, velocityX=0, velocityY=0, accX=0, accY=0;
+    
     void throwGrenade(float iniX, float iniY, float angle)
     {
         x = iniX;
@@ -283,17 +284,13 @@ public:
 
 
     }
-    void explode()
-    {
-
-    }
     void update() 
     {
         x += velocityX;
 
         if (x < 0 || x>110*64) active = false;
 
-        velocityY += 0.2f;
+        velocityY += accY;
         y += velocityY;
     }
     void draw(RenderWindow& window, int offset)
@@ -317,4 +314,4 @@ public:
     }
 
 
-};
+};*/
