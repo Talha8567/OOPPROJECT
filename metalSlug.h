@@ -444,33 +444,33 @@ void metalSlug::checkCollisions()
     //explosion checks
     for (int i = 0; i < explosionCount; i++)
     {
-        if (explosions[i] == nullptr || explosions[i]->getActive() == false || explosions[i]->canDamage() == true
+        if (explosions[i] == nullptr || explosions[i]->getActive() == false || explosions[i]->canDamage() == false
             || explosions[i]->getFriendly() == true)continue;
 
+
+      
         float expX = explosions[i]->getX();
         float expY = explosions[i]->getY();
-        float expRadX = explosions[i]->getRadiusX();
-        float expRadY = explosions[i]->getRadiusY();
+        float expRadX = explosions[i]->getRadiusX()*cell_size;
+        float expRadY = explosions[i]->getRadiusY()*cell_size;
 
 
-        float topLeftX = expX - expRadX;
-        float topLeftY = expX - expRadY;
+        float LeftX = expX - expRadX;
+        float topY = expY - expRadY;
 
 
 
         bool overlap = false;
-        overlap = (topLeftX < p->getWidth() + p->getX()) && (expX + expRadX > p->getX()) && (topLeftY < p->getHeight() * p->getY())
+        overlap = (LeftX < p->getWidth() + p->getX()) && (expX + expRadX > p->getX()) && (topY < p->getHeight() + p->getY())
             && (expY + expRadY > p->getY());
 
         if (overlap)
+        {
             p->takeDamage(explosions[i]->getDamage());
+        }
     }
 
-<<<<<<< HEAD
     //pistol against tiles
-=======
-
->>>>>>> ba57ead7d389aa53e840ce7665421460787739f8
     for (int i = 0; i < p->getPistol()->getAmmo(); i++)
     {
         collisionWithTiles(p->getPistol()->bullets[i]);
@@ -603,9 +603,10 @@ void metalSlug::updateWorld()
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
-        if (lvlManager.getEnemies()[i] == nullptr) continue;
+        if (lvlManager.getEnemies()[i] == nullptr|| !lvlManager.getEnemies()[i]->isAlive()) continue;
         if (p->isAlive())
         {
+            
             lvlManager.getEnemies()[i]->update(p->getX() + p->getWidth() / 2, p->getY() + p->getHeight() / 2, lvl, cell_size);
         }
         else
@@ -741,6 +742,7 @@ void metalSlug::run()
                 }
                 if (ev.key.code == Keyboard::BackSlash)
                 {
+                  
                     if (devMode) devMode = false;
                     else devMode = true;
 

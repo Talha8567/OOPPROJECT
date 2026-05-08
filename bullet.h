@@ -308,12 +308,13 @@ private:
 
 public:
 	rocketBullet(float xx, float yy,int dir,float speedX,float speedY,bool friendly,bool inf)
-		: bullet(xx, yy, true, 50, speedX, speedY, direction,friendly,inf)
+		: bullet(xx, yy, true, 50, speedX, speedY, dir,friendly,inf)
 	{
 		texR.loadFromFile("Sprites\\ammoSprites\\rocketSpriteRight.png");
 		texL.loadFromFile("Sprites\\ammoSprites\\rocketSpriteLeft.png");
 
 		bulletSprite.setScale(0.1f, 0.1f);
+	
 		
 	}
 	float getWidth()

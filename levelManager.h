@@ -116,19 +116,19 @@ void levelManager::loadLevel1()
 	int plainsX = 600;
 
 	//batch 1
-	activeEnemies[enemyCount++] = new RebelSoldier(plainsX, 300);
+/*	activeEnemies[enemyCount++] = new RebelSoldier(plainsX, 300);
 	targetLevelScore += 50;
 
 	activeEnemies[enemyCount++] = new ShieldedSoldier(plainsX + 150, 300);
 	targetLevelScore += 75;
-
+	*/
 	activeEnemies[enemyCount++] = new BazookaSoldier(plainsX + 300, 300);
 	targetLevelScore += 100;
-<<<<<<< HEAD
-	activeEnemies[enemyCount++] = new GrenadeSoldier(500, 300);
-	targetLevelScore += 100;
-=======
+	
+/*	activeEnemies[enemyCount++] = new GrenadeSoldier(500, 300);
+	targetLevelScore += 100;*/
 
+/*
 	//batch 2
 	activeEnemies[enemyCount++] = new RebelSoldier(plainsX + 500, 300);
 	targetLevelScore += 50;
@@ -175,7 +175,7 @@ void levelManager::loadLevel1()
 	targetLevelScore += 75;
 
 	activeEnemies[enemyCount++] = new BazookaSoldier(aerialX + 300, 300);
-	targetLevelScore += 100;
+	targetLevelScore += 100;*/
 
 }
 void levelManager::loadLevel2()
@@ -550,5 +550,5 @@ void levelManager::loadLevel2()
 			batch3spawned = true;
 		}
 	}
->>>>>>> ba57ead7d389aa53e840ce7665421460787739f8
+
 }

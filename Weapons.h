@@ -57,12 +57,8 @@ public:
     bullet** bullets=nullptr;
     int bulletCount = 0;
     bool firstShoot = 1;
-<<<<<<< HEAD
+    bool devMode=false;
     bool inf = 0;
-=======
-
-    bool devMode = false;
->>>>>>> ba57ead7d389aa53e840ce7665421460787739f8
     //defaults for pistol
     fireArms(int ammoCount, float fireRate, int damageperBullet, const char* type,bool inf) :maxAmmo(ammoCount), ammoCount(ammoCount), fireRate(fireRate), damageperBullet(damageperBullet)
         , Weapon(type),inf(inf)

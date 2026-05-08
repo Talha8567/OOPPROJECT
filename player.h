@@ -109,8 +109,8 @@ public:
                 {
                     *(bullets + i) = nullptr;
                 }*/
-        weapon = new RocketLauncher();
-        activeWeapon = 0;
+        weapon = new RocketLauncher(0);
+        activeWeapon = 1;
 
         grenades = new Grenade * [grenadeCount];
         for (int i = 0; i < grenadeCount; i++)

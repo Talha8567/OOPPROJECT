@@ -765,7 +765,7 @@ public:
 	   soldierSprite.setScale(2.5f, 2.5f);
 	   	   width = 38 * soldierSprite.getScale().x;
 		height = 42 * soldierSprite.getScale().y;
-	   Bazooka = new RocketLauncher();
+	   Bazooka = new RocketLauncher(1);
     }
     void move(float playerX, float playerY, char** lvl) override {
 	   if (playerX > x) direction = 1;
@@ -846,23 +846,24 @@ public:
 
 	   //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
 	   double dx = (float)playerX - (x + width / 2.f);
-	   double dy = (float)playerY - (y + height / 2.f);
+	   double dy = (float)playerY - (y + height / 3.f);
 	   //playerY is actually playerY+height/2
 	   //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
 
 
-/*	   //account for drop
-	    double distance=sqrt(dx * dx + dy * dy);
-	    //t=d/s
+	   double velocityX = (direction == 1) ? 40.f : -40.f;
+	   double timeTaken = dx / velocityX;
+	   //t=d/s
 
 
-	    double adjustment = (0.25 * (distance / 40.f) * (distance / 40.f) );
-	    dy -= adjustment;*/
-	    //will work on this later.
+	   double velocityY = (dy - 0.5 * 0.25 * timeTaken * timeTaken) / timeTaken;
+
+	   //will work on this later.
 
 
 
-	   double rad = atan2(dy, dx);
+	   double rad = atan2(-velocityY, velocityX);
+
 	   double degree = rad * (180.f / 3.1415927f);
 	   if (dx > 0)
 	   {
@@ -889,11 +890,11 @@ public:
 	   float velX = 40 * cos(rad);
 	   float velY = 40 * sin(rad);
 
-
+	   
 
 	   if (Bazooka->shoot())
 	   {
-		  Bazooka->spawnBullet(x + width / 2.f, y + height / 2.f, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
+		  Bazooka->spawnBullet(x + width / 2.f, y + height / 3.f, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
 	   }
     }
 
@@ -973,7 +974,7 @@ public:
 	   window.draw(soldierSprite);
 
 	   if (Bazooka->bulletCount <= 0) return;
-	   for (int i = 0; i < 5; i++)
+	   for (int i = 0; i < Bazooka->getAmmo(); i++)
 	   {
 		  if (Bazooka->bullets[i] == nullptr || !Bazooka->bullets[i]->getActive()) continue;
 		  Bazooka->bullets[i]->draw(window, offset);
@@ -983,7 +984,7 @@ public:
     {
 	   gravity(lvl, 64);
 	   move(playerX, playerY, lvl);
-	   attack(playerX, playerY);
+	   attack(playerX, playerY+32);
 	   if (playerX > x) direction = 1;
 	   else direction = 2;
 
@@ -1066,7 +1067,7 @@ public:
 
 
 	   if (Bazooka->bulletCount <= 0) return;
-	   for (int i = 0; i < 5; i++)
+	   for (int i = 0; i < Bazooka->getAmmo(); i++)
 	   {
 		  if (Bazooka->bullets[i] == nullptr || !Bazooka->bullets[i]->getActive()) continue;
 		  Bazooka->bullets[i]->update();
@@ -1211,23 +1212,24 @@ public:
 
 	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
 	    double dx = (float)playerX - (x + width / 2.f);
-	    double dy = (float)playerY - (y + height / 3.f);
+	    double dy = (float)playerY - (y + height / 2.f);
 	    //playerY is actually playerY+height/2
 
 
 
- /*	   //account for drop
-		double distance=sqrt(dx * dx + dy * dy);
+ 	   //account for drop
+	    double velocityX = (direction == 1) ? 23.f : -23.f;
+	    double timeTaken = dx / velocityX;
 		//t=d/s
 
 
-		double adjustment = (0.25 * (distance / 40.f) * (distance / 40.f) );
-		dy -= adjustment;*/
+	    double velocityY = (dy - 0.5 * 0.5 * timeTaken * timeTaken) / timeTaken;
+		
 		//will work on this later.
 
 
 
-	    double rad = atan2(dy, dx);
+	    double rad = atan2(-velocityY, velocityX);
 	    double degree = rad * (180.f / 3.1415927f);
 
 
@@ -1250,7 +1252,7 @@ public:
 			  grenades[i] = new Grenade(x, y, direction,0);
 		   }
 
-		   grenades[i]->throwGrenade(x + width / 2.f, y + height / 3.f, degree);
+		   grenades[i]->throwGrenade(x + width / 2.f, y + height / 2.f, degree);
 		   return;
 	    }
 	}
@@ -1341,7 +1343,7 @@ public:
 	{
 	    gravity(lvl, 64);
 	    move(playerX, playerY, lvl);
-	    attack(playerX, playerY +32);
+	    attack(playerX, playerY);
 	    if (playerX > x) direction = 1;
 	    else direction = 2;
 
