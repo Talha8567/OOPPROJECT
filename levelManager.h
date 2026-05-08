@@ -12,6 +12,17 @@ private:
 	int enemyCount;
 	int maxEnemyCount;
 	enemies** activeEnemies;
+	enemies* enemyList[100];
+	int currentEnemyCount = 0;
+	Clock levelChangeDelay;
+	bool delayActivated = false;
+	bool levelStarted = false;
+	bool batch2spawned = false;
+	bool batch3spawned = false;
+
+	int rebelBatchSize = 0;
+	int shieldedBatchSize = 0;
+	int bazookaBatchSize = 0;
 public:
 	levelManager();
 	~levelManager();
@@ -35,7 +46,7 @@ levelManager::~levelManager()
 
 	for (int i = 0; i < enemyCount; i++)
 	{
-		delete[] activeEnemies[i];
+		delete activeEnemies[i];
 	}
 	delete[] activeEnemies;
 }
@@ -48,6 +59,12 @@ levelManager::levelManager()
 	enemyCount = 0;
 	maxEnemyCount = 100;
 	activeEnemies = new enemies * [maxEnemyCount];
+
+	for (int i = 0; i < maxEnemyCount; i++)
+		activeEnemies[i] = nullptr;
+
+	for (int i = 0; i < 100; i++)
+		enemyList[i] = nullptr;
 }
 
 enemies** levelManager::getEnemies()
@@ -77,7 +94,7 @@ void levelManager::addScore(enemies* e)
 }
 
 void levelManager::loadLevel1()
-{	
+{
 	for (int i = 0; i < enemyCount; i++)
 	{
 		delete activeEnemies[i];
@@ -89,32 +106,449 @@ void levelManager::loadLevel1()
 	targetLevelScore = 0;
 	enemyCount = 0;
 
-	activeEnemies[enemyCount++] = new RebelSoldier(500, 300);
+	levelStarted = false;
+	batch2spawned = false;
+	batch3spawned = false;
+	delayActivated = false;
+
+    //plains biome
+
+	int plainsX = 600;
+
+	//batch 1
+	activeEnemies[enemyCount++] = new RebelSoldier(plainsX, 300);
 	targetLevelScore += 50;
 
-	activeEnemies[enemyCount++] = new RebelSoldier(750, 300);
-	targetLevelScore += 50;
-
-	activeEnemies[enemyCount++] = new RebelSoldier(1200, 300);
-	targetLevelScore += 50;
-
-	activeEnemies[enemyCount++] = new RebelSoldier(1400, 300);
-	targetLevelScore += 50;
-
-	activeEnemies[enemyCount++] = new ShieldedSoldier(1650, 300);
+	activeEnemies[enemyCount++] = new ShieldedSoldier(plainsX + 150, 300);
 	targetLevelScore += 75;
 
-	activeEnemies[enemyCount++] = new RebelSoldier(1900, 300);
-	targetLevelScore += 50;
-
-	activeEnemies[enemyCount++] = new ShieldedSoldier(2100, 300);
-	targetLevelScore += 75;
-
-	activeEnemies[enemyCount++] = new RebelSoldier(2500, 300);
-	targetLevelScore += 50;
-
-	activeEnemies[enemyCount++] = new BazookaSoldier(2900, 300);
+	activeEnemies[enemyCount++] = new BazookaSoldier(plainsX + 300, 300);
 	targetLevelScore += 100;
+<<<<<<< HEAD
 	activeEnemies[enemyCount++] = new GrenadeSoldier(500, 300);
 	targetLevelScore += 100;
+=======
+
+	//batch 2
+	activeEnemies[enemyCount++] = new RebelSoldier(plainsX + 500, 300);
+	targetLevelScore += 50;
+
+	activeEnemies[enemyCount++] = new ShieldedSoldier(plainsX + 650, 300);
+	targetLevelScore += 75;
+
+	activeEnemies[enemyCount++] = new BazookaSoldier(plainsX + 800, 300);
+	targetLevelScore += 100;
+
+
+	///aquatic biome
+	int aquaticX = plainsX + 1800;
+
+	//batch1 
+	activeEnemies[enemyCount++] = new RebelSoldier(aquaticX, 300);
+	targetLevelScore += 50;
+
+	activeEnemies[enemyCount++] = new ShieldedSoldier(aquaticX + 150, 300);
+	targetLevelScore += 75;
+
+	activeEnemies[enemyCount++] = new BazookaSoldier(aquaticX + 300, 300);
+	targetLevelScore += 100;
+
+	//batch 2
+	activeEnemies[enemyCount++] = new RebelSoldier(aquaticX + 500, 300);
+	targetLevelScore += 50;
+
+	activeEnemies[enemyCount++] = new ShieldedSoldier(aquaticX + 650, 300);
+	targetLevelScore += 75;
+
+	activeEnemies[enemyCount++] = new BazookaSoldier(aquaticX + 800, 300);
+	targetLevelScore += 100;
+
+
+	//aerial biome
+
+	int aerialX = aquaticX + 1800;
+
+	activeEnemies[enemyCount++] = new RebelSoldier(aerialX, 300);
+	targetLevelScore += 50;
+
+	activeEnemies[enemyCount++] = new ShieldedSoldier(aerialX + 150, 300);
+	targetLevelScore += 75;
+
+	activeEnemies[enemyCount++] = new BazookaSoldier(aerialX + 300, 300);
+	targetLevelScore += 100;
+
+}
+void levelManager::loadLevel2()
+{
+	currentLevel = 2;
+
+	//batch 1
+	if (!levelStarted)
+	{
+		currentScore = 0;
+
+		RebelSoldier tempRebel;
+		ShieldedSoldier tempShielded;
+		BazookaSoldier tempBazooka;
+
+		rebelBatchSize = tempRebel.getBatchSize();
+		shieldedBatchSize = tempShielded.getBatchSize();
+		bazookaBatchSize = tempBazooka.getBatchSize();
+
+		levelStarted = true;
+		enemyCount = 0;
+		currentEnemyCount = 0;
+
+		batch2spawned = false;
+		batch3spawned = false;
+		delayActivated = false;
+
+		targetLevelScore = ((rebelBatchSize * 9) * 50) + ((shieldedBatchSize * 9) * 75) + ((bazookaBatchSize * 9) * 100);
+
+		int biomeGap = 1800;
+
+		//plains biome
+		int startX = 600;
+
+		for (int i = 0; i < rebelBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new RebelSoldier(startX + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+
+		}
+
+		for (int i = 0; i < shieldedBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+		}
+
+		for (int i = 0; i < bazookaBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new BazookaSoldier(startX + 900 + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+		}
+
+		//aquatic biome
+		startX += biomeGap;
+
+		for (int i = 0; i < rebelBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new RebelSoldier(startX + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+
+		}
+
+		for (int i = 0; i < shieldedBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+		}
+
+		for (int i = 0; i < bazookaBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new BazookaSoldier(startX + 900 + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+		}
+
+		//aerial biome
+		startX += biomeGap;
+
+		for (int i = 0; i < rebelBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new RebelSoldier(startX + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+
+		}
+
+		for (int i = 0; i < shieldedBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+		}
+
+		for (int i = 0; i < bazookaBatchSize; i++)
+		{
+			enemyList[currentEnemyCount] =
+				new BazookaSoldier(startX + 900 + i * 120, 300);
+
+			activeEnemies[enemyCount++] =
+				enemyList[currentEnemyCount++];
+		}
+	}
+
+	//removing dead enemies
+	for (int i = 0; i < currentEnemyCount; i++)
+	{
+		if (enemyList[i] != nullptr)
+		{
+			if (!enemyList[i]->isAlive())
+			{
+				delete enemyList[i];
+				enemyList[i] = nullptr;
+				activeEnemies[i] = nullptr;
+			}
+		}
+	}
+
+	bool allDead = true;
+
+	for (int i = 0; i < currentEnemyCount; i++)
+	{
+		if (enemyList[i] != nullptr)
+		{
+			if (enemyList[i]->isAlive())
+			{
+				allDead = false;
+				break;
+			}
+		}
+	}
+
+	//batch 2
+	if (allDead && !batch2spawned)
+	{
+		if (!delayActivated)
+		{
+			levelChangeDelay.restart();
+			delayActivated = true;
+		}
+
+		if (levelChangeDelay.getElapsedTime().asSeconds() > 1.5f)
+		{
+			currentEnemyCount = 0;
+			enemyCount = 0;
+
+			int biomeGap = 1800;
+
+			//plains biome
+			int startX = 900;
+
+			for (int i = 0; i < rebelBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new RebelSoldier(startX + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < shieldedBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < bazookaBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new BazookaSoldier(startX + 900 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			//aquatic biome
+			startX += biomeGap;
+
+			for (int i = 0; i < rebelBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new RebelSoldier(startX + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < shieldedBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < bazookaBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new BazookaSoldier(startX + 900 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			//aerial biome
+			startX += biomeGap;
+
+			for (int i = 0; i < rebelBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new RebelSoldier(startX + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < shieldedBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < bazookaBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new BazookaSoldier(startX + 900 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			delayActivated = false;
+			batch2spawned = true;
+		}
+	}
+
+	//batch 3
+	if (allDead && batch2spawned && !batch3spawned)
+	{
+		if (!delayActivated)
+		{
+			levelChangeDelay.restart();
+			delayActivated = true;
+		}
+
+		if (levelChangeDelay.getElapsedTime().asSeconds() > 1.5f)
+		{
+			currentEnemyCount = 0;
+			enemyCount = 0;
+
+			int biomeGap = 1800;
+
+			//plains biome
+			int startX = 1200;
+
+			for (int i = 0; i < rebelBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new RebelSoldier(startX + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < shieldedBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < bazookaBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new BazookaSoldier(startX + 900 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			//aquatic biome
+			startX += biomeGap;
+
+			for (int i = 0; i < rebelBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new RebelSoldier(startX + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < shieldedBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < bazookaBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new BazookaSoldier(startX + 900 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			//aerial biome
+			startX += biomeGap;
+
+			for (int i = 0; i < rebelBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new RebelSoldier(startX + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < shieldedBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new ShieldedSoldier(startX + 450 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			for (int i = 0; i < bazookaBatchSize; i++)
+			{
+				enemyList[currentEnemyCount] =
+					new BazookaSoldier(startX + 900 + i * 120, 300);
+
+				activeEnemies[enemyCount++] =
+					enemyList[currentEnemyCount++];
+			}
+
+			delayActivated = false;
+			batch3spawned = true;
+		}
+	}
+>>>>>>> ba57ead7d389aa53e840ce7665421460787739f8
 }
