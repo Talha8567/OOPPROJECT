@@ -49,7 +49,14 @@ protected:
     Clock spawnProtectionClock;
     bool spawnProtected = false;
 
+    
 public:
+
+    fireArms* guns[5];//0 for pistol, 1 for hmg, 2 for rocket
+
+    int currentGun;
+
+
     void setVelX(float x)
     {
         velocityX = x;
@@ -100,18 +107,18 @@ public:
         activeWeapon = 0;//for pistol 1 for Weapon and 2 for knife
         alive = true;
 
-        grenades = nullptr;
-        grenadeCount = 3;
-        weapon = nullptr;
-        pistol = new Pistol();
-        /*        bulletCount = 0;
-                for (int i = 0; i < 100; i++)
-                {
-                    *(bullets + i) = nullptr;
-                }*/
-        weapon = new RocketLauncher(0);
-        activeWeapon = 1;
 
+        guns[0] = new Pistol();
+        guns[1] = new HMG(false);
+        guns[2] = new RocketLauncher(false);
+        guns[3] = nullptr;
+        guns[4] = nullptr;
+        currentGun = 0;
+        weapon = guns[currentGun];
+
+        
+        grenades = nullptr;
+        grenadeCount = 30;
         grenades = new Grenade * [grenadeCount];
         for (int i = 0; i < grenadeCount; i++)
         {
@@ -187,10 +194,41 @@ public:
     fireArms* getWeapon()
     {
         return weapon;
-
-
     }
+
+    void addGrenades(int count);
+    void switchGun();
 };
+
+
+void Player::switchGun()
+{
+    currentGun++;
+    if (currentGun > 2)
+        currentGun = 0;
+    if (weapon == nullptr)
+    {
+        currentGun = 0;
+    }
+    weapon = guns[currentGun];
+}
+void Player::addGrenades(int count)
+{
+    if (count == 0) return;
+
+    Grenade** newGrenades = new Grenade * [grenadeCount + count];
+
+    for (int i = 0; i < grenadeCount; i++)
+        newGrenades[i] = grenades[i];
+
+    for (int i = grenadeCount; i < grenadeCount + count; i++)
+        newGrenades[i] = new Grenade(x, y, direction, true);
+
+    delete[] grenades;
+
+    grenades = newGrenades;
+    grenadeCount = grenadeCount + count;
+}
 void Player::setAlive()
 {
     hp = 100;
@@ -252,25 +290,15 @@ void Player::shootBullets()
     float velX = -bulletSpeed * cos(rad);
     float velY = bulletSpeed * -sin(rad);
 
-    if (activeWeapon == 0)
+    if (weapon->shoot())
     {
-        if (pistol->shoot())
-        {
-            pistol->spawnBullet(xSpawn, ySpawn, direction, velX, velY, true);
-        }
-        else
-        {
-            //well it failed to shoot; either no ammo or on cooldown
-        }
+        weapon->spawnBullet(xSpawn, ySpawn, direction, velX, velY, true);
     }
-    else if (activeWeapon == 1)//the last "true"s are for telling the bullet its friendly(useful for collision)
+
+    if (weapon->inf == false && weapon->ammoCount <= 0)//if current gun runts out of ammo then, it switches to pistol
     {
-
-        if (weapon->shoot())
-        {
-            weapon->spawnBullet(xSpawn, ySpawn, direction, velX, velY, true);
-
-        }
+        currentGun = 0;
+        weapon = guns[currentGun];
     }
 
 }
@@ -284,12 +312,7 @@ void Player::updateGrenades() {
             continue;
         grenades[i]->update();
 
-
-
     }
-
-
-
 }
 void Player::drawGrenades(RenderWindow& window, int offset)
 {
@@ -305,57 +328,38 @@ void Player::drawGrenades(RenderWindow& window, int offset)
 
 void Player::drawBullets(RenderWindow& window, int offset)
 {
-
-    if (pistol->bulletCount <= 0 && weapon != nullptr && weapon->bulletCount <= 0)
+    for (int i = 0; i < 3; i++)
     {
-        return;
+        if (guns[i] == nullptr)return;
+
+        for (int j = 0; j < guns[i]->getAmmo(); j++)
+        {
+            if (guns[i]->bullets[j] == nullptr || guns[i]->bullets[j]->getActive() == false) continue;
+            guns[i]->bullets[j]->draw(window, offset);
+        }
     }
-
-    for (int i = 0; i < 25; i++)
-    {
-        if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false)
-            continue;
-        pistol->bullets[i]->draw(window, offset);
-
-    }
-    if (weapon == nullptr)
-        return;
-    for (int j = 0; j < weapon->bulletCount; j++)
-    {
-        if (weapon->bullets[j] == nullptr || weapon->bullets[j]->getActive() == false)
-            continue;
-        weapon->bullets[j]->draw(window, offset);
-    }
-
-
 }
 void Player::updateBulltes()
 {
-    if (pistol->bulletCount <= 0 && weapon != nullptr && weapon->bulletCount <= 0)
-    {
-        return;
-    }
 
-    for (int i = 0; i < 25; i++)
+
+    for (int i = 0; i < 3; i++)
     {
-        if (pistol->bullets[i] == nullptr || pistol->bullets[i]->getActive() == false) continue;
-        pistol->bullets[i]->update();
-    }
-    if (weapon == nullptr)
-        return;
-    for (int i = 0; i < weapon->bulletCount; i++)
-    {
-        if (weapon->bullets[i] == nullptr || weapon->bullets[i]->getActive() == false) continue;
-        weapon->bullets[i]->update();
+        if (guns[i] == nullptr) continue;
+
+        if (guns[i]->bullets == nullptr) continue;
+        for (int j = 0; j < guns[i]->getAmmo(); j++)
+        {
+            if (guns[i]->bullets[j] == nullptr || guns[i]->bullets[j]->getActive() == false) continue;
+
+            guns[i]->bullets[j]->update();
+        }
     }
 
 }
 void Player::update(float MouseX, float MouseY, int offset)
 {
-    //upward collision
-
     x += velocityX;
-    /*  y += velocityY;*/
     velocityX *= 0.9f;
 
     if (velocityX > -0.5f && velocityX < 0.5f)
