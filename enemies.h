@@ -30,8 +30,26 @@ public:
 		hasBazooka(hasBa), hasGernade(hasGe), gernadeCount(gernadeC),velocityX(0),height(128),width(64),velocityY(0),onGround(1)
 	{
 	    strCpy(type, typeE);
+	    
+
+	}
+	virtual bool isLanded()// call this function when the paratrooper has landed and hit the ground
+	{
+	    return 0;
 	}
 
+	virtual enemies* getEnemy()
+	{
+	    return nullptr;
+	}
+	virtual void setX(float xx)
+	{
+	    x = xx;
+	}
+	virtual void setY(float yy)
+	{
+	    y = yy;
+	}
 	virtual void gravity(char** lvl, int cell_size) {}
 	virtual void takeDamage(int damage, bool fromFront=false) 
 	{
@@ -115,12 +133,14 @@ public:
 		spriteSheetRight.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
 		spriteSheetLeft.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");	
 		rebelSoldierSprite.setTexture(spriteSheetRight);
-		rebelSoldier.top = 42; 
+	/*	rebelSoldier.top = 42; 
 		rebelSoldier.left = 0;
-		rebelSoldier.height = 40;
-		rebelSoldierSprite.setScale(1.5f, 1.5f);
+		rebelSoldier.height = 40;*/
+		rebelSoldierSprite.setTextureRect(IntRect(0,0,38,37));
+		rebelSoldierSprite.setScale(2.f, 2.f);
 
 		pistol = new Pistol(1);
+		currentFrame = 4;
 		
 	}
 
@@ -430,7 +450,10 @@ public:
 		spriteSheetRight.loadFromFile("Sprites/Enemies/shieldSoldierRight.png");
 		shieldRight.loadFromFile("Sprites/Enemies/shieldedSoldierShieldRight.png");
 		shieldedSprite.setTexture(shieldSoldier);
+		shieldedSprite.setTextureRect(stillRect);
+		shieldedSprite.setScale(2.f, 2.f);
 		pistol = new Pistol(1);
+		currentFrame = 10;
 		
 	}
 	void move(float playerX, float playerY, char** lvl) override {
@@ -766,6 +789,7 @@ public:
 	   	   width = 38 * soldierSprite.getScale().x;
 		height = 42 * soldierSprite.getScale().y;
 	   Bazooka = new RocketLauncher(1);
+	   currentFrame = 4;
     }
     void move(float playerX, float playerY, char** lvl) override {
 	   if (playerX > x) direction = 1;
@@ -846,7 +870,7 @@ public:
 
 	   //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
 	   double dx = (float)playerX - (x + width / 2.f);
-	   double dy = (float)playerY - (y + height / 3.f);
+	   double dy = (float)(playerY-32) - (y + height / 3.f);
 	   //playerY is actually playerY+height/2
 	   //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
 
@@ -856,13 +880,15 @@ public:
 	   //t=d/s
 
 
-	   double velocityY = (dy - 0.5 * 0.25 * timeTaken * timeTaken) / timeTaken;
+	   double velocityY = (dy - 0.5*0.5 * timeTaken * timeTaken) / timeTaken;
+
+
 
 	   //will work on this later.
 
 
 
-	   double rad = atan2(-velocityY, velocityX);
+	   double rad = atan2(velocityY, velocityX);
 
 	   double degree = rad * (180.f / 3.1415927f);
 	   if (dx > 0)
@@ -1117,14 +1143,15 @@ public:
 	    rightTex.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
 	    leftTex.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");
 	    soldierSprite.setTexture(rightTex);
-	    soldierRect.top = 42;
+	    soldierRect.top = 1;
 	    soldierRect.left = 0;
-	    soldierRect.height = 40;
-	    soldierRect.width = 34;
+	    soldierRect.height = 37;
+	    soldierRect.width = frameWidths[4];
 	    soldierSprite.setTextureRect(soldierRect);
 	    soldierSprite.setScale(2.5f, 2.5f);
 	    width = soldierRect.width * soldierSprite.getScale().x;
 	    height = soldierRect.height * soldierSprite.getScale().y;
+	    currentFrame = 4;
 	    
 	}
 	void move(float playerX, float playerY, char** lvl) override {
@@ -1441,17 +1468,26 @@ public:
 	float getHeight() override { return height; }
 };
 
-class Paratrooper
+class Paratrooper:public enemies
 {
 private:
 	infantry* carriedEnemy;
-	float x;
-	float y;
+
 	float descentSpeed;
 	bool hasLanded;
+	int frameCount = 12;
+	int frameHeight = 37;
+	Sprite paraTroop;
+	Sprite parachuteSprite;
+	Texture parachute; // 51-45 (x,y)
+	Texture paraTrooper;
+	int currentFrame = 0;
+	int frameSpeed = 0;
+	int framesPerLoop = 8;
 
+	//infantry has batch size, just use that when spawning
 public:
-	Paratrooper(float xx, float yy) : x(xx), y(yy), descentSpeed(2.5f), hasLanded(false), carriedEnemy(nullptr)
+	Paratrooper(float xx, float yy) :enemies(xx,yy,0,0,0,0,0), descentSpeed(2.5f), hasLanded(false), carriedEnemy(nullptr)
 	{
 		int carried = rand() % 4;
 		if (carried == 0)
@@ -1462,32 +1498,145 @@ public:
 			carriedEnemy = new BazookaSoldier(x, y);
 		else if (carried == 3)
 			carriedEnemy = new  GrenadeSoldier(x, y);
+		parachute.loadFromFile("Sprites/Enemies/parachute.png");
+		paraTrooper.loadFromFile("Sprites/Enemies/paraTrooper.png");
+		parachuteSprite.setTexture(parachute);
+		paraTroop.setTexture(paraTrooper);
+		descentSpeed = 2.5f;
+		
+	//44 and 63 (x-y)
+		height = 80;
+		width = 44;
 	}
-
-	void descend()
+	void draw(RenderWindow& window, int offset) override
 	{
-		if (!hasLanded)
-		{
-			y += descentSpeed;
-		}
+	    carriedEnemy->setX(x+47/2);
+	    carriedEnemy->setY(y);
+	    parachuteSprite.setPosition(x - offset, y - 51);
+	    window.draw(parachuteSprite);
+	    carriedEnemy->draw(window, offset);
+
+
 	}
 
-	void landed()
+	void update(float playerX, float playerY, char** lvl, int cell_size)override
 	{
-		hasLanded = true;
-	}
+	    gravity(lvl, cell_size);
 
+	    bool moving;
+	    if (velocityX > -0.5f && velocityX < 0.5f)
+		   moving = false;
+	    else moving = true;
+	}
+	    /*if (moving)
+	    {
+		   frameSpeed++;
+		   if (frameSpeed >= framesPerLoop)
+		   {
+			  frameSpeed = 0;
+			  currentFrame++;
+			  if (currentFrame >= frameCount)
+				 currentFrame = 0;
+		   }
+
+		   if (direction == 2)
+		   {
+
+			  soldierSprite.setTexture(leftTex);
+			  soldierSprite.setTextureRect(IntRect(xCoordsLeft[currentFrame], 1, frameWidthsLeft[currentFrame], frameHeight));
+		   }
+		   else
+		   {
+			  soldierSprite.setTexture(rightTex);
+			  soldierSprite.setTextureRect(IntRect(xCoordsRight[currentFrame], 1, frameWidthsRight[currentFrame], frameHeight));
+		   }
+
+	    }
+
+	}*/
 	bool isLanded()// call this function when the paratrooper has landed and hit the ground
 	{
 		return hasLanded;
 	}
 
-	infantry* getEnemy()
+	enemies* getEnemy()override
 	{
 		return carriedEnemy;
 	}
-	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
-	void gravity(char** lvl, int cell_size) {}
+	void gravity(char** lvl, int cell_size)override {
+		   float offset_y = y;
+	
+		   offset_y += descentSpeed;
+		   // int Pheight = getHeight();
+		   // int Pwidth = getWidth();
+
+		   int bottomRow = (int)(offset_y + height) / cell_size;
+		   int midCol = (int)(x + width / 2) / cell_size;
+		   int leftCol = (int)(x) / cell_size;
+		   int rightCol = (int)(x + width) / cell_size;
+
+		   if (bottomRow >= height) bottomRow = height - 1;
+		   if (bottomRow < 0)       bottomRow = 0;
+		   if (leftCol >= width)   leftCol = width - 1;
+		   if (leftCol < 0)        leftCol = 0;
+		   if (rightCol >= width)   rightCol = width - 1;
+		   if (rightCol < 0)        rightCol = 0;
+
+		   char bottom_mid_down = lvl[bottomRow][midCol];
+		   char bottom_left_down = lvl[bottomRow][leftCol];
+		   char bottom_right_down = lvl[bottomRow][rightCol];
+
+		   int top_mid_row = (int)(offset_y / cell_size);
+		   int top_mid_col = (int)(x + width / 2) / cell_size;
+
+		   if (top_mid_row < 0) top_mid_row = 0;
+		   if (top_mid_row >= height)  top_mid_row = height - 1;
+
+		   char top_mid = lvl[top_mid_row][top_mid_col];
+		   if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
+		   {
+			  onGround = true;
+			  int block = ((int)(offset_y + height) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+			  float targetblock = block - height;
+			  y += (targetblock - y) * 0.2;
+			  descentSpeed = 0;
+		   }
+		   else
+		   {
+			  onGround = false;
+			  y = offset_y;
+		   }
+
+
+		   if (top_mid == 'd' || top_mid == 'g')
+		   {
+			  int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
+			  y = blockBottom;
+			  descentSpeed = 0;
+		   }
+
+		   int rowblockabove = offset_y / cell_size; // row index of the block above the player
+/*		   if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
+		   {
+			  int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
+			  y -= (roofblock - y) * 0.2; // move players top to the bottom edge of roof tile
+			  descentSpeed = 0;  // stop it from goin up
+		   }*/
+
+		   if (!onGround)
+		   {
+			  hasLanded = 0;
+			  velocityY += 0.5;
+			  if (descentSpeed > 4.8) descentSpeed = 4.8;
+		   }
+		   else
+		   {
+			  hasLanded = 1;
+			  descentSpeed = 0;
+		   }
+	    }
+	virtual void move(float playerX, float playerY, char** lvl) {}
+	virtual void attack(float playerX, float playerY) {}
 };
 
 class undead : public enemies
