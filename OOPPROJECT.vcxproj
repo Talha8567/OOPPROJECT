@@ -176,6 +176,7 @@ ws2_32.lib;
     <ClInclude Include="menu.h" />
     <ClInclude Include="metalSlug.h" />
     <ClInclude Include="player.h" />
+    <ClInclude Include="Vehicles.h" />
     <ClInclude Include="Weapons.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

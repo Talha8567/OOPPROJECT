@@ -13,5 +13,6 @@
     <ClInclude Include="HUD.h" />
     <ClInclude Include="levelManager.h" />
     <ClInclude Include="collectibles.h" />
+    <ClInclude Include="Vehicles.h" />
   </ItemGroup>
 </Project>

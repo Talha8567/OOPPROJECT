@@ -188,6 +188,8 @@ void metalSlug::createLevel(int level)
 }
 metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), hud(score), gamePaused(false), keyPressed(false), deathTimerStarted(false)
 {
+    srand(time(nullptr));
+
     players[0] = new MarcoRossi();
     players[1] = new Tarma();
     players[2] = new EriKasamoto();
@@ -449,7 +451,7 @@ void metalSlug::checkCollisions()
                 collisionWithTiles(enemy_gun->bullets[j]);
                 bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
             }
-        };
+        }
 
         // enemy grenades
         for (int j = 0; j < lvlManager.getEnemies()[i]->getGrenadeCount(); j++)
@@ -538,10 +540,9 @@ void metalSlug::updateWorld()
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
-        if (lvlManager.getEnemies()[i] == nullptr|| !lvlManager.getEnemies()[i]->isAlive()) continue;
+        if (lvlManager.getEnemies()[i] == nullptr || !lvlManager.getEnemies()[i]->isAlive()) continue;
         if (p->isAlive())
         {
-            
             lvlManager.getEnemies()[i]->update(p->getX() + p->getWidth() / 2, p->getY() + p->getHeight() / 2, lvl, cell_size);
         }
         else
@@ -594,18 +595,28 @@ void metalSlug::updateWorld()
             collectibles[i]->update(players[currentPlayer]->getX(), players[currentPlayer]->getY());
         }
     }
+
     checkCollisions();
+
+    lvlManager.spawnEnemyFromPara();
+
     int currentAmmo = 0;
+    char* wType = (char*)"Pistol"; 
+
     if (p->getWeapon() != nullptr)
     {
-        currentAmmo = p->getWeapon()->ammoCount;
+        wType = p->getWeapon()->weaponType;
+        if (strCmp(wType, (char*)"Pistol"))
+        {
+            currentAmmo = 2000;
+        }
+        else
+        {
+            currentAmmo = p->getWeapon()->ammoCount;
+        }
     }
 
-    char* type = p->getWeapon()->weaponType;
-    if (strCmp(type, "Pistol"))
-        currentAmmo = 2000;
-
-    hud.update(p->getHp(), currentAmmo, currentPlayer, players, type);
+    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int level)
@@ -664,6 +675,8 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int
 
 void metalSlug::run()
 {
+
+
     int currentMenu = 1; //1 for survival, 2 for campaign, 3 for exit
     currentPlayer = 2; //0 for marcoRossi, 1 for tarma, 2 for eriKasamotom, 3 for fiolinaGermi
     menu(window, currentMenu);
@@ -672,9 +685,13 @@ void metalSlug::run()
     {
         survivalMenu(window, currentPlayer);
     }
+
+
+
+
     Event ev;
     bool firstThrow = true;
-    srand(time(nullptr));
+
     while (window.isOpen())
     {
         bool shoot = 0;
