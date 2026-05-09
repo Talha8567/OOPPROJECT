@@ -46,7 +46,7 @@ public:
     }
 };
 
-class playerVehicles :public virtual Vehicles
+class playerVehicles :public virtual Vehicles, public Player
 {
 public:
     playerVehicles(const char* x,float xx,float yy) :Vehicles(x) {
