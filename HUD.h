@@ -140,62 +140,36 @@ void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* 
 		ammoText.setString(to_string(ammo));
 
 	if (currentPlayer == 0)
-	{
-		{
-			if (players[currentPlayer]->isAlive())
-			{
-				currentPlayerText.setString("marco rossi");
-				currentPlayerText.setFillColor(Color::White);
-			}
-			else
-			{
-				currentPlayerText.setString("marco rossi");
-				currentPlayerText.setFillColor(Color::Red);
-
-			}
-		}
+	{	
+		currentPlayerText.setString("marco rossi");
+		if (players[0]->getLives() == 2)
+			currentPlayerText.setFillColor(Color::White);
+		else
+			currentPlayerText.setFillColor(Color::Red);
 	}
 	else if (currentPlayer == 1)
-	{
-		if (players[currentPlayer]->isAlive())
-		{
-			currentPlayerText.setString("tarma");
+	{	
+		currentPlayerText.setString("tarma");
+		if (players[1]->getLives() == 2)
 			currentPlayerText.setFillColor(Color::White);
-		}
 		else
-		{
-			currentPlayerText.setString("tarma");
 			currentPlayerText.setFillColor(Color::Red);
-
-		}
 	}
 	else if (currentPlayer == 2)
 	{
-		if (players[currentPlayer]->isAlive())
-		{
-			currentPlayerText.setString("eri kasamoto");
+		currentPlayerText.setString("eri kasamoto");
+		if (players[2]->getLives() == 2)
 			currentPlayerText.setFillColor(Color::White);
-		}
 		else
-		{
-			currentPlayerText.setString("eri kasamoto");
 			currentPlayerText.setFillColor(Color::Red);
-
-		}
 	}
 	else if (currentPlayer == 3)
 	{
-		if (players[currentPlayer]->isAlive())
-		{
-			currentPlayerText.setString("fio germi");
+		currentPlayerText.setString("fio germi");
+		if (players[3]->getLives() == 2)
 			currentPlayerText.setFillColor(Color::White);
-		}
 		else
-		{
-			currentPlayerText.setString("fio germi");
 			currentPlayerText.setFillColor(Color::Red);
-
-		}
 	}
 
 	if (strCmp(type, "Pistol"))

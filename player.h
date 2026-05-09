@@ -49,6 +49,7 @@ protected:
     Clock spawnProtectionClock;
     bool spawnProtected = false;
 
+    int lives = 2;
     
 public:
 
@@ -198,6 +199,11 @@ public:
 
     void addGrenades(int count);
     void switchGun();
+
+    int getLives()
+    {
+        return lives;
+    }
 };
 
 
@@ -254,8 +260,17 @@ void Player::takeDamage(int damage)
 
     if (hp <= 0)
     {
-        alive = false;
-        hp = 0;
+        lives--;
+        if (lives > 0)
+        {
+            hp = 100;
+            activateSpawnProtection();
+        }
+        else
+        {
+            hp = 0;
+            alive = false;
+        }
     }
 }
 void Player::throwGrenade()

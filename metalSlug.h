@@ -407,8 +407,6 @@ void metalSlug::checkCollisions()
         }
     }
 
-    // --- REPLACED PISTOL/WEAPON CHECKS WITH GUNS ARRAY LOGIC ---
-    // i loops through the weapon slots, j loops through the bullets of that weapon
     for (int i = 0; i < 3; i++)
     {
         if (p->guns[i] != nullptr)
