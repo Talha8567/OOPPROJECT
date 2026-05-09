@@ -150,6 +150,7 @@ void levelManager::loadLevel1()
     activeEnemies[enemyCount++] = new Paratrooper(plainsX + 400, 0);
     targetLevelScore += 0;
     activeEnemies[enemyCount++] = new flyingTara(plainsX + 100, 128);
+    activeEnemies[enemyCount++] = new bradley(plainsX + 100, 128);
 
     //batch 2
     activeEnemies[enemyCount++] = new RebelSoldier(plainsX + 500, 300);
