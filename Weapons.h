@@ -245,7 +245,7 @@ public:
 
     virtual int getAmmo()
     {
-        return ammoCount;
+        return maxAmmo;
     }
     virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override
     {

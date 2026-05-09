@@ -148,6 +148,8 @@ void metalSlug::loadBackgroundSprites()
     wallTex2.loadFromFile("Sprites/blocks/deepslate_top.png");
     wallSprite2.setTexture(wallTex2);
 }
+
+
 void metalSlug::createLevel(int level)
 {
     if (level <= 0) return;
@@ -158,34 +160,51 @@ void metalSlug::createLevel(int level)
 
     if (level == 1)
     {
-
-        for (int i = 0; i < width; i++)
+        for (int j = 0; j < width; j++)
         {
-            lvl[height - 2][i] = 'g';
-            lvl[height - 1][i] = 'd';
+            int h = 11; 
+
+            if (j < 10) h = 11;
+
+            else if (j == 11) h = 10;
+            else if (j == 12) h = 9;
+            else if (j >= 13 && j <= 20) h = 8; 
+            else if (j == 21) h = 9;
+            else if (j == 22) h = 10;
+            else if (j == 23) h = 11;
+
+            else if (j == 35) h = 12;
+            else if (j >= 36 && j <= 42) h = 13; 
+            else if (j == 43) h = 12;
+            else if (j == 44) h = 11;
+
+
+            else if (j >= 60 && j <= 85) 
+            {  
+                if (j == 60 || j == 85) h = 10;
+                else if (j == 61 || j == 84) h = 9;
+                else if (j == 62 || j == 83) h = 8;
+                else if (j == 63 || j == 82) h = 7;
+                else h = 6; 
+            }
+
+            else if (j >= 90 && j <= 95) h = 9;  
+            else if (j >= 100 && j <= 105) h = 12; 
+            else h = 11;
+
+            for (int i = h; i < height; i++)
+            {
+                if (i == height - 1)
+                    lvl[i][j] = 'd';
+                else if (i == h || i == h + 1)
+                    lvl[i][j] = 'g';
+                else
+                    lvl[i][j] = 'd';
+            }
         }
-
-        for (int i = 0; i < width; i++)
-        {
-            // ground floor
-
-            lvl[height - 2][i] = 'g';
-            lvl[height - 3][i] = 'g';
-            lvl[height - 1][i] = 'd';
-        }
-        lvl[height - 4][23] = 'g';
-        // wall to walk into from the right
-        for (int j = height - 3; j < height - 2; j++)
-            lvl[j][20] = 'g';
-
-        // wall to walk into from the left
-        for (int j = height - 3; j < height - 2; j++)
-            lvl[j][30] = 'g';
-
-        // gap between walls - player should be able to walk through
-        // walls at 20 and 30 with open space between them
     }
 }
+
 metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug by Talha and Maaz", Style::Close), currentPlayer(0), hud(score), gamePaused(false), keyPressed(false), deathTimerStarted(false)
 {
     srand(time(nullptr));
@@ -812,7 +831,7 @@ void metalSlug::run()
                 shoot = true;
             }
 
-            if (Keyboard::isKeyPressed(Keyboard::L))
+            if (Keyboard::isKeyPressed(Keyboard::C))
             {
                 if (switchGunClock.getElapsedTime().asSeconds() > 0.3f)
                 {
@@ -898,7 +917,7 @@ void metalSlug::run()
                     level2Loaded = true;
                     currentLevel = 2;
 
-                    int groundY = 500;
+                    int groundY = 100;
                     collectibles[collectibleCount++] = new POW(1700, groundY);
                     collectibles[collectibleCount++] = new POW(2950, groundY);
                     collectibles[collectibleCount++] = new POW(4000, groundY);

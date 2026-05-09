@@ -108,7 +108,7 @@ public:
         activeWeapon = 0;//for pistol 1 for Weapon and 2 for knife
         alive = true;
 
-
+        lives = 2;
         guns[0] = new Pistol();
         guns[1] = new HMG(false);
         guns[2] = new RocketLauncher(false);
@@ -241,7 +241,9 @@ void Player::setAlive()
 }
 bool Player::isAlive()
 {
-    return alive;
+    if (lives > 0)
+        return true;
+    else return false;
 }
 
 void Player::takeDamage(int damage)
