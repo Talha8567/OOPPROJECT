@@ -565,7 +565,7 @@ void metalSlug::updateWorld()
         }
         else
         {
-            lvlManager.getEnemies()[i]->gravity(lvl, cell_size);
+            lvlManager.getEnemies()[i]->gravity(lvl, cell_size, height, width);
         }
     }
 
