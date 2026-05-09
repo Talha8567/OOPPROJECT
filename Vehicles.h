@@ -389,7 +389,7 @@ public:
 	   width = 82 * 2.f;
 	   height = 80 * 2.f;
 
-
+	   speed = 4;
     }
     void move(float playerX, float playerY, char** lvl) override {
 	   if (playerX > x) direction = 1;
@@ -413,12 +413,29 @@ public:
 
 	   velocityX = speed * multiplier;
 
-	   char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
-	   char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
-	   char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
-	   char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
-	   char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
-	   char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
+	   int col_right = int(x + width + velocityX) / 64;
+	   int col_left = int(x + velocityX) / 64;
+	   int row_top = int(y) / 64;
+	   int row_mid = int(y + height / 2) / 64;
+	   int row_bot = int(y + height) / 64;
+
+	   if (col_right >= 110) col_right = 109;
+	   if (col_right < 0)    col_right = 0;
+	   if (col_left >= 110)  col_left = 109;
+	   if (col_left < 0)     col_left = 0;
+	   if (row_top >= 14)    row_top = 13;
+	   if (row_top < 0)      row_top = 0;
+	   if (row_mid >= 14)    row_mid = 13;
+	   if (row_mid < 0)      row_mid = 0;
+	   if (row_bot >= 14)    row_bot = 13;
+	   if (row_bot < 0)      row_bot = 0;
+
+	   char top_right = lvl[row_top][col_right];
+	   char top_left = lvl[row_top][col_left];
+	   char mid_right = lvl[row_mid][col_right];
+	   char mid_left = lvl[row_mid][col_left];
+	   char bottom_right = lvl[row_bot][col_right];
+	   char bottom_left = lvl[row_bot][col_left];
 
 
 	   if (velocityX < 0)
@@ -526,75 +543,74 @@ public:
     }
 
     void die() override {}
-    //void gravity(char** lvl, int cell_size)override {
-	   //float offset_y = y;
-	   //offset_y += velocityY;
-	   //// int Pheight = getHeight();
-	   //// int Pwidth = getWidth();
-
-	   //int bottomRow = (int)(offset_y + height) / cell_size;
-	   //int midCol = (int)(x + width / 2) / cell_size;
-	   //int leftCol = (int)(x) / cell_size;
-	   //int rightCol = (int)(x + width) / cell_size;
-
-	   //if (bottomRow >= height) bottomRow = height - 1;
-	   //if (bottomRow < 0)       bottomRow = 0;
-	   //if (leftCol >= width)   leftCol = width - 1;
-	   //if (leftCol < 0)        leftCol = 0;
-	   //if (rightCol >= width)   rightCol = width - 1;
-	   //if (rightCol < 0)        rightCol = 0;
-
-	   //char bottom_mid_down = lvl[bottomRow][midCol];
-	   //char bottom_left_down = lvl[bottomRow][leftCol];
-	   //char bottom_right_down = lvl[bottomRow][rightCol];
-
-	   //int top_mid_row = (int)(offset_y / cell_size);
-	   //int top_mid_col = (int)(x + width / 2) / cell_size;
-
-	   //if (top_mid_row < 0) top_mid_row = 0;
-	   //if (top_mid_row >= height)  top_mid_row = height - 1;
-
-	   //char top_mid = lvl[top_mid_row][top_mid_col];
-	   //if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
-	   //{
-		  //onGround = true;
-		  //int block = ((int)(offset_y + height) / cell_size) * cell_size; // to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
-		  //float targetblock = block - height;
-		  //y += (targetblock - y) * 0.2;
-		  //velocityY = 0;
-	   //}
-	   //else
-	   //{
-		  //onGround = false;
-		  //y = offset_y;
-	   //}
+     void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth )override {
+	    float offset_y = y;
+	    offset_y += velocityY;
 
 
-	   //if (top_mid == 'd' || top_mid == 'g')
-	   //{
-		  //int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
-		  //y = blockBottom;
-		  //velocityY = 0;
-	   //}
+	    int bottomRow = (int)(offset_y + height) / cell_size;
+	    int midCol = (int)(x + width / 2) / cell_size;
+	    int leftCol = (int)(x) / cell_size;
+	    int rightCol = (int)(x + width) / cell_size;
 
-	   //int rowblockabove = offset_y / cell_size; // row index of the block above the player
-	   //if (rowblockabove == 0)  // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
-	   //{
-		  //int roofblock = (rowblockabove + 1) * cell_size; // gives us the point of the lower edge of the roof block and tells us where to stop
-		  //y -= (roofblock - y) * 0.2; // move players top to the bottom edge of roof tile
-		  //velocityY = 0;  // stop it from goin up
-	   //}
+	    if (bottomRow >= lvlHeight) bottomRow = lvlHeight - 1;
+	    if (bottomRow < 0)       bottomRow = 0;
+	    if (leftCol >= lvlWidth)   leftCol = lvlWidth - 1;
+	    if (leftCol < 0)        leftCol = 0;
+	    if (rightCol >= lvlWidth)   rightCol = lvlWidth - 1;
+	    if (rightCol < 0)        rightCol = 0;
 
-	   //if (!onGround)
-	   //{
-		  //velocityY += 0.5;
-		  //if (velocityY > 9.8) velocityY = 9.8;
-	   //}
-	   //else
-	   //{
-		  //velocityY = 0;
-	   //}
-    //}
+	    char bottom_mid_down = lvl[bottomRow][midCol];
+	    char bottom_left_down = lvl[bottomRow][leftCol];
+	    char bottom_right_down = lvl[bottomRow][rightCol];
+
+	    int top_mid_row = (int)(offset_y / cell_size);
+	    int top_mid_col = (int)(x + width / 2) / cell_size;
+
+	    if (top_mid_row < 0) top_mid_row = 0;
+	    if (top_mid_row >= lvlHeight)  top_mid_row = lvlHeight - 1;
+
+	    char top_mid = lvl[top_mid_row][top_mid_col];
+	    if (bottom_mid_down == 'g' || bottom_mid_down == 'd' || bottom_left_down == 'g' || bottom_left_down == 'd' || bottom_right_down == 'g' || bottom_right_down == 'd')
+	    {
+		   onGround = true;
+		   int block = ((int)(offset_y + height) / cell_size) * cell_size;   //to make the player go on top of the tile if player is slightly clipping the block edge (offset + pheight / cellsize calculates the tile which it currently is in then multiplying it find the coordinates of the top of the tile)
+		   float targetblock = block - height;
+		   y += (targetblock - y) * 0.2;
+		   velocityY = 0;
+	    }
+	    else
+	    {
+		   onGround = false;
+		   y = offset_y;
+	    }
+
+
+	    if (top_mid == 'd' || top_mid == 'g')
+	    {
+		   int blockBottom = ((int)(offset_y) / cell_size + 1) * cell_size;
+		   y = blockBottom;
+		   velocityY = 0;
+	    }
+
+	    int rowblockabove = offset_y / cell_size;  // row index of the block above the player
+	    if (rowblockabove == 0)   // to check if the block above the player is the roof or not . if its 0 it means player is in the top row and right above the player is the roof
+	    {
+		   int roofblock = (rowblockabove + 1) * cell_size;   //gives us the point of the lower edge of the roof block and tells us where to stop
+		   y -= (roofblock - y) * 0.2;   //move players top to the bottom edge of roof tile
+		   velocityY = 0;   // stop it from goin up
+	    }
+
+	    if (!onGround)
+	    {
+		   velocityY += 0.5;
+		   if (velocityY > 9.8) velocityY = 9.8;
+	    }
+	    else
+	    {
+		   velocityY = 0;
+	    }
+     }
     void draw(RenderWindow& window, int offset) override
     {
 	   VeSprite.setPosition(x - offset, y);
