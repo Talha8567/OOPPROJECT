@@ -2,6 +2,7 @@
 using namespace std;
 #include "metalSlug.h"
 #include "enemies.h"
+#include"Vehicles.h"
 
 class levelManager
 {
@@ -148,6 +149,7 @@ void levelManager::loadLevel1()
     targetLevelScore += 0;
     activeEnemies[enemyCount++] = new Paratrooper(plainsX + 400, 0);
     targetLevelScore += 0;
+    activeEnemies[enemyCount++] = new flyingTara(plainsX + 100, 128);
 
     //batch 2
     activeEnemies[enemyCount++] = new RebelSoldier(plainsX + 500, 300);

@@ -518,7 +518,7 @@ void metalSlug::checkCollisions()
                 collisionWithTiles(enemy_gun->bullets[j]);
                 bulletCollisionWithPlayer(p, enemy_gun->bullets[j]);
             }
-        };
+        }
 
         //guns
 

@@ -23,6 +23,8 @@ protected:
 	bool alive;
 	int direction = 1;
 	char typeE[20];
+	bool aggro = false;
+	float aggroDist = 1200;
 	
 public:
 	enemies(float xx = 0, float yy = 0, float h = 0, int batch = 0, int pf = 0, int sped = 0, int ac = 0, int rc = 0, bool hasSh = false, bool hasBa = false, bool hasGe = false, int gernadeC = 0,const char* type="N/A") :
@@ -152,6 +154,8 @@ public:
 		if (playerX > x) direction = 1;
 		else direction = 2;
 
+		if (!aggro)
+		    return;
 
 		float dist = playerX - x;
 		if (dist == 0) return;
@@ -218,13 +222,13 @@ public:
 	}
 	void attack(float playerX,float playerY) override 
 	{
-
-	    if (playerX - x > 0)
+	
+	    if (( playerX - x) > 0)
 		   direction = 1;
 	    else direction = 2;
 
 
-	    if (!canShoot)
+	    if (!canShoot || !aggro)
 		   return;
 
 	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
@@ -275,6 +279,17 @@ public:
 	
 	void update(float playerX, float playerY, char** lvl, int cell_size) override
 	{
+	    float distance = playerX - x;
+	    distance=(distance < 0) ? -distance : distance;
+
+	    if (distance > aggroDist)
+	    {
+		   aggro = false;
+	    }
+	    else
+		   aggro = true;
+
+
 		gravity(lvl, cell_size);
 		move(playerX, playerY, lvl);
 		attack(playerX, playerY);
@@ -459,7 +474,8 @@ public:
 	void move(float playerX, float playerY, char** lvl) override {
 	    if (playerX > x) direction = 1;
 	    else direction = 2;
-
+	    if (!aggro)
+		   return;
 
 	    float dist = playerX - x;
 	    if (dist == 0) return;
@@ -530,7 +546,7 @@ public:
 	    else direction = 2;
 
 
-	    if (!canShoot)
+	    if (!canShoot || !aggro)
 		   return;
 
 	    //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
@@ -657,6 +673,17 @@ public:
 	}
 	void update(float playerX, float playerY, char** lvl, int cell_size) override
 	{
+
+	    float distance = playerX - x;
+	    distance = (distance < 0) ? -distance : distance;
+
+	    if (distance > aggroDist)
+	    {
+		   aggro = false;
+	    }
+	    else
+		   aggro = true;
+
 	    gravity(lvl, 64);
 	    move(playerX, playerY, lvl);
 	    attack(playerX, playerY);
@@ -795,7 +822,8 @@ public:
 	   if (playerX > x) direction = 1;
 	   else direction = 2;
 
-
+	   if (!aggro)
+		  return;
 	   float dist = playerX - x;
 	   if (dist == 0) return;
 
@@ -865,7 +893,7 @@ public:
 	   else direction = 2;
 
 
-	   if (!canShoot)
+	   if (!canShoot ||!aggro)
 		  return;
 
 	   //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
@@ -1008,6 +1036,16 @@ public:
     }
     void update(float playerX, float playerY, char** lvl, int cell_size) override
     {
+	   float distance = playerX - x;
+	   distance = (distance < 0) ? -distance : distance;
+
+	   if (distance > aggroDist)
+	   {
+		  aggro = false;
+	   }
+	   else
+		  aggro = true;
+
 	   gravity(lvl, 64);
 	   move(playerX, playerY, lvl);
 	   attack(playerX, playerY+32);
@@ -1157,7 +1195,10 @@ public:
 	void move(float playerX, float playerY, char** lvl) override {
 	    if (playerX > x) direction = 1;
 	    else direction = 2;
+	
 
+	    if (!aggro)
+		   return;
 
 	    float dist = playerX - x;
 	    if (dist == 0) return;
@@ -1228,7 +1269,7 @@ public:
 	    else direction = 2;
 
 
-	    if (!canShoot)
+	    if (!canShoot || !aggro)
 		   return;
 		  
 	    if (grenadeTimer.getElapsedTime().asSeconds() < 2)
@@ -1252,7 +1293,7 @@ public:
 
 	    double velocityY = (dy - 0.5 * 0.5 * timeTaken * timeTaken) / timeTaken;
 		
-		//will work on this later.
+		
 
 
 
@@ -1368,6 +1409,16 @@ public:
 	}
 	void update(float playerX, float playerY, char** lvl, int offset)
 	{
+	    float distance = playerX - x;
+	    distance = (distance < 0) ? -distance : distance;
+
+	    if (distance > aggroDist)
+	    {
+		   aggro = false;
+	    }
+	    else
+		   aggro = true;
+
 	    gravity(lvl, 64);
 	    move(playerX, playerY, lvl);
 	    attack(playerX, playerY);
