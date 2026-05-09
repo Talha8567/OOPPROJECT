@@ -134,9 +134,9 @@ int metalSlug::getSlot()
 void metalSlug::loadBackgroundSprites()
 {
     //background sprite
-    bgPlains1.loadFromFile("Sprites\\BackgroundSprites\\Plain1.png");
+    bgPlains1.loadFromFile("Sprites\\BackgroundSprites\\finalbg.png");
     bgSprite1.setTexture(bgPlains1);
-    bgSprite1.setScale((width * cell_size) / (bgPlains1.getSize().x), (screen_y / 2) / ((bgPlains1.getSize().y)));
+
 
     bgDirt1.loadFromFile("Sprites\\BackgroundSprites\\DirtTile.png");
     bgSprite2.setTexture(bgDirt1);
@@ -147,6 +147,7 @@ void metalSlug::loadBackgroundSprites()
     //dirt block
     wallTex2.loadFromFile("Sprites/blocks/deepslate_top.png");
     wallSprite2.setTexture(wallTex2);
+
 }
 
 
@@ -1032,10 +1033,6 @@ void metalSlug::drawBackground()
     IntRect visibleBg(offset * 0.5f, 0, screen_x, screen_y);
     bgSprite1.setTextureRect(visibleBg);
     window.draw(bgSprite1);
-
-    bgSprite2.setPosition(0, screen_y / 2);
-    window.draw(bgSprite2);
-
 }
 
 bool metalSlug::upCollide(float x, float y, float dx, float dy, float width, float height)
