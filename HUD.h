@@ -135,7 +135,10 @@ void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* 
 		hpText.setFillColor(Color::Red);
 
 	if (ammo >= 1000)
+	{
 		ammoText.setString("INF");
+		ammoText.setFillColor(Color::White);
+	}
 	else
 	{
 		if (ammo > 0)

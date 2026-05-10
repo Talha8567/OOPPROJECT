@@ -35,7 +35,6 @@ protected:
     bool moving;
     float degrees;
     int activeWeapon = 0;
-    fireArms* weapon;
     Pistol* pistol;
     Grenade** grenades;
     int grenadeCount = 0;
@@ -50,9 +49,10 @@ protected:
     bool spawnProtected = false;
 
     int lives = 2;
+    int gunCount = 0;
     
 public:
-
+    fireArms* weapon;
     fireArms* guns[5];//0 for pistol, 1 for hmg, 2 for rocket
 
     int currentGun;
@@ -156,11 +156,12 @@ public:
 
         lives = 2;
         guns[0] = new Pistol();
-        guns[1] = new HMG(false);
-        guns[2] = new RocketLauncher(false);
+        guns[1] = nullptr;
+        guns[2] = nullptr;
         guns[3] = nullptr;
         guns[4] = nullptr;
         currentGun = 0;
+        gunCount = 1;
         weapon = guns[currentGun];
         pistol = nullptr;
         
@@ -178,6 +179,8 @@ public:
     {
         x = xx;
     }
+    int getGunCount() { return gunCount; }
+    void setGunCount(int c) { gunCount = c; }
     void setY(float yy)
     {
         y = yy;
@@ -254,15 +257,12 @@ public:
 
 
 void Player::switchGun()
-{
-    currentGun++;
-    if (currentGun > 2)
-        currentGun = 0;
-    if (weapon == nullptr)
-    {
-        currentGun = 0;
-    }
+{   
+    if (gunCount <= 1) return;
+
+    currentGun = (currentGun + 1) % gunCount;
     weapon = guns[currentGun];
+
 }
 void Player::addGrenades(int count)
 {

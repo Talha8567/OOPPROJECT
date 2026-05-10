@@ -688,6 +688,7 @@ void metalSlug::updateWorld()
         }
     }
 
+    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
 
     if (fc->getActive() == true)
     {
@@ -706,7 +707,6 @@ void metalSlug::updateWorld()
             fc->shoot(enemyCount, enemy, offset);
         }
     }
-    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
 }
 
 void metalSlug::checkForEnteringVehicle()
@@ -1031,11 +1031,46 @@ void metalSlug::run()
                             //suply crate
                             if (collectibles[i]->isInRange(players[currentPlayer]->getX(), players[currentPlayer]->getY()))
                             {
-                                players[currentPlayer]->getWeapon()->ammoCount += 10;
-
+                                Player* p = players[currentPlayer];
                                 supplyCrate* crate = (supplyCrate*)collectibles[i];
+                                char* newWeapon = crate->getWeaponType();
+                                int newAmmo = crate->getAmmo();
                                 int count = crate->getGrenadeCount();
 
+                                int existinIdx = -1;
+                                for (int j = 0; j < p->getGunCount(); j++)//to see if the new picked up gun is already in the inventory of the player, if yes the add ammo to it otherwise add the gun to inventory
+                                {
+                                    if (strCmp(p->guns[j]->weaponType, newWeapon))
+                                    {
+                                        existinIdx = j;
+                                        break;
+                                    }
+                                }
+
+                                if (existinIdx != -1)
+                                {
+                                    p->guns[existinIdx]->ammoCount += newAmmo;
+                                    p->weapon = p->guns[existinIdx];
+                                }
+                                else if (existinIdx == -1 && p->getGunCount()<5)
+                                {   
+                                    int slot = p->getGunCount();
+                                    if (strCmp(newWeapon, "HMG"))
+                                    {
+                                        p->guns[slot] = new HMG(false);
+                                    }
+                                    else if (strCmp(newWeapon, "RocketLauncher"))
+                                    {
+                                        p->guns[slot] = new RocketLauncher(false);
+                                    }
+
+                                    if (p->guns[slot] != nullptr)
+                                    {
+                                        p->guns[slot]->ammoCount = newAmmo;
+                                        p->setGunCount(slot + 1);
+                                        p->weapon = p->guns[slot];
+                                    }
+                                }
                                 players[currentPlayer]->addGrenades(count);
                                 collectibles[i]->setActive(false);
 
