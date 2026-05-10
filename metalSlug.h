@@ -247,6 +247,10 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     playMusic();
 
     lvlManager.loadLevel1();
+
+    collectibles[collectibleCount++] = new POW(1700, 100);
+    collectibles[collectibleCount++] = new POW(2950, 100);
+    collectibles[collectibleCount++] = new POW(4000, 100);
 }
 
 void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
@@ -1171,17 +1175,10 @@ void metalSlug::run()
                     level2Loaded = true;
                     currentLevel = 2;
 
-                    for (int i = 0; i < 4; i++)
-                    {
-                        players[i]->setX(64);
-                        players[i]->setY(120);
-                        players[i]->setAlive();
-                    }
-
-                    int groundY = 100;
-                    collectibles[collectibleCount++] = new POW(1700, groundY);
-                    collectibles[collectibleCount++] = new POW(2950, groundY);
-                    collectibles[collectibleCount++] = new POW(4000, groundY);
+                    collectibles[collectibleCount++] = new POW(900, 100);
+                    collectibles[collectibleCount++] = new POW(2000, 100);
+                    collectibles[collectibleCount++] = new POW(3250, 100);
+                    collectibles[collectibleCount++] = new POW(4200, 100);
                     powSpawned = true;
                     fcSpawnable = true;
                 }

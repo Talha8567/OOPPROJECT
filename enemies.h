@@ -222,7 +222,7 @@ public:
 	   delete pistol;
     }
 	RebelSoldier(float xx = 0, float yy = 0) :
-		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0,"RebelSoldier")
+		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0, "RebelSoldier")
 	{
 		spriteSheetRight.loadFromFile("Sprites\\Enemies\\rebelSoldierRight.png");
 		spriteSheetLeft.loadFromFile("Sprites\\Enemies\\rebelSoldierLeft.png");	
@@ -2240,6 +2240,7 @@ public:
 	   pistol = new Pistol(1);
 	   currentFrame = 4;
 
+	   strCpy("Zombie", type);
     }
 
     float getWidth() override { return 34; }
