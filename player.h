@@ -49,6 +49,7 @@ protected:
     Clock spawnProtectionClock;
     bool spawnProtected = false;
 
+    int lives = 2;
     
 public:
 
@@ -127,7 +128,7 @@ public:
         activeWeapon = 0;//for pistol 1 for Weapon and 2 for knife
         alive = true;
 
-
+        lives = 2;
         guns[0] = new Pistol();
         guns[1] = new HMG(false);
         guns[2] = new RocketLauncher(false);
@@ -218,6 +219,11 @@ public:
 
     void addGrenades(int count);
     void switchGun();
+
+    int getLives()
+    {
+        return lives;
+    }
 };
 
 
@@ -255,7 +261,9 @@ void Player::setAlive()
 }
 bool Player::isAlive()
 {
-    return alive;
+    if (lives > 0)
+        return true;
+    else return false;
 }
 
 void Player::takeDamage(int damage)
@@ -274,8 +282,17 @@ void Player::takeDamage(int damage)
 
     if (hp <= 0)
     {
-        alive = false;
-        hp = 0;
+        lives--;
+        if (lives > 0)
+        {
+            hp = 100;
+            activateSpawnProtection();
+        }
+        else
+        {
+            hp = 0;
+            alive = false;
+        }
     }
 }
 void Player::throwGrenade()
