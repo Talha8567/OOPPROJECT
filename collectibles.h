@@ -183,6 +183,8 @@ private:
 	int width;
 	float velocityY = 0;
 	bool onGround = false;
+	char weaponInside[25];
+	int ammoCount = 0;
 public:
     virtual ~supplyCrate()
     {
@@ -196,7 +198,26 @@ public:
 		grenadeCount = rand() % 3 + 3;
 		strCpy("crate", type);
 		type[5] = '\0';
+
+		int gun = rand() % 100;
+		if (gun > 10)
+		{
+			if (gun % 2 == 0)
+			{
+				strCpy("HMG", weaponInside);
+				ammoCount = 100;
+			}
+			else
+			{
+				strCpy("RocketLauncher", weaponInside);
+				ammoCount = 10;
+			}
+		}
 	}
+
+	char* getWeaponType() { return weaponInside; }
+	int getAmmo() { return ammoCount; }
+
 
 	void draw(RenderWindow& window, int offset)
 	{

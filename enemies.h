@@ -166,10 +166,16 @@ public:
 	{
 
 	}
+
+
 	virtual bool isUndead(){
 	    return 0;
 	}
-}; 
+	virtual int getCarriedNumber()
+	{
+	    return 0;
+	}
+};
 
 int enemies::getBatchSize()
 {
@@ -1644,13 +1650,17 @@ private:
 	int currentFrame = 0;
 	int frameSpeed = 0;
 	int framesPerLoop = 8;
-
+	int carried;
 	//infantry has batch size, just use that when spawning
 public:
     
-	Paratrooper(float xx, float yy) :enemies(xx,yy,0,0,0,0,0), descentSpeed(2.5f), hasLanded(false), carriedEnemy(nullptr)
+	Paratrooper(float xx, float yy,int carry=0) :enemies(xx,yy,0,0,0,0,0), descentSpeed(2.5f), hasLanded(false), carriedEnemy(nullptr)
 	{
-		int carried = rand() % 4;
+	    if (carry == 0)
+		   carried = rand() % 4;
+	    else carried = carry;
+
+
 		if (carried == 0)
 			carriedEnemy = new RebelSoldier(x, y);
 		else if (carried == 1)
@@ -1669,6 +1679,7 @@ public:
 		height = 80;
 		width = 44;
 	}
+
 	void draw(RenderWindow& window, int offset) override
 	{
 	    carriedEnemy->setX(x+47/2);
@@ -1679,7 +1690,7 @@ public:
 
 
 	}
-
+	
 	void update(float playerX, float playerY, char** lvl, int cell_size)override
 	{
 	    gravity(lvl, cell_size, 14, 110);
@@ -1723,6 +1734,10 @@ public:
 	enemies* getEnemy()override
 	{
 		return carriedEnemy;
+	}
+	int getCarriedNumber()override
+	{
+	    return carried;
 	}
 	void gravity(char** lvl, int cell_size, int lvlHeight = 14, int lvlWidth=110)override {
 		   float offset_y = y;
@@ -1999,12 +2014,12 @@ public:
     {
 	   if (immune)
 	   {
-		  hp -= immune;
-		  if (hp <= 0){
-			 hp = 0;
-			 isUnDead = true; 
+		  if(!isUnDead)
+		  {
+			 isUnDead = true;
 			 resurrectionTimer.restart();
 		  }
+		  
 		  return;
 	   }
 		  
@@ -2136,14 +2151,314 @@ public:
 class Zombie : public undead
 {
 public:
-	Zombie(float xx = 0, float yy = 0) : undead(xx, yy, 5, rand() % 3 + 3, 2)  
-	{ 
-		strCpy("Zombie", type); 
-	}
-	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
-	void move(float playerX, float playerY, char** lvl) override;
-	void attack(float playerX, float playerY) override;
-	//void gravity(char** lvl, int cell_size)override {}
+    Pistol* pistol;
+    Texture spriteSheetRight;
+    Texture spriteSheetLeft;
 
-
+    IntRect zombieStill;
+    Sprite zombieSprite;
+    IntRect MovementFrames[12]
+	   = {
+    {
+    20, 3915, 36,41
+    },
+    {
+    60,3915 ,37,41
+    },
+    {
+    103,3915 ,36,41
+    },
+    {
+    144,3915 ,38,41
+    },
+    {
+    187,3915 ,36,41
+    },
+    {
+    230,3915 ,36,41
+    },
+    {
+    272,3915 ,36,41
+    },
+    {
+    314,3915 ,37,41
+    },
+    {
+    360,3915 ,32,41
+    },
+    {
+    392,3915 ,34,41
+    },
+    {
+    427,3915 ,33, 41
+    },
+    {
+    466, 3915,35,41
+    } };
+ IntRect MovementFramesR[12] = {
+    {23,  3915, 33, 41},  
+    {65,  3915, 31, 41},  
+    {99,  3915, 30, 41}, 
+    {132, 3915, 32, 41},  
+    {175, 3915, 32, 41},  
+    {217, 3915, 32, 41},  
+    {259, 3915, 34, 41}, 
+    {300, 3915, 36, 41}, 
+    {342, 3915, 35, 41},  
+    {384, 3915, 36, 41},  
+    {426, 3915, 34, 41},  
+    {468, 3915, 32, 41},  
 };
+    int frameCount = 12;
+    int frameHeight = 41;
+
+    bool canShoot = false;
+
+    float shootDist = 300;
+    int currentFrame = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 4;
+public:
+    virtual ~Zombie()
+    {
+	   if (pistol == nullptr)
+		  return;
+	   delete pistol;
+    }
+    Zombie(float xx = 0, float yy = 0) :
+	   undead(xx,yy,5,4,3)
+    {
+	   spriteSheetRight.loadFromFile("Sprites\\Enemies\\zombieRight.png");
+	   spriteSheetLeft.loadFromFile("Sprites\\Enemies\\zombieLeft.png");
+	   zombieSprite.setTexture(spriteSheetRight);
+	   /*	rebelSoldier.top = 42;
+		   rebelSoldier.left = 0;
+		   rebelSoldier.height = 40;*/
+	   zombieSprite.setTextureRect(MovementFrames[0]);
+	   zombieSprite.setScale(2.5f, 2.5f);
+
+	   pistol = new Pistol(1);
+	   currentFrame = 4;
+
+    }
+
+    float getWidth() override { return 34; }
+    float getHeight() override { return 37; }
+
+    void move(float playerX, float playerY, char** lvl) override
+    {
+	   if (playerX > x) direction = 1;
+	   else direction = 2;
+
+	   if (!aggro)
+		  return;
+
+	   float dist = playerX - x;
+	   if (dist == 0) return;
+
+	   float absDist = (dist < 0) ? -dist : dist;
+
+	   canShoot = absDist <= shootDist;
+
+	   if (canShoot) {
+		  velocityX = 0;
+		  return;
+	   }
+
+	   int multiplier = (dist < 0) ? -1 : 1;
+
+	   velocityX = speed * multiplier;
+
+	   char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
+	   char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+	   char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
+	   char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
+	   char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
+	   char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
+
+
+	   if (velocityX < 0)
+	   {
+		  bool wall;
+		  if (top_left != 'a' || mid_left != 'a')
+			 wall = true;
+		  else wall = false;
+
+		  if (wall)
+		  {
+			 char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+			 if (above == 'a' && onGround)
+			 {
+				velocityY = -10; //to jump off the block
+			 }
+			 else
+			 {
+				velocityX = 0;
+			 }
+		  }
+	   }
+	   else if (velocityX > 0)
+	   {
+		  bool wall = (top_right != 'a') || (mid_right != 'a');
+
+		  if (wall)
+		  {
+			 char above = lvl[int(y - 20) / 64][int(x + width) / 64];
+			 if (above == 'a' && onGround)
+			 {
+				velocityY = -10; //to jump off the block
+			 }
+			 else
+			 {
+				velocityX = 0;
+			 }
+		  }
+	   }
+	   x += velocityX;
+    }
+    void attack(float playerX, float playerY) override
+    {
+
+	   if ((playerX - x) > 0)
+		  direction = 1;
+	   else direction = 2;
+
+
+	   if (!canShoot || !aggro)
+		  return;
+
+	   //can only shoot in a cone of total 90 degrees ; 45 each side of the x axis
+	   double dx = playerX - (x + width / 2);
+	   double dy = (playerY)-(y + height / 2);
+	   //playerY is actually playerY+height/2
+	   //thresholds ; dx decides which direction then limit to 45 to 360-45 for right and 180-45 to 180+45
+
+	   //flip sign of dy
+	   double rad = atan2(dy, dx);
+	   double degree = rad * (180.f / 3.1415927f);
+	   if (direction == 1)
+	   {
+		  if ((degree > -45 && degree < 45))
+		  {
+			 canShoot = true;
+			 direction = 1;
+		  }
+		  else canShoot = false;
+	   }
+	   else if (direction == 2)
+	   {
+		  if ((degree > 180 - 45 || degree < -180 + 45))
+		  {
+			 canShoot = true;
+			 direction = 2;
+		  }
+		  else canShoot = false;
+	   }
+
+	   if (canShoot == false)
+		  return;
+
+	   //cout << "dx=" << dx << " dy=" << dy << " degree=" << degree << " canShoot=" << canShoot << endl;
+	   float velX = 40 * cos(rad);
+	   float velY = 40 * sin(rad);
+
+
+
+	   if (pistol->shoot())
+	   {
+		  pistol->spawnBullet(x + width / 2, y + height / 2, ((playerX - x > 0) ? 1 : 2), velX, velY, 0);
+
+	   }
+
+
+    }
+
+    void update(float playerX, float playerY, char** lvl, int cell_size) override
+    {
+	   float distance = playerX - x;
+	   distance = (distance < 0) ? -distance : distance;
+
+	   if (distance > aggroDist)
+	   {
+		  aggro = false;
+	   }
+	   else
+		  aggro = true;
+
+
+	   gravity(lvl, cell_size, 14, 110);
+	   move(playerX, playerY, lvl);
+	   attack(playerX, playerY);
+	   if (playerX > x) direction = 1;
+	   else direction = 2;
+
+	   bool moving;
+	   if (velocityX > -0.5f && velocityX < 0.5f)
+		  moving = false;
+	   else moving = true;
+
+	   if (moving)
+	   {
+		  frameSpeed++;
+		  if (frameSpeed >= framesPerLoop)
+		  {
+			 frameSpeed = 0;
+			 currentFrame++;
+			 if (currentFrame >= frameCount)
+				currentFrame = 0;
+		  }
+	   }
+	   else
+	   {
+		  currentFrame = 0;
+	   }
+
+	   if (direction == 1)
+	   {
+		  zombieSprite.setTexture(spriteSheetRight);
+		  zombieSprite.setTextureRect(MovementFramesR[currentFrame]);
+	   }
+	   else
+	   {
+		  zombieSprite.setTexture(spriteSheetLeft);
+		  zombieSprite.setTextureRect(MovementFrames[currentFrame]);
+	   }
+
+	   zombieSprite.setScale(2.5f, 2.5f);
+	   width = MovementFrames[0].width * zombieSprite.getScale().x;
+	   height = frameHeight * zombieSprite.getScale().y;
+
+	   if (pistol->bulletCount <= 0) return;
+	   for (int i = 0; i < 25; i++)
+	   {
+		  if (pistol->bullets[i] == nullptr || !(pistol->bullets[i]->getActive())) continue;
+
+		  pistol->bullets[i]->update();
+
+	   }
+
+    }
+    char getStatusEffect()override
+    {
+	   return 'Z';
+    }
+    void draw(RenderWindow& window, int offset) override
+    {
+	   zombieSprite.setPosition(x - offset, y);
+
+
+	   window.draw(zombieSprite);
+
+	   if (pistol->bulletCount <= 0) return;
+	   for (int i = 0; i < pistol->getAmmo(); i++)
+	   {
+		  if (pistol->bullets[i] == nullptr || !pistol->bullets[i]->getActive()) continue;
+		  pistol->bullets[i]->draw(window, offset);
+	   }
+    }
+    void die() override {}
+
+    fireArms* getWeapon() override { return pistol; }
+};
+
+

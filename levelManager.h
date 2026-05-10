@@ -178,98 +178,108 @@ void levelManager::loadLevel1()
 
 
 
-    int plainsX = 600;
+    int biome1 = 600;
 
     //batch 1
-   activeEnemies[enemyCount++] = new RebelSoldier(plainsX, 300);
+    activeEnemies[enemyCount++] = new RebelSoldier(biome1, 300);
     targetLevelScore += 50;
 
-    activeEnemies[enemyCount++] = new ShieldedSoldier(plainsX + 150, 300);
+    activeEnemies[enemyCount++] = new ShieldedSoldier(biome1 + 150, 300);
     targetLevelScore += 75;
 
-    activeEnemies[enemyCount++] = new MummyWarrior(plainsX + 150, 300);
-
-    activeEnemies[enemyCount++] = new BazookaSoldier(plainsX + 300, 300);
+    activeEnemies[enemyCount++] = new BazookaSoldier(biome1 + 300, 300);
     targetLevelScore += 100;
-    activeEnemies[enemyCount++] = new Paratrooper(plainsX + 300, 0);
+    activeEnemies[enemyCount++] = new Paratrooper(biome1 + 300, 0);
     targetLevelScore += 0;
 
-    activeEnemies[enemyCount++] = new Paratrooper(plainsX + 700, 0);
-    targetLevelScore += 0;
-	
-	activeEnemies[enemyCount++] = new GrenadeSoldier(plainsX + 450, 300);
+/*    enemyList[currentEnemyCount] = new Paratrooper(biome1 + 900, 300);
+
+    int number = enemyList[currentEnemyCount]->getCarriedNumber();
+    activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
+
+
+    for (int i = 0; i < activeEnemies[enemyCount - 1]->getEnemy()->getBatchSize(); i++)
+    {
+	   enemyList[currentEnemyCount] = new Paratrooper(biome1 + 900 + i * 120, 300, number);
+	   activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
+    }*/
+
+	activeEnemies[enemyCount++] = new GrenadeSoldier(biome1 + 450, 300);
+	targetLevelScore += 100;
+	activeEnemies[enemyCount++] = new MummyWarrior(biome1 + 450, 300);
+	activeEnemies[enemyCount++] = new Zombie(biome1 + 450, 300);
 	targetLevelScore += 100;
 
 
-    playerVehicle[vehicleCount++] = new MetalSlugVe(plainsX + 100, 120);
+    playerVehicle[vehicleCount++] = new MetalSlugVe(biome1 + 100, 120);
 
 
     //batch 2
-    activeEnemies[enemyCount++] = new RebelSoldier(plainsX + 500, 300);
+    activeEnemies[enemyCount++] = new RebelSoldier(biome1 + 500, 300);
     targetLevelScore += 50;
 
-    activeEnemies[enemyCount++] = new ShieldedSoldier(plainsX + 650, 300);
+    activeEnemies[enemyCount++] = new ShieldedSoldier(biome1 + 650, 300);
     targetLevelScore += 75;
 
-    activeEnemies[enemyCount++] = new BazookaSoldier(plainsX + 800, 300);
+    activeEnemies[enemyCount++] = new BazookaSoldier(biome1 + 800, 300);
     targetLevelScore += 100;
 
-	activeEnemies[enemyCount++] = new GrenadeSoldier(plainsX + 950, 300);
+	activeEnemies[enemyCount++] = new GrenadeSoldier(biome1 + 950, 300);
 	targetLevelScore += 100;
 
 
-    int aquaticX = plainsX + 1800;
+    int biome2 = biome1 + 1800;
 
     //batch1 
-    activeEnemies[enemyCount++] = new RebelSoldier(aquaticX, 300);
+    activeEnemies[enemyCount++] = new RebelSoldier(biome2, 300);
     targetLevelScore += 50;
 
-    activeEnemies[enemyCount++] = new ShieldedSoldier(aquaticX + 150, 300);
+    activeEnemies[enemyCount++] = new ShieldedSoldier(biome2 + 150, 300);
     targetLevelScore += 75;
 
-    activeEnemies[enemyCount++] = new BazookaSoldier(aquaticX + 300, 300);
+    activeEnemies[enemyCount++] = new BazookaSoldier(biome2 + 300, 300);
     targetLevelScore += 100;
 
-	activeEnemies[enemyCount++] = new GrenadeSoldier(aquaticX + 450, 300);
+	activeEnemies[enemyCount++] = new GrenadeSoldier(biome2 + 450, 300);
 	targetLevelScore += 100;
 
     //batch 2
-    activeEnemies[enemyCount++] = new RebelSoldier(aquaticX + 500, 300);
+    activeEnemies[enemyCount++] = new RebelSoldier(biome2 + 500, 300);
     targetLevelScore += 50;
 
-    activeEnemies[enemyCount++] = new ShieldedSoldier(aquaticX + 650, 300);
+    activeEnemies[enemyCount++] = new ShieldedSoldier(biome2 + 650, 300);
     targetLevelScore += 75;
 
-    activeEnemies[enemyCount++] = new BazookaSoldier(aquaticX + 800, 300);
+    activeEnemies[enemyCount++] = new BazookaSoldier(biome2 + 800, 300);
     targetLevelScore += 100;
 
-	activeEnemies[enemyCount++] = new GrenadeSoldier(aquaticX + 950, 300);
+	activeEnemies[enemyCount++] = new GrenadeSoldier(biome2 + 950, 300);
 	targetLevelScore += 100;
 
 
-    int aerialX = aquaticX + 1800;
+    int biome3 = biome2 + 1800;
 
-    activeEnemies[enemyCount++] = new RebelSoldier(aerialX, 300);
+    activeEnemies[enemyCount++] = new RebelSoldier(biome3, 300);
     targetLevelScore += 50;
 
-    activeEnemies[enemyCount++] = new ShieldedSoldier(aerialX + 150, 300);
+    activeEnemies[enemyCount++] = new ShieldedSoldier(biome3 + 150, 300);
     targetLevelScore += 75;
 
-    activeEnemies[enemyCount++] = new BazookaSoldier(aerialX + 300, 300);
+    activeEnemies[enemyCount++] = new BazookaSoldier(biome3 + 300, 300);
     targetLevelScore += 100;
 
-	activeEnemies[enemyCount++] = new GrenadeSoldier(aerialX + 450, 300);
+	activeEnemies[enemyCount++] = new GrenadeSoldier(biome3 + 450, 300);
 	targetLevelScore += 100;
 
-	activeEnemies[enemyCount++] = new flyingTara(aerialX + 100, 128);
-	activeEnemies[enemyCount++] = new flyingTara(aerialX + 1500, 128);
+	activeEnemies[enemyCount++] = new flyingTara(biome3 + 100, 128);
+	activeEnemies[enemyCount++] = new flyingTara(biome3 + 1500, 128);
 }
 void levelManager::loadLevel2()
 {
     currentLevel = 2;
-	int plainsX = 600;
-	int aquaticX = plainsX + 1800;
-	int aerialX = aquaticX + 1800;
+	int biome1 = 600;
+	int biome2 = biome1 + 1800;
+	int biome3 = biome2 + 1800;
 
     //batch 1
     if (!levelStarted)
@@ -300,13 +310,14 @@ void levelManager::loadLevel2()
 
 	   int startX = 600;
 
-	   for (int i = 0; i < rebelBatchSize; i++)
-	   {
-		  enemyList[currentEnemyCount] =  new RebelSoldier(startX + i * 120, 300);
+		  for (int i = 0; i < rebelBatchSize; i++)
+		  {
+			 enemyList[currentEnemyCount] = new RebelSoldier(startX + i * 120, 300);
 
-		  activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
+			 activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
-	   }
+		  }
+	   
 
 	   for (int i = 0; i < shieldedBatchSize; i++)
 	   {
@@ -344,13 +355,18 @@ void levelManager::loadLevel2()
 
 		  activeEnemies[enemyCount++] =  enemyList[currentEnemyCount++];
 	   }
+	   
+	   //lone paratrooper to learn batchsize
+	   enemyList[currentEnemyCount] = new Paratrooper(startX + 900 , 300);
 
-	   for (int i = 0; i < bazookaBatchSize; i++)
+	   int number = enemyList[currentEnemyCount]->getCarriedNumber();
+	   activeEnemies[enemyCount++] =enemyList[currentEnemyCount++];
+
+	 
+	   for (int i = 0; i < activeEnemies[enemyCount-1]->getEnemy()->getBatchSize(); i++)
 	   {
-		  enemyList[currentEnemyCount] = new BazookaSoldier(startX + 900 + i * 120, 300);
-
-		  activeEnemies[enemyCount++] =
-			 enemyList[currentEnemyCount++];
+		  enemyList[currentEnemyCount] = new Paratrooper(startX + 900 + i * 120, 300,number);
+		  activeEnemies[enemyCount++] =enemyList[currentEnemyCount++];
 	   }
 
 	   for (int i = 0; i < grenadeBatchSize; i++)
@@ -389,13 +405,13 @@ void levelManager::loadLevel2()
 		   activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 	   }
 
-	   enemyList[currentEnemyCount] = new flyingTara(plainsX + 100, 128);
+	   enemyList[currentEnemyCount] = new flyingTara(biome1 + 100, 128);
 	   activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
-	   enemyList[currentEnemyCount] = new flyingTara(plainsX + 400, 128);
+	   enemyList[currentEnemyCount] = new flyingTara(biome1 + 400, 128);
 	   activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
-	   enemyList[currentEnemyCount] = new bradley(plainsX + 600, 100);
+	   enemyList[currentEnemyCount] = new bradley(biome1 + 600, 100);
 	   activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
     }
 
@@ -529,13 +545,13 @@ void levelManager::loadLevel2()
 		  delayActivated = false;
 		  batch2spawned = true;
 
-		  enemyList[currentEnemyCount] = new flyingTara(aquaticX + 100, 128);
+		  enemyList[currentEnemyCount] = new flyingTara(biome2 + 100, 128);
 		  activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
-		  enemyList[currentEnemyCount] = new flyingTara(aquaticX + 400, 128);
+		  enemyList[currentEnemyCount] = new flyingTara(biome2 + 400, 128);
 		  activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
-		  enemyList[currentEnemyCount] = new bradley(aquaticX + 600, 100);
+		  enemyList[currentEnemyCount] = new bradley(biome2 + 600, 100);
 		  activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
 	   }
@@ -645,10 +661,10 @@ void levelManager::loadLevel2()
 		  }
 		  delayActivated = false;
 		  batch3spawned = true;
-		  enemyList[currentEnemyCount] = new flyingTara(aerialX + 100, 128);
+		  enemyList[currentEnemyCount] = new flyingTara(biome3 + 100, 128);
 		  activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 
-		  enemyList[currentEnemyCount] = new flyingTara(aerialX + 400, 128);
+		  enemyList[currentEnemyCount] = new flyingTara(biome3 + 400, 128);
 		  activeEnemies[enemyCount++] = enemyList[currentEnemyCount++];
 	   }
     }

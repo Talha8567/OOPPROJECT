@@ -14,5 +14,6 @@
     <ClInclude Include="levelManager.h" />
     <ClInclude Include="collectibles.h" />
     <ClInclude Include="Vehicles.h" />
+    <ClInclude Include="fusionCompanion.h" />
   </ItemGroup>
 </Project>

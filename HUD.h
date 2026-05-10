@@ -22,6 +22,10 @@ private:
 	Sprite devModeSp;
 	Texture devModeTex;
 
+	Text gc;//grenade count
+	Text gcl;//grenade count label
+	Sprite gcS;//grenade count sprite
+
 	Sprite activeGun;
 	Texture texPistol, texRPG, texHMG;
 public:
@@ -32,34 +36,34 @@ public:
 		hpLabel.setFont(font);
 		hpLabel.setString("HP:");
 		hpLabel.setPosition(8, 8);
-		hpLabel.setCharacterSize(60);
+		hpLabel.setCharacterSize(40);
 		hpText.setFont(font);
-		hpText.setCharacterSize(60);
-		hpText.setPosition(150, 8);
+		hpText.setCharacterSize(40);
+		hpText.setPosition(120, 8);
 
 		ammoLabel.setFont(font);
 		ammoLabel.setString("Ammo:");
 		ammoLabel.setPosition(8, 65);
-		ammoLabel.setCharacterSize(60);
+		ammoLabel.setCharacterSize(40);
 		ammoText.setFont(font);
-		ammoText.setCharacterSize(60);
-		ammoText.setPosition(320, 60);
+		ammoText.setCharacterSize(40);
+		ammoText.setPosition(220, 65);
 
 		scoreLabel.setFont(font);
 		scoreLabel.setString("Score:");
 		scoreLabel.setPosition(8, 125);
-		scoreLabel.setCharacterSize(60);
+		scoreLabel.setCharacterSize(40);
 		scoreText.setFont(font);
-		scoreText.setCharacterSize(60);
-		scoreText.setPosition(320, 125);
+		scoreText.setCharacterSize(40);
+		scoreText.setPosition(220, 125);
 
 		////////////////////////////////////////////////////////////
 		currentPlayerLabel.setFont(font);
 		currentPlayerLabel.setString("current player:");
 		currentPlayerLabel.setPosition(8, 180);
-		currentPlayerLabel.setCharacterSize(60);
+		currentPlayerLabel.setCharacterSize(40);
 		currentPlayerText.setFont(font);
-		currentPlayerText.setCharacterSize(60);
+		currentPlayerText.setCharacterSize(40);
 		currentPlayerText.setFillColor(Color::White);
 		currentPlayerText.setPosition(8, 180);
 
@@ -82,11 +86,20 @@ public:
 		texPistol.loadFromFile("Sprites\\gunSprites\\pistol.png");
 		texHMG.loadFromFile("Sprites\\gunSprites\\hmg.png");
 		texRPG.loadFromFile("Sprites\\gunSprites\\rpg.png");
+
+		gcl.setString("Grenades:");
+		gcl.setCharacterSize(40);
+		gcl.setPosition(8, 230);
+		gc.setFont(font);
+		gc.setCharacterSize(40);
+		gcl.setFont(font);
+		gc.setPosition(350, 230);
+		gcl.setFillColor(Color::White);
 	}
 
 	void draw(RenderWindow& window);
 	void updateColors(float hp, int ammo);
-	void update(int hp, int ammo, int currentPlayer, Player* players[4], char* type);
+	void update(int hp, int ammo, int currentPlayer, Player* players[4], char* type, int gCount);
 	void drawPaused(RenderWindow& window);
 	void drawLevel1(RenderWindow& window);
 	void drawLevel2(RenderWindow& window);
@@ -123,7 +136,7 @@ void HUD::drawPaused(RenderWindow& window)
 {
 	window.draw(gamePaused);
 }
-void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* type)
+void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* type, int gCount)
 {
 	scoreText.setString(to_string(score));
 	hpText.setString(to_string(hp));
@@ -135,7 +148,10 @@ void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* 
 		hpText.setFillColor(Color::Red);
 
 	if (ammo >= 1000)
+	{
 		ammoText.setString("INF");
+		ammoText.setFillColor(Color::White);
+	}
 	else
 	{
 		if (ammo > 0)
@@ -197,6 +213,20 @@ void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* 
 	}
 	activeGun.setPosition(8, 800);
 	activeGun.setScale(0.3f, 0.3f);
+
+	gc.setString(to_string(gCount));
+
+	if (gCount <= 0)
+	{
+		gc.setFillColor(Color::Red);
+	}
+	else
+	{
+		gc.setFillColor(Color::White);
+	}
+
+	gcl.setFillColor(Color::White);
+	
 }
 void HUD::draw(RenderWindow& window)
 {
@@ -208,4 +238,6 @@ void HUD::draw(RenderWindow& window)
 	window.draw(scoreText);
 	window.draw(currentPlayerText);
 	window.draw(activeGun);
+	window.draw(gcl);
+	window.draw(gc);
 }

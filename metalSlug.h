@@ -12,6 +12,7 @@
 #include "HUD.h"
 #include "levelManager.h"
 #include "collectibles.h"
+#include "fusionCompanion.h"
 using namespace std;
 using namespace sf;
 
@@ -81,7 +82,8 @@ private:
 
     Clock enteringVehicleClock;
 
-
+    fusionCompanion* fc;
+    bool fcSpawnable = true;
 public:
     void run();
     metalSlug();
@@ -237,8 +239,7 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     for (int i = 0; i < explosionCount; i++)
         explosions[i] = nullptr;
 
-
-
+    fc = new fusionCompanion(0, 0);
 
     offset = 0;
     createLevel(currentLevel);
@@ -293,7 +294,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
             if (collided)
             {
                 if (!blocks)
-                    e->takeDamage(b->getDamage());
+                    e->takeDamage(b->getDamage(),1);
 
                 if (!e->isAlive())
                 {
@@ -332,7 +333,7 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
 
         if (overlap)
         {
-            e->takeDamage(explosions[i]->getDamage());
+            e->takeDamage(explosions[i]->getDamage(),0);
             if (e->isAlive() == false)
             {
                 lvlManager.addScore(e);
@@ -464,8 +465,12 @@ void metalSlug::checkCollisions()
     {
         if (lvlManager.getEnemies()[i] == nullptr) continue;
         if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
-
         bulletCollisionWithEnemy(p, lvlManager.getEnemies()[i]);
+        
+        if (fc->getActive() == true)
+        {
+            bulletCollisionWithEnemy(fc, lvlManager.getEnemies()[i]);
+        }
 
         fireArms* enemy_gun = lvlManager.getEnemies()[i]->getWeapon();
 
@@ -487,6 +492,8 @@ void metalSlug::checkCollisions()
             collisionWithTiles(g);
             bulletCollisionWithPlayer(p, g);
         }
+
+
         //collision against players - for knife and for mummy/zombie
         enemies* e = lvlManager.getEnemies()[i];
         float enemy_x = e->getX();
@@ -498,10 +505,13 @@ void metalSlug::checkCollisions()
         float player_width = p->getWidth();
         float player_height = p->getHeight();
         bool collided = false;
+
         if ((player_x < enemy_x + enemy_width) && (player_x + player_width > enemy_x) && (player_y + player_height > enemy_y) && (player_y < enemy_y + enemy_height))
             collided = true;
+        if(collided)
         {
             p->setStatus(e->getStatusEffect());
+
             if (p->getKnifing())
             {
                 e->takeDamage(2);
@@ -706,7 +716,25 @@ void metalSlug::updateWorld()
         }
     }
 
-    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
+    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType, p->getRemainingGrenades());
+
+    if (fc->getActive() == true)
+    {
+        if (fc->hasExpired())
+        {
+            fc->setActive(false);
+        }
+        else
+        {
+            fc->gravity(lvl, cell_size, height, width);
+            fc->update(players[currentPlayer]->getX(), players[currentPlayer]->getY(), offset);
+            fc->updateBulltes();
+            int enemyCount = lvlManager.getEnemyCount();
+            enemies** enemy = lvlManager.getEnemies();
+
+            fc->shoot(enemyCount, enemy, offset);
+        }
+    }
 }
 
 void metalSlug::checkForEnteringVehicle()
@@ -801,6 +829,12 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int
         if (collectibles[i] == nullptr) continue;
         collectibles[i]->draw(window, offset);
     }
+
+    if(fc->getActive()==true)
+    {
+        fc->draw(window, offset);
+        fc->drawBullets(window, offset);
+    }
 }
 
 void metalSlug::run()
@@ -815,7 +849,8 @@ void metalSlug::run()
     {
         survivalMenu(window, currentPlayer);
     }
-
+    Clock knifingtimer;
+    knifingtimer.restart();
 
 
 
@@ -825,6 +860,7 @@ void metalSlug::run()
     while (window.isOpen())
     {
         bool shoot = 0;
+        players[currentPlayer]->setKnifing(0);
 
         while (window.pollEvent(ev))
         {
@@ -930,20 +966,53 @@ void metalSlug::run()
             if (Keyboard::isKeyPressed(Keyboard::D))
             {
                 players[currentPlayer]->moveRight(width, cell_size, lvl, height);
+                //fc copies movement
+                if (fc->getActive())
+                {
+                    fc->moveRight(width, cell_size, lvl, height);
+                    fc->setDirection(1);
+                }
             }
             if (Keyboard::isKeyPressed(Keyboard::A))
             {
                 players[currentPlayer]->moveLeft(width, cell_size, lvl, height);
+                //fc copies movement
+                if (fc->getActive())
+                {
+                    fc->moveLeft(width, cell_size, lvl, height);
+                    fc->setDirection(2);
+                }
             }
             if (Keyboard::isKeyPressed(Keyboard::Space))
             {
                 players[currentPlayer]->jump();
+                //fc copies movement
+                if (fc->getActive())
+                {
+                    fc->jump();
+                }
             }
             if (Mouse::isButtonPressed(Mouse::Left))
             {
+                if (players[currentPlayer]->getStatus() == 'M')
+                    shoot = false;
+                else
                 shoot = true;
-            }
 
+            }
+            if (Keyboard::isKeyPressed(Keyboard::K))
+            {
+                if (!players[currentPlayer]->isVehicle() && knifingtimer.getElapsedTime().asSeconds() > 0.5f)
+                {
+                    players[currentPlayer]->setKnifing(1);
+                    knifingtimer.restart();
+                }
+                else
+                {
+                    players[currentPlayer]->setKnifing(0);
+                }
+
+            }
             if (Keyboard::isKeyPressed(Keyboard::C))
             {
 
@@ -952,6 +1021,26 @@ void metalSlug::run()
                 {
                     players[currentPlayer]->switchGun();
                     switchGunClock.restart();
+                }
+            }
+
+            if (Keyboard::isKeyPressed(Keyboard::Tab))
+            {
+                if (fc->getActive() == false && fcSpawnable)
+                {
+                    fc->setActive(true);
+                    fc->resetTimer();
+
+                    if (players[currentPlayer]->getDirection() == 1)
+                    {
+                        fc->setX(players[currentPlayer]->getX() - 100);
+                    }
+                    else if (players[currentPlayer]->getDirection() == 2)
+                    {
+                        fc->setX(players[currentPlayer]->getX() + 100);
+                    }
+                    fc->setY(players[currentPlayer]->getY());
+                    fcSpawnable = false;
                 }
             }
             if (Keyboard::isKeyPressed(Keyboard::F))
@@ -988,11 +1077,46 @@ void metalSlug::run()
                             //suply crate
                             if (collectibles[i]->isInRange(players[currentPlayer]->getX(), players[currentPlayer]->getY()))
                             {
-                                players[currentPlayer]->getWeapon()->ammoCount += 10;
-
+                                Player* p = players[currentPlayer];
                                 supplyCrate* crate = (supplyCrate*)collectibles[i];
+                                char* newWeapon = crate->getWeaponType();
+                                int newAmmo = crate->getAmmo();
                                 int count = crate->getGrenadeCount();
 
+                                int existinIdx = -1;
+                                for (int j = 0; j < p->getGunCount(); j++)//to see if the new picked up gun is already in the inventory of the player, if yes the add ammo to it otherwise add the gun to inventory
+                                {
+                                    if (strCmp(p->guns[j]->weaponType, newWeapon))
+                                    {
+                                        existinIdx = j;
+                                        break;
+                                    }
+                                }
+
+                                if (existinIdx != -1)
+                                {
+                                    p->guns[existinIdx]->ammoCount += newAmmo;
+                                    p->weapon = p->guns[existinIdx];
+                                }
+                                else if (existinIdx == -1 && p->getGunCount()<5)
+                                {   
+                                    int slot = p->getGunCount();
+                                    if (strCmp(newWeapon, "HMG"))
+                                    {
+                                        p->guns[slot] = new HMG(false);
+                                    }
+                                    else if (strCmp(newWeapon, "RocketLauncher"))
+                                    {
+                                        p->guns[slot] = new RocketLauncher(false);
+                                    }
+
+                                    if (p->guns[slot] != nullptr)
+                                    {
+                                        p->guns[slot]->ammoCount = newAmmo;
+                                        p->setGunCount(slot + 1);
+                                        p->weapon = p->guns[slot];
+                                    }
+                                }
                                 players[currentPlayer]->addGrenades(count);
                                 collectibles[i]->setActive(false);
 
@@ -1047,16 +1171,25 @@ void metalSlug::run()
                     level2Loaded = true;
                     currentLevel = 2;
 
+                    for (int i = 0; i < 4; i++)
+                    {
+                        players[i]->setX(64);
+                        players[i]->setY(120);
+                        players[i]->setAlive();
+                    }
+
                     int groundY = 100;
                     collectibles[collectibleCount++] = new POW(1700, groundY);
                     collectibles[collectibleCount++] = new POW(2950, groundY);
                     collectibles[collectibleCount++] = new POW(4000, groundY);
                     powSpawned = true;
+                    fcSpawnable = true;
                 }
                 else if (currentLevel == 2)
                 {
                     level3Loaded = true;
                     currentLevel = 3;
+                    fcSpawnable = true;
                 }
             }
             if (currentLevel == 2)
@@ -1070,7 +1203,8 @@ void metalSlug::run()
 
             if (Keyboard::isKeyPressed(Keyboard::G))
             {
-                if ((grenadeThrow.getElapsedTime().asSeconds() > 2 || firstThrow == true)&& !players[currentPlayer]->isVehicle())
+                if ((grenadeThrow.getElapsedTime().asSeconds() > 2 || firstThrow == true)&& !players[currentPlayer]->isVehicle()
+                    && !(players[currentPlayer]->getStatus() == 'M'))
                 {
                     grenadeThrow.restart();
                     players[currentPlayer]->throwGrenade();

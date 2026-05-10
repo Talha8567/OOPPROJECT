@@ -35,7 +35,6 @@ protected:
     bool moving;
     float degrees;
     int activeWeapon = 0;
-    fireArms* weapon;
     Pistol* pistol;
     Grenade** grenades;
     int grenadeCount = 0;
@@ -43,35 +42,47 @@ protected:
     bool inVehicle = false;
     // Merged Dev Mode logic
     bool devMode = false;
-
+    Clock mummyTimer;
+    Clock zombieTimer;
     int ammoCount = 5; //SET THIS LATER FOR DIFFERENT CHARACTERS
 
     Clock spawnProtectionClock;
     bool spawnProtected = false;
 
     int lives = 2;
+    int gunCount = 0;
     
     char status='N';
     bool knifing;
     float zSpeed;
     float nSpeed;
 public:
-
+    fireArms* weapon;
     fireArms* guns[5];//0 for pistol, 1 for hmg, 2 for rocket
 
     int currentGun;
     virtual void setStatus(char x)
     {
         status = x;
+        if (status == 'Z')
+        {
+            speed = zSpeed;
+            zombieTimer.restart();
+        }
+        if (status == 'M')
+        {
+            mummyTimer.restart();
+        }
     }
     virtual char getStatus()
     {
         return status;
-        if (status == 'Z')
-        {
-            speed = zSpeed;
-        }
 
+
+    }
+    void setKnifing(bool x)
+    {
+        knifing = x;
     }
     virtual bool getKnifing()
     {
@@ -144,7 +155,10 @@ public:
     {
         return pistol;
     }
-
+    int getDirection() 
+    { 
+        return direction; 
+    }
     void activateSpawnProtection()
     {
         spawnProtectionClock.restart();
@@ -173,16 +187,17 @@ public:
 
         lives = 2;
         guns[0] = new Pistol();
-        guns[1] = new HMG(false);
-        guns[2] = new RocketLauncher(false);
+        guns[1] = nullptr;
+        guns[2] = nullptr;
         guns[3] = nullptr;
         guns[4] = nullptr;
         currentGun = 0;
+        gunCount = 1;
         weapon = guns[currentGun];
         pistol = nullptr;
         
         grenades = nullptr;
-        grenadeCount = 30;
+        grenadeCount = 10; //base value
         grenades = new Grenade * [grenadeCount];
         for (int i = 0; i < grenadeCount; i++)
         {
@@ -191,11 +206,14 @@ public:
 
         zSpeed = speed / 2;
         nSpeed = speed;
+        status = 'N';
     }
     void setX(float xx)
     {
         x = xx;
     }
+    int getGunCount() { return gunCount; }
+    void setGunCount(int c) { gunCount = c; }
     void setY(float yy)
     {
         y = yy;
@@ -268,19 +286,29 @@ public:
     {
         return lives;
     }
+
+    int getRemainingGrenades();
 };
 
-
-void Player::switchGun()
+int Player::getRemainingGrenades()
 {
-    currentGun++;
-    if (currentGun > 2)
-        currentGun = 0;
-    if (weapon == nullptr)
+    int count = 0;
+
+    for (int i = 0; i < grenadeCount; i++)
     {
-        currentGun = 0;
+        if (grenades[i] == nullptr) continue;
+        if (grenades[i]->getThrown() == false && grenades[i]->getActive() == true)//count greandes that have bnot bene thrown and are active
+            count++;
     }
+    return count;
+}
+void Player::switchGun()
+{   
+    if (gunCount <= 1) return;
+
+    currentGun = (currentGun + 1) % gunCount;
     weapon = guns[currentGun];
+
 }
 void Player::addGrenades(int count)
 {
@@ -451,7 +479,19 @@ void Player::update(float MouseX, float MouseY, int offset)
 
     if (status == 'Z')
         speed = zSpeed;
+    
+    if (status == 'Z' && zombieTimer.getElapsedTime().asSeconds() > 10)
+    {
+        status == 'N';
+    }
+    if (status == 'M' && mummyTimer.getElapsedTime().asSeconds() > 10)
+    {
+        status = 'N';
+    }
 
+    if (status == 'N')
+        speed = nSpeed;
+  
 
 
 }
@@ -662,7 +702,6 @@ public:
     int marco_widthLegsRight[4] = { 50, 58, 34, 45 };
     int marco_frameXLegsLeft[4] = { 177, 117, 71, 12 };
     int marco_widthLegsLeft[4] = { 59, 58, 34, 45 };
-
     int marco_frameHeightLegs = 50;
     Texture marco_movingRightLegs;
     Texture marco_movingLeftLegs;
@@ -680,7 +719,7 @@ public:
         marco_movingRightLegs.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiLegsRight.png");
         marco_movingRightTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopRight.png");// hieght = 22, width = 37
         marco_movingLeftTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopLeft.png");
-
+        grenadeCount -= 2;
 
     }
 
@@ -866,6 +905,14 @@ public:
         defaultLower.height = 27;
 
 
+        for (int i = 0; i < grenadeCount; i++)
+            delete grenades[i];
+        delete[] grenades;
+
+        grenadeCount *= 2;
+        grenades = new Grenade * [grenadeCount];
+        for (int i = 0; i < grenadeCount; i++)
+            grenades[i] = new Grenade(x, y, direction, 1);
 
         lowerFrameCount = 14;
         upperFrameCount = 1;
@@ -991,7 +1038,7 @@ public:
         defaultLower.width = 23;//only for first frame
         defaultLower.height = 28;//common for all frames
 
-
+        grenadeCount -= 2;
 
         lowerFrameCount = 12;
         upperFrameCount = 1;
