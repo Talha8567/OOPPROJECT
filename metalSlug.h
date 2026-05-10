@@ -688,7 +688,7 @@ void metalSlug::updateWorld()
         }
     }
 
-    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
+    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType, p->getRemainingGrenades());
 
     if (fc->getActive() == true)
     {

@@ -166,7 +166,7 @@ public:
         pistol = nullptr;
         
         grenades = nullptr;
-        grenadeCount = 30;
+        grenadeCount = 10; //base value
         grenades = new Grenade * [grenadeCount];
         for (int i = 0; i < grenadeCount; i++)
         {
@@ -253,9 +253,22 @@ public:
     {
         return lives;
     }
+
+    int getRemainingGrenades();
 };
 
+int Player::getRemainingGrenades()
+{
+    int count = 0;
 
+    for (int i = 0; i < grenadeCount; i++)
+    {
+        if (grenades[i] == nullptr) continue;
+        if (grenades[i]->getThrown() == false && grenades[i]->getActive() == true)//count greandes that have bnot bene thrown and are active
+            count++;
+    }
+    return count;
+}
 void Player::switchGun()
 {   
     if (gunCount <= 1) return;
@@ -638,7 +651,6 @@ public:
     int marco_widthLegsRight[4] = { 50, 58, 34, 45 };
     int marco_frameXLegsLeft[4] = { 177, 117, 71, 12 };
     int marco_widthLegsLeft[4] = { 59, 58, 34, 45 };
-
     int marco_frameHeightLegs = 50;
     Texture marco_movingRightLegs;
     Texture marco_movingLeftLegs;
@@ -656,7 +668,7 @@ public:
         marco_movingRightLegs.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiLegsRight.png");
         marco_movingRightTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopRight.png");// hieght = 22, width = 37
         marco_movingLeftTop.loadFromFile("Sprites\\marcoRossiSprites\\marcoRossiTopLeft.png");
-
+        grenadeCount -= 2;
 
     }
 
@@ -842,6 +854,14 @@ public:
         defaultLower.height = 27;
 
 
+        for (int i = 0; i < grenadeCount; i++)
+            delete grenades[i];
+        delete[] grenades;
+
+        grenadeCount *= 2;
+        grenades = new Grenade * [grenadeCount];
+        for (int i = 0; i < grenadeCount; i++)
+            grenades[i] = new Grenade(x, y, direction, 1);
 
         lowerFrameCount = 14;
         upperFrameCount = 1;
@@ -967,7 +987,7 @@ public:
         defaultLower.width = 23;//only for first frame
         defaultLower.height = 28;//common for all frames
 
-
+        grenadeCount -= 2;
 
         lowerFrameCount = 12;
         upperFrameCount = 1;
