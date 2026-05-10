@@ -57,6 +57,29 @@ public:
 
     int currentGun;
 
+    virtual ~Player()
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            if (guns[i] == nullptr)
+                continue;
+            delete guns[i];
+        }
+
+        if (grenades == nullptr)
+            return;
+        for (int i = 0; i < grenadeCount; i++)
+        {
+            if (grenades[i] == nullptr)
+                continue;
+            delete grenades[i];
+
+        }
+        delete[] grenades;
+        if (pistol != nullptr)
+            delete pistol;
+    }
+
     virtual bool isVehicle()
     {
         return 0;
@@ -136,7 +159,7 @@ public:
         guns[4] = nullptr;
         currentGun = 0;
         weapon = guns[currentGun];
-
+        pistol = nullptr;
         
         grenades = nullptr;
         grenadeCount = 30;
@@ -417,7 +440,7 @@ void Player::moveRight(int width, int cell_size, char** lvl, int height)// width
     int rightLimit = width * cell_size - Pwidth * 1.5f;
 
     int right_col = ((int)(x + Pwidth) / cell_size);
-    int player_row = (int)(y + Pheight / 2) / cell_size;
+    int player_row = (int)(y + Pheight/2) / cell_size;
 
     if (player_row < 0) player_row = 0;
     if (player_row >= height)player_row = height - 1;
@@ -428,7 +451,7 @@ void Player::moveRight(int width, int cell_size, char** lvl, int height)// width
     else canMoveRight = false;
 
     bool wall;
-    char top_right = lvl[int(y) / 64][int(x + velocityX+Pwidth) / 64];
+    char top_right = lvl[player_row][int(x + velocityX+Pwidth) / 64];
 
     if (top_right != 'a')
         wall = true;
@@ -446,21 +469,20 @@ void Player::moveRight(int width, int cell_size, char** lvl, int height)// width
     {
         if (wall)
         {
-            char above = lvl[int(y-20) / 64][int(x+velocityX) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+            char above = lvl[player_row-1][int(x+velocityX+pWidth) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
             if (above == 'a' && onGround)
             {
-                cout << "\ntries to jump\n";
-                velocityY = -16; //to jump off the block
+                velocityY = -10; //to jump off the block
             }
             else
             {
                 velocityX = 0;
+                moving = false;
             }
         }
 
 
-        velocityX = 0;
-        moving = false;
+
     }
 
     direction = 1;
@@ -473,7 +495,7 @@ void Player::moveLeft(int width, int cell_size, char** lvl, int height)// width 
     int Pwidth = getWidth();
     int Pheight = getHeight();
 
-    int right_col = (int)x / cell_size;
+    int right_col = (int)(x-1) / cell_size;
     right_col--;
 
     int player_row = (int)(y + Pheight / 2) / cell_size;
@@ -486,7 +508,7 @@ void Player::moveLeft(int width, int cell_size, char** lvl, int height)// width 
         canMoveLeft = true;
     else canMoveLeft = false;
     bool wall;
-    char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+    char top_left = lvl[player_row][int(x + velocityX) / 64];
 
     if (top_left != 'a')
         wall = true;
@@ -502,18 +524,18 @@ void Player::moveLeft(int width, int cell_size, char** lvl, int height)// width 
     {
         if (wall)
         {
-            char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+            char above = lvl[player_row-1][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
             if (above == 'a' && onGround)
             {
-                velocityY = -32; //to jump off the block
+                velocityY = -10; //to jump off the block
             }
             else
             {
                 velocityX = 0;
+                moving = false;
             }
         }
-        velocityX = 0;
-        moving = false;
+
     }
 
     direction = 2;

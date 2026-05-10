@@ -99,6 +99,7 @@ public:
     int getSlot();
     void checkForEnteringVehicle();
     void cheeckForVehicleDeath();
+    virtual ~metalSlug();
 
 };
 
@@ -552,6 +553,9 @@ void metalSlug::cheeckForVehicleDeath()
     if (players[currentPlayer]->isAlive())
         return;
 
+
+
+
     players[currentPlayer] = players[currentPlayer]->returnPassenger();
 
 
@@ -691,6 +695,16 @@ void metalSlug::checkForEnteringVehicle()
         if (p == nullptr || !p->isAlive())
             continue;
         
+        float distX = p->getX() - players[currentPlayer]->getX();
+
+        float distY = p->getY() -players[currentPlayer]->getY();
+
+        float dist = sqrt(distX * distX + distY * distY);
+
+
+        if (dist > 200)
+            continue;
+
         Player* temp = p;
         p->enterVehicle(players[currentPlayer]);
         players[currentPlayer] = temp;
@@ -1173,4 +1187,37 @@ bool metalSlug::upCollide(float x, float y, float dx, float dy, float width, flo
 
     }
     return 0;
+}
+
+metalSlug::~metalSlug() {
+    for (int i = 0; i < height; i++)
+    {
+
+        delete[] lvl[i];
+        
+    }
+    delete[] lvl;
+
+    for (int i = 0; i < 4; i++)
+    {
+        if(!players[i]->isVehicle())
+        delete players[i];
+    }
+
+    for (int i = 0; i < explosionCount; i++)
+    {
+        if (explosions[i] == nullptr)
+            continue;
+        delete explosions[i];
+    }
+    delete[] explosions;
+
+    for (int i = 0; i < collectibleCount; i++)
+    {
+        if (collectibles[i] == nullptr)
+            continue;
+
+        delete collectibles[i];
+    }
+
 }

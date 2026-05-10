@@ -19,6 +19,10 @@ public:
     Vehicles()
     {
     }
+    virtual ~Vehicles()
+    {
+
+    }
 
 /*   virtual void move(float playerX, float playerY, char** lvl) = 0;
     virtual void attack(float playerX, float playerY) = 0;
@@ -40,6 +44,10 @@ protected:
     int shootDist=64;//must be on top
 
 public:
+    virtual ~enemyVehicles()
+    {
+
+    }
     enemyVehicles(const char* type,float xx,float yy) :Vehicles(type), enemies(xx,yy)
     {
 	   
@@ -52,6 +60,10 @@ protected:
     Player* Passenger=nullptr;
 
 public:
+    virtual ~playerVehicles()
+    {
+
+    }
     bool isVehicle()override
     {
 	   return true;
@@ -107,6 +119,16 @@ protected:
     Clock grenadeTimer;
 
 public:
+    virtual ~flyingTara()
+    {
+	   for(int i=0;i<grenadeCount;i++)
+	   { 
+		  if (grenades[i] == nullptr)
+			 continue;
+
+		  delete grenades[i];
+	   }
+    }
     flyingTara(float xx,float yy) :enemyVehicles("FlyingTara",xx,yy),grenadeCount(5)
     {
 	   
@@ -344,9 +366,9 @@ public:
 	   }
 
     }
-    //void gravity(char** lvl, int cell_size)override {
-	   ////no gravity it flyyyy
-    //}
+    virtual void gravity(char** lvl, int cell_size, int lvlHeight, int lvlWidth)override {
+	   //no fall
+    }
     void draw(RenderWindow& window, int offset) override
     {
 	   VeSprite.setPosition(x - offset, y);
@@ -401,6 +423,10 @@ protected:
     int frameSpeed = 0;
     int framesPerLoop = 20;
 public:
+    virtual ~bradley()
+    {
+	   delete Missiles;
+    }
     bradley(float xx,float yy) :enemyVehicles("Bradley", xx, yy)
     {
 	   Missiles = new RocketLauncher(1);
@@ -801,6 +827,9 @@ protected:
     int framesPerLoop = 9;
 
 public:
+    virtual ~MetalSlugVe()
+    {
+    }
      float updateAim(float mouseX, float mouseY, int offset)override
     {
 	    float run = (x - offset + pWidth / 2) - mouseX;

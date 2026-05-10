@@ -158,6 +158,10 @@ public:
 	{
 	    return 0;
 	}
+	virtual ~enemies()
+	{
+
+	}
 }; 
 
 int enemies::getBatchSize()
@@ -198,6 +202,12 @@ private:
 	int frameSpeed = 0;
 	int framesPerLoop = 8;
 public:
+    virtual ~RebelSoldier()
+    {
+	   if (pistol == nullptr)
+		  return;
+	   delete pistol;
+    }
 	RebelSoldier(float xx = 0, float yy = 0) :
 		infantry(xx, yy, 2, rand() % 3 + 2, 5, 10, 0, false, false, false, 0,"RebelSoldier")
 	{
@@ -527,6 +537,12 @@ private:
     Pistol* pistol;
 
 public:
+    ~ShieldedSoldier()
+    {
+	   if (pistol == nullptr)
+		  return;
+	   delete pistol;
+    }
 	ShieldedSoldier(float xx = 0, float yy = 0)
 		: infantry(xx, yy, 5, rand() % 2 + 1, 5, 10, 0, true, false, false, 0,"ShieldedSoldier")
 	{
@@ -873,6 +889,12 @@ private:
     int framesPerLoop = 8;
     int frameCount = 11;
 public:
+    virtual ~BazookaSoldier()
+    {
+	   if (Bazooka == nullptr)
+		  return;
+	   delete Bazooka;
+    }
     BazookaSoldier(float xx = 0, float yy = 0)
 	   : infantry(xx, yy, 2, rand() % 2 + 1, 2, 0, 5, false, true, false, 0, "BazookaSoldier")
     {
@@ -1236,6 +1258,17 @@ protected:
     int framesPerLoop = 8;
 
 public:
+    virtual ~GrenadeSoldier()
+    {
+	   if (grenades == nullptr)
+		  return;
+	   for (int i = 0; i < grenadeCount; i++)
+	   {
+		  if (grenades[i] == nullptr)
+			 continue;
+		  delete grenades[i];
+	   }
+    }
     int getGrenadeCount()override
     {
 	   return grenadeCount;
@@ -1607,6 +1640,7 @@ private:
 
 	//infantry has batch size, just use that when spawning
 public:
+    
 	Paratrooper(float xx, float yy) :enemies(xx,yy,0,0,0,0,0), descentSpeed(2.5f), hasLanded(false), carriedEnemy(nullptr)
 	{
 		int carried = rand() % 4;

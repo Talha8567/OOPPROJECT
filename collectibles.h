@@ -11,6 +11,10 @@ protected:
 	Texture texL;
 	char type[50];
 public:
+    virtual ~collectible()
+    {
+
+    }
 	collectible(float xx, float yy) : x(xx), y(yy), active(true) {}
 	virtual bool isInRange(float, float) = 0;
 	virtual void update(float, float) {}
@@ -51,6 +55,10 @@ private:
 	float velocityY = 0;
 	bool onGround = false;
 public:
+    virtual ~POW()
+    {
+
+    }
 	POW(float xx, float yy) : collectible(xx, yy), free(false)
 	{
 		texR.loadFromFile("Sprites\\collectibles\\powRight.png");
@@ -176,6 +184,10 @@ private:
 	float velocityY = 0;
 	bool onGround = false;
 public:
+    virtual ~supplyCrate()
+    {
+
+    }
 	supplyCrate(float xx, float yy) : collectible(xx, yy) 
 	{
 		texR.loadFromFile("Sprites\\collectibles\\supplyCrate.png");

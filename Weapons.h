@@ -120,6 +120,17 @@ public:
     {
         devMode = val;
     }
+    virtual ~fireArms()
+    {
+        for (int i = 0; i < maxAmmo; i++)
+        {
+            if (bullets[i] == nullptr)
+                continue;
+            delete[] bullets[i];
+            bullets[i] = nullptr;
+        }
+        delete[] bullets;
+    }
 };
 
 
@@ -154,7 +165,10 @@ public:
     {
         return pistolAmmo;
     }
+    virtual ~Pistol()
+    {
 
+    }
 };
 
 class RocketLauncher :public fireArms
@@ -187,27 +201,39 @@ public:
     {
         return maxAmmo;
     }
+    virtual ~RocketLauncher(){}
                       
 };
 
 class FlameShot :public fireArms
 {
 public:
-    //let fire every half a second
-    //if 2 hp per second, then 1 per half second
-    FlameShot(bool inf=0) :fireArms(125, 50, 1, "FlameShot",inf)
+    FlameShot(bool inf = 0) :fireArms(15, 0.5, 5, "RocketLauncher", inf)
     {
-        bullets = new bullet * [ammoCount];
-        for (int i = 0; i < ammoCount; i++)
+        bullets = new bullet * [maxAmmo];
+        for (int i = 0; i < maxAmmo; i++)
         {
             bullets[i] = nullptr;
         }
-
+        bulletCount = maxAmmo;
     }
-    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override {
-        //flamebullet needed before implementation
-        bulletCount++;
+    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override
+    {
+        for (int i = 0; i < maxAmmo; i++)
+        {
+            if (bullets[i] == nullptr)
+            {
+                bullets[i] = new rocketBullet(xx, yy, dir, speedX, speedY, friendly, inf);
+                bullets[i]->setActive(true);
+                return;
+            }
+        }
     }
+    virtual int getAmmo() override
+    {
+        return maxAmmo;
+    }
+    virtual ~FlameShot(){}
 };
 
 class LaserGun :public fireArms
@@ -227,6 +253,7 @@ public:
         bulletCount++;
         //no bullet yet
     }
+    virtual ~LaserGun(){}
 };
 
 
@@ -266,4 +293,5 @@ public:
             }
         }
     }
+    virtual ~HMG(){}
 };
