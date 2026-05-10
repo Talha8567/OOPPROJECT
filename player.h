@@ -51,12 +51,32 @@ protected:
 
     int lives = 2;
     
+    char status='N';
+    bool knifing;
+    float zSpeed;
+    float nSpeed;
 public:
 
     fireArms* guns[5];//0 for pistol, 1 for hmg, 2 for rocket
 
     int currentGun;
+    virtual void setStatus(char x)
+    {
+        status = x;
+    }
+    virtual char getStatus()
+    {
+        return status;
+        if (status == 'Z')
+        {
+            speed = zSpeed;
+        }
 
+    }
+    virtual bool getKnifing()
+    {
+        return knifing;
+    }
     virtual ~Player()
     {
         for (int i = 0; i < 5; i++)
@@ -169,7 +189,8 @@ public:
             grenades[i] = new Grenade(x, y, direction,1);
         }
 
-
+        zSpeed = speed / 2;
+        nSpeed = speed;
     }
     void setX(float xx)
     {
@@ -427,6 +448,12 @@ void Player::update(float MouseX, float MouseY, int offset)
         velocityX = 0;
         moving = false;
     }
+
+    if (status == 'Z')
+        speed = zSpeed;
+
+
+
 }
 
 void Player::draw(RenderWindow& window, int offset)

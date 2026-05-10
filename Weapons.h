@@ -205,10 +205,13 @@ public:
                       
 };
 
-class FlameShot :public fireArms
+/*class FlameShot :public fireArms
 {
+protected:
+    Clock firingTimer;
+    bullet* prevB;
 public:
-    FlameShot(bool inf = 0) :fireArms(15, 0.5, 5, "RocketLauncher", inf)
+    FlameShot(bool inf = 0) :fireArms(15, 1, 5, "RocketLauncher", inf)
     {
         bullets = new bullet * [maxAmmo];
         for (int i = 0; i < maxAmmo; i++)
@@ -216,6 +219,8 @@ public:
             bullets[i] = nullptr;
         }
         bulletCount = maxAmmo;
+        firingTimer.restart();
+        prevB = nullptr;
     }
     virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override
     {
@@ -223,8 +228,25 @@ public:
         {
             if (bullets[i] == nullptr)
             {
-                bullets[i] = new rocketBullet(xx, yy, dir, speedX, speedY, friendly, inf);
-                bullets[i]->setActive(true);
+                if(firingTimer.getElapsedTime().asSeconds() >= 1)
+                {
+                    if (prevB != nullptr)
+                    {
+                        delete prevB;
+                        prevB = nullptr;
+                    }
+
+                    bullets[i] = new flameShotBullets(xx, yy, dir, speedX, speedY, friendly, inf);
+                    bullets[i]->setActive(1);
+
+                    prevB = bullets[i];
+                    return;
+
+
+
+                }
+
+    
                 return;
             }
         }
@@ -234,7 +256,7 @@ public:
         return maxAmmo;
     }
     virtual ~FlameShot(){}
-};
+};*/
 
 class LaserGun :public fireArms
 {

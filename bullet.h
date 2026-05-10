@@ -304,7 +304,21 @@ public:
 		bulletSprite.setScale(0.1f, 0.1f);
 		window.draw(bulletSprite);
 	}
+	float getX()
+	{
+	    return x;
+	}
+	float getY()
+	{
+	    return y;
+	}
+	float getWidth()
+	{
 
+	}
+	float getHeight()
+	{
+	}
 };
 
 class rocketBullet : public bullet
@@ -392,6 +406,74 @@ public:
 	    return initialY;
 	}
 };
+
+
+/*class flameShotBullets :public bullet
+{
+
+protected:
+    Clock canDamageClock;
+    double rad;
+    float PlayerX = 0, PlayerY = 0;
+public:
+    flameShotBullets(float xx, float yy, int dir, float speedX, float speedY, bool friendly, bool inf)
+	   : bullet(xx, yy, true, 1, speedX, speedY, dir, friendly, inf)
+    {
+	   texR.loadFromFile("Sprites\\ammoSprites\\bulletSpriteRight.png");
+	   texL.loadFromFile("Sprites\\ammoSprites\\bulletSpriteLeft.png");
+	   damage = 2;
+	   bulletSprite.setScale(0.1f, 0.1f);
+	   initialX = xx;
+	   initialY = yy;
+	   //to decide whether it can hurt shieldedSoldier
+	   active = 1;
+	   canDamageClock.restart();
+	   rad=atan2(speedY, speedX);
+    }
+    void update() override
+    {
+	   x ;
+	   y ;
+	   
+    }
+
+    void draw(RenderWindow& window, int offset) override
+    {
+	 
+	   
+	   if (direction <= 1)
+	   {
+
+		  bulletSprite.setTexture(texR);
+	   }
+	   else
+	   {
+
+		  bulletSprite.setTexture(texL);
+	   }
+
+	   bulletSprite.setPosition(x - offset, y);
+
+
+	   bulletSprite.setScale(0.1f, 0.1f);
+	   window.draw(bulletSprite);
+    }
+    Explosion* setActive(bool val, char** lvl, float width, float height)override
+    {
+	   return nullptr;//does not set active to false because this function is only called in collision;
+	   //flamethrower bullets will only be deleted, not deactivated.
+    }
+
+    int getDamage()override {
+	   if (canDamageClock.getElapsedTime().asMilliseconds() < 50)
+	   {
+		  return damage;
+	   }
+	   else return 0;
+    }
+
+};*/
+
 
 
 class Grenade :public bullet

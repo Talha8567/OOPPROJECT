@@ -60,6 +60,18 @@ protected:
     Player* Passenger=nullptr;
 
 public:
+    virtual void setStatus(char x)
+    {
+	   status = 'N';
+    }
+    virtual char getStatus()
+    {
+	   return 'N';
+    }
+    virtual bool getKnifing()
+    {
+	   return 0;
+    }
     virtual ~playerVehicles()
     {
 

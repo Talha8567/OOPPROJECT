@@ -181,14 +181,16 @@ void levelManager::loadLevel1()
     int plainsX = 600;
 
     //batch 1
- /*   activeEnemies[enemyCount++] = new RebelSoldier(plainsX, 300);
+   activeEnemies[enemyCount++] = new RebelSoldier(plainsX, 300);
     targetLevelScore += 50;
 
     activeEnemies[enemyCount++] = new ShieldedSoldier(plainsX + 150, 300);
     targetLevelScore += 75;
 
+    activeEnemies[enemyCount++] = new MummyWarrior(plainsX + 150, 300);
+
     activeEnemies[enemyCount++] = new BazookaSoldier(plainsX + 300, 300);
-    targetLevelScore += 100;*/
+    targetLevelScore += 100;
     activeEnemies[enemyCount++] = new Paratrooper(plainsX + 300, 0);
     targetLevelScore += 0;
 

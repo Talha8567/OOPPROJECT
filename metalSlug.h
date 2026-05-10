@@ -487,6 +487,29 @@ void metalSlug::checkCollisions()
             collisionWithTiles(g);
             bulletCollisionWithPlayer(p, g);
         }
+        //collision against players - for knife and for mummy/zombie
+        enemies* e = lvlManager.getEnemies()[i];
+        float enemy_x = e->getX();
+        float enemy_y = e->getY();
+        float enemy_width = e->getWidth();
+        float enemy_height = e->getHeight();
+        float player_x = p->getX();
+        float player_y = p->getY();
+        float player_width = p->getWidth();
+        float player_height = p->getHeight();
+        bool collided = false;
+        if ((player_x < enemy_x + enemy_width) && (player_x + player_width > enemy_x) && (player_y + player_height > enemy_y) && (player_y < enemy_y + enemy_height))
+            collided = true;
+        {
+            p->setStatus(e->getStatusEffect());
+            if (p->getKnifing())
+            {
+                e->takeDamage(2);
+            }
+
+
+        }
+
     }
 }
 

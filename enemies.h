@@ -35,6 +35,10 @@ public:
 	    
 
 	}
+	virtual char getStatusEffect()
+	{
+	    return 'N';
+	}
 	virtual bool isLanded()// call this function when the paratrooper has landed and hit the ground
 	{
 	    return 0;
@@ -161,6 +165,9 @@ public:
 	virtual ~enemies()
 	{
 
+	}
+	virtual bool isUndead(){
+	    return 0;
 	}
 }; 
 
@@ -1793,6 +1800,10 @@ class undead : public enemies
 protected:
 	char type[20];
 public:
+    virtual bool isUndead()override
+    {
+	   return 1;
+    }
 	undead(float xx = 0, float yy = 0, int hp = 0, int batch = 0, int speed = 0)
 		: enemies(xx, yy, hp, batch, 0, speed, 0, 0, false, false, false, 0) { }
 
@@ -1802,19 +1813,323 @@ public:
 class MummyWarrior : public undead
 {
 private:
-	bool isDead;
-	float resurrectionTimer;
+	bool isUnDead;
+	Clock resurrectionTimer;
+	Pistol* pistol;
+	Texture mummyRight;
+	Texture mummyLeft;
 
-public:
-	MummyWarrior(float xx = 0, float yy = 0) : undead(xx, yy, 5, 1, 2), resurrectionTimer(0.0f), isDead(false) 
+
+
+	int currentFrame = 0;
+	int frameSpeed = 0;
+	int framesPerLoop = 8;
+
+	int currentFrameGro = 0;
+	int frameSpeedGro = 0;
+	int framesPerLoopGro = 8;
+
+	IntRect deadRect{6,1525,17,47};
+	Sprite mummySprite;
+	//y-1008
+	int pixelCoordsXR[18] = { 197,197+ 40, 197 + 80,197 + 119,197 + 160,197 + 199,197 + 237,197 + 276,197 + 313,197 + 353, 197 + 398, 197 + 442,197 + 485,197 + 527,197 + 571, 197 + 610, 197 + 649, 197 + 688 };
+	int frameWidthsR[18] = { 30, 30, 30, 32, 30, 30, 30, 30, 31, 31, 30, 31, 32, 35, 33, 30, 30, 30 };
+	int frameHeight = 47;
+	int frameCount = 18;
+
+	int pixelCoordsXL[18] =
 	{
-		strCpy("MummyWarrior", type);
-	}
+	    199,
+	    238,
+	    277,
+	    313,
+	    355,
+	    400,
+	    444,
+	    489,
+	    533,
+	    573,
+	    611,
+	    650,
+	    688,
+	    727,
+	    766,
+	    807,
+	    847,
+	    887
+	};
+	int frameWidthsL[18] =
+	{
+	    29,
+	    29,
+	    29,
+	    31,
+	    34,
+	    31,
+	    29,
+	    29,
+	    30,
+	    30,
+	    29,
+	    29,
+	    29,
+	    29,
+	    31,
+	    29,
+	    29,
+	    29
+	};
+	//y-1525
+	int pixelCoordsXGrow[17] = { 12,6+ 23, 6 + 50, 6 + 67, 6 + 91, 6 + 133, 6 + 180,6 + 226, 6 + 269,6 + 310,6 + 353,6 + 396,6 + 436,6 + 477,6 + 513,6 + 549,6 + 589 };
+	int frameWidthsGro[17] = { 17, 27, 17, 24, 42, 47, 46, 43, 41, 43, 43, 40, 41, 36, 36, 36, 32 };
+	int frameHeightGro = 47;
+	int frameCountGro = 17;
+	bool rising = false;
+public:
 
-	void move(float playerX, float playerY, char** lvl) override;
-	void attack(float playerX, float playerY) override;
-	void die() override;
-	void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl, int offset) {}
+
+    virtual ~MummyWarrior()
+    {
+	   if (pistol == nullptr)
+		  return;
+	   delete pistol;
+    }
+    MummyWarrior(float xx = 0, float yy = 0) :
+	   undead(xx,yy,5,1,3.f),isUnDead(false)
+    {
+	   strCpy("MummyWarrior", type);
+
+	   mummyRight.loadFromFile("Sprites\\Enemies\\mummyRight.png");
+	   mummyLeft.loadFromFile("Sprites\\Enemies\\mummyLeft.png");
+	   mummySprite.setTexture(mummyRight);
+	   /*	rebelSoldier.top = 42;
+		   rebelSoldier.left = 0;
+		   rebelSoldier.height = 40;*/
+	   mummySprite.setTextureRect(IntRect(197,1008,30,47));
+	   mummySprite.setScale(2.f, 2.f);
+	   width = frameWidthsR[currentFrame] * mummySprite.getScale().x;
+	   height = frameHeight * mummySprite.getScale().y;
+	   pistol = nullptr;
+	   currentFrame = 4;
+	   aggroDist = 700;
+
+    }
+
+    float getWidth() override { return 34; }
+    float getHeight() override { return 37; }
+    char getStatusEffect()override
+    {
+	   return 'M';
+    }
+    void move(float playerX, float playerY, char** lvl) override
+    {
+
+	   if (abs(playerX - x) <= 16)
+	   {
+		  velocityX = 0;
+		  return;
+	   }
+	   if (playerX > x) direction = 1;
+	   else direction = 2;
+
+	   if (!aggro)
+		  return;
+
+	   float dist = playerX - x;
+
+	   if (dist == 0) return;
+
+
+	   int multiplier = (dist < 0) ? -1 : 1;
+
+	   velocityX = speed * multiplier;
+
+	   char top_right = lvl[int(y) / 64][int(x + width + velocityX) / 64];
+	   char top_left = lvl[int(y) / 64][int(x + velocityX) / 64];
+	   char mid_right = lvl[int(y + height / 2) / 64][int(x + width + velocityX) / 64];
+	   char mid_left = lvl[int(y + height / 2) / 64][int(x + velocityX) / 64];
+	   char bottom_right = lvl[int(y + height) / 64][int(x + width + velocityX) / 64];
+	   char bottom_left = lvl[int(y + height) / 64][int(x + velocityX) / 64];
+
+
+	   if (velocityX < 0)
+	   {
+		  bool wall;
+		  if (top_left != 'a' || mid_left != 'a')
+			 wall = true;
+		  else wall = false;
+
+		  if (wall)
+		  {
+			 char above = lvl[int(y - 20) / 64][int(x) / 64];// to check if top is clear, if yes and it is in ground then it will jump over the block
+			 if (above == 'a' && onGround)
+			 {
+				velocityY = -10; //to jump off the block
+			 }
+			 else
+			 {
+				velocityX = 0;
+			 }
+		  }
+	   }
+	   else if (velocityX > 0)
+	   {
+		  bool wall = (top_right != 'a') || (mid_right != 'a');
+
+		  if (wall)
+		  {
+			 char above = lvl[int(y - 20) / 64][int(x + width) / 64];
+			 if (above == 'a' && onGround)
+			 {
+				velocityY = -10; //to jump off the block
+			 }
+			 else
+			 {
+				velocityX = 0;
+			 }
+		  }
+	   }
+	   x += velocityX;
+    }
+    void attack(float playerX, float playerY) override
+    {
+	   //does not attack
+    }
+    virtual void takeDamage(int damage, bool immune=1)override
+    {
+	   if (immune)
+	   {
+		  hp -= immune;
+		  if (hp <= 0){
+			 hp = 0;
+			 isUnDead = true; 
+			 resurrectionTimer.restart();
+		  }
+		  return;
+	   }
+		  
+	   hp -= damage;
+	   if (hp <= 0)
+		  alive = false;
+
+
+
+    }
+
+    void update(float playerX, float playerY, char** lvl, int cell_size) override
+    {
+	   float distance = playerX - x;
+	   distance = (distance < 0) ? -distance : distance;
+
+	   if (distance > aggroDist)
+	   {
+		  aggro = false;
+	   }
+	   else
+		  aggro = true;
+
+	   if (resurrectionTimer.getElapsedTime().asSeconds() >= 3 && isUnDead)
+	   {
+		  isUnDead = false;
+		  rising = true;
+		  currentFrameGro = 0;
+	   }
+
+	   gravity(lvl, cell_size, 14, 110);
+
+
+	   if (playerX > x) direction = 1;
+	   else direction = 2;
+
+
+
+
+	   if (isUnDead)
+	   {
+		  mummySprite.setTextureRect(deadRect);
+	   }else
+		  if (rising)
+		  {
+
+			 frameSpeedGro++;
+			 if (frameSpeedGro >= framesPerLoopGro)
+			 {
+				frameSpeedGro = 0;
+				currentFrameGro++;
+				if (currentFrameGro >= frameCountGro)
+				{
+				    currentFrameGro = frameCountGro-1;
+				    rising = false;
+				}
+			 }
+			 mummySprite.setTexture(mummyRight);
+			 mummySprite.setTextureRect(IntRect(pixelCoordsXGrow[currentFrameGro], 1525, frameWidthsGro[currentFrameGro], frameHeightGro));
+
+		  }
+		  else
+		  {
+			 move(playerX, playerY, lvl);
+
+			 bool moving;
+			 if (velocityX > -0.5f && velocityX < 0.5f)
+				moving = false;
+			 else moving = true;
+
+			 if (moving)
+			 {
+				frameSpeed++;
+				if (frameSpeed >= framesPerLoop)
+				{
+				    frameSpeed = 0;
+				    currentFrame++;
+				    if (currentFrame >= frameCount)
+					   currentFrame = 0;
+				}
+			 }
+			 else
+			 {
+				currentFrame = 0;
+			 }
+
+			 if (direction == 1)
+			 {
+				mummySprite.setTexture(mummyRight);
+				mummySprite.setTextureRect(IntRect(pixelCoordsXL[currentFrame], 1008, frameWidthsL[currentFrame]+3, frameHeight));
+			 }
+			 else
+			 {
+				mummySprite.setTexture(mummyLeft);
+				mummySprite.setTextureRect(IntRect(pixelCoordsXR[frameCount- currentFrame-1], 1008, frameWidthsR[ currentFrame], frameHeight));
+			 }
+
+		  }
+
+
+	  
+	  
+
+
+
+
+	   mummySprite.setScale(2.5f, 2.5f);
+	   width = frameWidthsR[currentFrame] * mummySprite.getScale().x;
+	   height = frameHeight * mummySprite.getScale().y;
+
+
+    }
+
+    void draw(RenderWindow& window, int offset) override
+    {
+	   mummySprite.setPosition(x - offset, y);
+
+
+	   window.draw(mummySprite);
+	   
+    }
+
+    void die() override {}
+
+    fireArms* getWeapon() override { return pistol; }
 	/*void gravity(char** lvl, int cell_size)override {}*/
 };
 
