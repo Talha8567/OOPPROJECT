@@ -20,7 +20,7 @@ public:
     {
     }
 
-    virtual void move(float playerX, float playerY, char** lvl) = 0;
+/*   virtual void move(float playerX, float playerY, char** lvl) = 0;
     virtual void attack(float playerX, float playerY) = 0;
     //virtual void updateAndDraw(RenderWindow& window, float playerX, float playerY, char** lvl,int offset){}
     virtual void update(float x, float y, char** lvl, int cell_size) {
@@ -28,7 +28,7 @@ public:
     
     
     }
-    virtual void draw(RenderWindow& window, int offset) {}
+    virtual void draw(RenderWindow& window, int offset) {}*/
 };
 
 class enemyVehicles:public virtual Vehicles ,public enemies
@@ -48,11 +48,38 @@ public:
 
 class playerVehicles :public virtual Vehicles, public Player
 {
+protected:
+    Player* Passenger=nullptr;
+
 public:
-    playerVehicles(const char* x,float xx,float yy) :Vehicles(x) {
-
+    bool isVehicle()override
+    {
+	   return true;
     }
-
+    Player* returnPassenger()override
+    {
+	   Player* temp = Passenger;
+	   Passenger = nullptr;
+	   return temp;
+    }
+    bool occupied()override
+    {
+	   if (Passenger == nullptr)
+		  return 0;
+	   return 1;
+    }
+    playerVehicles(const char* x,float xx,float yy) :Vehicles(x),Passenger(nullptr),Player(xx,yy,100,5,0) {
+	   
+    }
+    bool enterVehicle(Player* p)
+    {
+	   if (Passenger == nullptr)
+	   {
+		  Passenger = p;
+		  return 1;
+	   }//then we put this class's pointer into player array
+	   return 0;
+    }
 
 };
 
@@ -743,10 +770,214 @@ public:
 
 class MetalSlugVe : public playerVehicles
 {
+protected:
+    int xCoordsMoving[20] = { 9,75,139,206,271,336,400,469,533,600,669,734,799,863,930,996,1062,1128,1196,1260 };//last is for still
+    int heightsMoving = 61;
+    int yCoordsMoving = 94;
+    int widthsMoving[20] = {
+    63,63,64,62,62,63,66,64,66,65,61,61,61,64,62,61,62,63,61,64
+    };
+    IntRect StillRect{ 10,26,60,57 };
+
+    int frameCount = 20;//use only 2 for animation loop but use last one for still/shooting
+    int currentFrame = 0;
+    int frameSpeed = 0;
+    int framesPerLoop = 9;
+
 public:
-    MetalSlugVe(float xx,float yy) :playerVehicles("MetalSlug",xx,yy)
+     float updateAim(float mouseX, float mouseY, int offset)override
+    {
+	    float run = (x - offset + pWidth / 2) - mouseX;
+	    float rise = (y + pHeight / 2) - mouseY;
+
+
+
+
+	    if (run == 0)
+		   run = 1;
+
+
+
+	    if (rise < 0)
+		   rise = 0;
+
+	    float angle = atan2(rise, run);
+
+	    degrees = angle * (180.0f / 3.1415927);
+
+	    /* if (run <= 0)
+		{
+		    direction = 1;
+		}
+		else direction = 2;*/
+
+
+
+/*	    if (direction == 2)
+	    {
+		   if (degrees <= 0)
+		   {
+			  degrees = 0;
+		   }
+		   else if (degrees > 90)
+		   {
+			  degrees = 90;
+		   }
+
+	    }
+	    else if (direction == 1)
+	    {
+		   if (degrees > 180)
+		   {
+			  degrees = 180;
+		   }
+		   else if (degrees < 90)
+			  degrees = 90;
+
+	    }*/
+
+
+
+	    //setting aimDir
+	   // 0- horizontal left
+	    //1- lower Upward left
+	    //2- higher Upward left
+	    // 3- Vertical from right
+	    // 4- vertical from left
+	    //5- higher Upward right
+	    //6-lower Upward right
+	    //7- horizontal right
+
+	    if (degrees >= 0 && degrees < 22.5)
+	    {
+		   aimDir = 7;
+	    }
+	    else if (degrees >= 22.5 && degrees < 45.0)
+	    {
+		   aimDir = 6;
+	    }
+	    else if (degrees >= 45 && degrees < 67.5)
+	    {
+		   aimDir = 5;
+	    }
+	    else if (degrees >= 67.5 && degrees < 90)
+	    {
+		   aimDir = 4;
+	    }
+	    else if (degrees >= 90 && degrees < 112.5)
+	    {
+		   aimDir = 3;
+	    }
+	    else if (degrees >= 112.5 && degrees < 135.0)
+	    {
+		   aimDir = 2;
+	    }
+	    else if (degrees >= 135.0 && degrees < 157.5)
+	    {
+		   aimDir = 1;
+	    }
+	    else if (degrees >= 157.5 && degrees <= 180)
+	    {
+		   aimDir = 0;
+	    }
+
+
+
+	    //cout << pHeight<<endl;
+	  //  cout << aimDir << "  " << degrees << " " <<direction<<" " << endl;
+	    return degrees;
+
+    }
+
+
+    void update(float MouseX, float MouseY, int offset) override
     {
 
+	   if (Passenger != nullptr)
+	   {
+		  Passenger->setX(x);
+		  Passenger->setY(y);
+		  Passenger->setAlive();
+
+	   }
+	   currentGun = 0;
+	   float angle = updateAim(MouseX, MouseY, offset);
+	   Player::update(MouseX, MouseY, offset);
+	   
+	   if (weapon->bulletCount <= 0) return;
+	   for (int i = 0; i < 25; i++)
+	   {
+		  if (weapon->bullets[i] == nullptr || !(weapon->bullets[i]->getActive())) continue;
+
+		  weapon->bullets[i]->update();
+
+	   }
+
+	   if (!moving)
+	   {
+		  if (direction == 1)
+		  {
+			 VeSprite.setTexture(rightTex);
+			 VeSprite.setTextureRect(StillRect);
+			 
+		  }
+		  else if (direction == 2)
+		  {
+			 VeSprite.setTexture(leftTex);
+			 VeSprite.setTextureRect(StillRect);
+		  }
+		  return;
+	   }
+		  frameSpeed++;
+		  if (frameSpeed >= framesPerLoop)
+		  {
+			 frameSpeed = 0;
+			 currentFrame++;
+			 if (currentFrame >= frameCount)
+				currentFrame = 0;
+		  }
+	
+
+
+	   if (direction == 1)
+	   {
+		  VeSprite.setTexture(rightTex);
+		  VeSprite.setTextureRect(IntRect(xCoordsMoving[currentFrame], yCoordsMoving, widthsMoving[currentFrame], heightsMoving));
+	   }
+	   else
+	   {
+		  VeSprite.setTexture(leftTex);
+		  VeSprite.setTextureRect(IntRect(xCoordsMoving[frameCount-currentFrame], yCoordsMoving, widthsMoving[frameCount - currentFrame], heightsMoving));
+	   }
+
+
+    }
+
+    void virtual  draw(RenderWindow& window, int offset) {
+    
+	   VeSprite.setPosition(x - offset, y);
+	   window.draw(VeSprite);
+    
+	   for (int i = 0; i < weapon->getAmmo(); i++)
+	   {
+		  if (weapon->bullets[i] == nullptr||!weapon->bullets[i]->getActive())
+			 continue;
+
+		  weapon->bullets[i]->draw(window, offset);
+	   }
+    
+    }
+
+    MetalSlugVe(float xx,float yy) :playerVehicles("MetalSlug",xx,yy)
+    {
+	   pistol = new Pistol(6);
+	   rightTex.loadFromFile("Sprites/Enemies/slugRight.png");
+	   leftTex.loadFromFile("Sprites/Enemies/slugLeft.png");
+	   VeSprite.setTexture(leftTex);
+	   VeSprite.setTextureRect(StillRect);
+	   VeSprite.setScale(2.f, 2.f);
+	   pHeight = heightsMoving * 2.f;
+	   pWidth = StillRect.width * 2.f;
     }
 };
 class slugFlyer : public playerVehicles

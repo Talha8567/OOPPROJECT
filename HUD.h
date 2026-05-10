@@ -21,6 +21,9 @@ private:
 	Texture level1Tex, level2Tex, level3Tex;
 	Sprite devModeSp;
 	Texture devModeTex;
+
+	Sprite activeGun;
+	Texture texPistol, texRPG, texHMG;
 public:
 	HUD(int& scoree) : score(scoree)
 	{
@@ -75,11 +78,15 @@ public:
 
 		devModeTex.loadFromFile("Sprites\\devMode.png");
 		devModeSp.setTexture(devModeTex);
+
+		texPistol.loadFromFile("Sprites\\gunSprites\\pistol.png");
+		texHMG.loadFromFile("Sprites\\gunSprites\\hmg.png");
+		texRPG.loadFromFile("Sprites\\gunSprites\\rpg.png");
 	}
 
 	void draw(RenderWindow& window);
 	void updateColors(float hp, int ammo);
-	void update(int hp, int ammo, int currentPlayer, Player* players[4]);
+	void update(int hp, int ammo, int currentPlayer, Player* players[4], char* type);
 	void drawPaused(RenderWindow& window);
 	void drawLevel1(RenderWindow& window);
 	void drawLevel2(RenderWindow& window);
@@ -116,7 +123,7 @@ void HUD::drawPaused(RenderWindow& window)
 {
 	window.draw(gamePaused);
 }
-void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4])
+void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4], char* type)
 {
 	scoreText.setString(to_string(score));
 	hpText.setString(to_string(hp));
@@ -127,7 +134,7 @@ void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4])
 	else
 		hpText.setFillColor(Color::Red);
 
-	if (ammo >= 100000)
+	if (ammo >= 1000)
 		ammoText.setString("INF");
 	else
 		ammoText.setString(to_string(ammo));
@@ -190,6 +197,21 @@ void HUD::update(int hp, int ammo, int currentPlayer, Player* players[4])
 
 		}
 	}
+
+	if (strCmp(type, "Pistol"))
+	{
+		activeGun.setTexture(texPistol, true);
+	}
+	else if (strCmp(type, "HMG"))
+	{
+		activeGun.setTexture(texHMG, true);
+	}
+	else if (strCmp(type, "RocketLauncher"))
+	{
+		activeGun.setTexture(texRPG, true);
+	}
+	activeGun.setPosition(8, 800);
+	activeGun.setScale(0.3f, 0.3f);
 }
 void HUD::draw(RenderWindow& window)
 {
@@ -200,5 +222,5 @@ void HUD::draw(RenderWindow& window)
 	window.draw(ammoText);
 	window.draw(scoreText);
 	window.draw(currentPlayerText);
-	//window.draw(currentPlayerLabel);
+	window.draw(activeGun);
 }

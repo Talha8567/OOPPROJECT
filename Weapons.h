@@ -78,7 +78,6 @@ public:
     virtual void spawnBullet(float xx, float yy, int dir,float sX,float sY,bool friendly) = 0;
     virtual bool shoot()
     {
-
         if (ammoCount <= 0 && !inf)
             return 0;
 
@@ -88,59 +87,32 @@ public:
             {
                 if (bullets[i] == nullptr || bullets[i]->getActive())
                     continue;
-
                 delete bullets[i];
                 bullets[i] = nullptr;
                 ammoCount++;
             }
-
-
         }
 
-
-        if (firstShoot)
-        {
-            shootTracker.restart();
-            firstShoot = false;
-
-            if (strCmp(weaponType, "Pistol"))
-            {
-                if (bulletCount == ammoCount - 3)
-                {
-                    bulletCount = 10;
-                    //then cleanup all but last ten bullets.
-                }
-            }
-
-            ammoCount--;
-            firstShoot = false;
-            return 1;
-
-        }
         Time t = shootTracker.getElapsedTime();
+        float currentFireRate = devMode ? fireRate * 15 : fireRate;
 
-        float currentFireRate = fireRate;
-        if (devMode)
-        {
-            currentFireRate = fireRate * 15;
-        }
-
-        if (t.asMilliseconds() < (1000 / (currentFireRate)))
+        if (!firstShoot && t.asMilliseconds() < (1000 / currentFireRate))
         {
             return 0;
         }
+
+        ammoCount--;
+        shootTracker.restart();
+        firstShoot = false; 
 
         if (strCmp(weaponType, "Pistol"))
         {
             if (bulletCount == ammoCount - 3)
             {
                 bulletCount = 10;
-                //then cleanup all but last ten bullets.
             }
         }
-        ammoCount--;
-        shootTracker.restart();
-  
+
         return 1;
     }
 
@@ -184,25 +156,7 @@ public:
     }
 
 };
-class HMG :public fireArms
-{
-public:
-    HMG(bool inf=0) :fireArms(100, 8, 3,"HMG",inf) {
 
-        bullets = new bullet * [ammoCount];
-        for (int i = 0; i < ammoCount; i++)
-        {
-            bullets[i] = nullptr;
-        }
-    }
-    virtual void spawnBullet(float xx, float yy, int dir,float speedX,float speedY, bool friendly) override
-    {
-  /*      bullets[bulletCount] = new (xx, yy, dir);
-        bullets[bulletCount]->setActive(true);*/
-
-        bulletCount++;
-    }
-};
 class RocketLauncher :public fireArms
 {
 private:
@@ -276,69 +230,40 @@ public:
 };
 
 
-/*class Grenade :public Weapon {
+class HMG :public fireArms
+{
 public:
-    int blastRadius = 3;
-    int damage = 5;
-    bool active = 0;
-    Texture texR;
-    Sprite grenadeSprite;
-    float x=0, y=0, velocityX=0, velocityY=0, accX=0, accY=0;
-    
-    void throwGrenade(float iniX, float iniY, float angle)
+    HMG(bool inf = 0) :fireArms(100, 8, 3, "HMG", inf) 
     {
-        x = iniX;
-        y = iniY;
 
-        active = 1;
-
-        //angle is in degrees(probably)
-
-
-        float rad = (angle)* (3.1415927/180.f );
-        velocityX=- 23 * cos(rad);
-        velocityY= - 23 * sin(rad);//negative because we want it go upwards
-
-        //initial velocity through components
-        accX = 0;
-        accY =0.02f;  
-        //tweak this value it is supposed to represent gravity in projectile motion
-
-        texR.loadFromFile("Sprites\\ammoSprites\\grenadeSprite.png");
-        grenadeSprite.setTexture(texR);
-
-
-
-
+        bullets = new bullet * [maxAmmo];
+        for (int i = 0; i < maxAmmo; i++)
+        {
+            bullets[i] = nullptr;
+        }
     }
-    void update() 
+
+    virtual int getAmmo()
     {
-        x += velocityX;
-
-        if (x < 0 || x>110*64) active = false;
-
-        velocityY += accY;
-        y += velocityY;
+        return ammoCount;
     }
-    void draw(RenderWindow& window, int offset)
+    virtual void spawnBullet(float xx, float yy, int dir, float speedX, float speedY, bool friendly) override
     {
-        grenadeSprite.setPosition(x - offset, y);
-        grenadeSprite.setScale(0.1f, 0.1f);
-        window.draw(grenadeSprite);
-    }
-    Grenade(const char* type="Grenade") :blastRadius(3), damage(5), Weapon(type)
-    {
-
+        for (int i = 0; i < maxAmmo; i++)
+        {
+            if (bullets[i] == nullptr)
+            {
+                bullets[i] = new pistolBullet(xx, yy, dir, speedX, speedY, friendly, inf);
+                bullets[i]->setActive(true);
+                return;
+            }
+            else if (bullets[i]->getActive() == false)
+            {
+                delete bullets[i];
+                bullets[i] = new pistolBullet(xx, yy, dir, speedX, speedY, friendly, inf);
+                bullets[i]->setActive(true);
+                return;
+            }
+        }
     }
 };
-class fireGrenade :public Grenade {
-public:
-    int fireRadius = 3;
-    int poolDur = 10;
-    fireGrenade() :Grenade("fireGrenade"), fireRadius(3), poolDur(10)
-    {
-
-    }
-
-
-};*/

@@ -11,6 +11,7 @@
 #include"enemies.h"
 #include "HUD.h"
 #include "levelManager.h"
+#include "collectibles.h"
 using namespace std;
 using namespace sf;
 
@@ -49,6 +50,7 @@ private:
 
     int score = 0;
     HUD hud;
+    int vehicleIdx = 0;
 
     Clock switchClock;
     Clock deathClock;
@@ -68,6 +70,18 @@ private:
 
     Explosion** explosions;
     int explosionCount;
+
+    collectible* collectibles[50];
+    int collectibleCount = 0;
+
+    bool powSpawned = false;
+
+    Clock collectibleClock;
+    Clock switchGunClock;
+
+    Clock enteringVehicleClock;
+
+
 public:
     void run();
     metalSlug();
@@ -83,6 +97,8 @@ public:
     void collisionWithTiles(bullet* b);
     void cleanupExplosions();
     int getSlot();
+    void checkForEnteringVehicle();
+    void cheeckForVehicleDeath();
 
 };
 
@@ -216,159 +232,94 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
     bool isShielded = false;
     isShielded = (strCmp(e->getType(), "ShieldedSoldier"));
 
-
     float enemy_x = e->getX();
     float enemy_y = e->getY();
     float enemy_width = e->getWidth();
     float enemy_height = e->getHeight();
 
-    Pistol* gunPistol = p->getPistol();
-    for (int i = 0; i < 25; i++)
+    for (int i = 0; i < 3; i++)
     {
-        bullet* b = gunPistol->bullets[i];
+        if (p->guns[i] == nullptr) continue;
 
-        collisionWithTiles(b);
-        if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
-
-        float bullet_x = b->getX();
-        float bullet_y = b->getY();
-        float bullet_height = b->getHeight();
-        float bullet_width = b->getWidth();
-
-        bool collided = false;
-        if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
-            collided = true;
-
-        bool blocks = false;
-        if (isShielded && collided)
+        for (int j = 0; j < p->guns[i]->getAmmo(); j++)
         {
-            if (((b->getInitialX() > enemy_x + enemy_width / 2 && e->getDirection() == 1)
-                || (b->getInitialX() < enemy_x + enemy_width / 2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+            bullet* b = p->guns[i]->bullets[j];
+
+            if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
+
+            collisionWithTiles(b);
+            if (!b->getActive()) continue;
+
+            float bullet_x = b->getX();
+            float bullet_y = b->getY();
+            float bullet_height = b->getHeight();
+            float bullet_width = b->getWidth();
+
+            bool collided = false;
+            if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
+                collided = true;
+
+            bool blocks = false;
+            if (isShielded && collided)
             {
+                if (((b->getInitialX() > enemy_x + enemy_width / 2 && e->getDirection() == 1)
+                    || (b->getInitialX() < enemy_x + enemy_width / 2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
+                {
+                    blocks = true;
+                }
+            }
 
-                blocks = true;
+            if (collided)
+            {
+                if (!blocks)
+                    e->takeDamage(b->getDamage());
 
+                if (!e->isAlive())
+                {
+                    lvlManager.addScore(e);
+                }
+
+                int idx = getSlot();
+                if (idx == -1)
+                {
+                    delete explosions[0];
+                    explosions[0] = nullptr;
+                    idx = 0;
+                }
+                explosions[idx] = b->setActive(false, lvl, width, height);
             }
         }
-
-        if (collided)
-        {
-            if (!blocks)
-                e->takeDamage(b->getDamage());
-
-            if (!e->isAlive())// if enemy is dead than, add score 
-            {
-                lvlManager.addScore(e);
-            }
-            b->setActive(false, lvl, width, height);
-        }
-
     }
-    // add later on for more guns - we can just change to weapons and use thru virtual funcs
 
-
-
-
-
-
-
+    // explosion
     for (int i = 0; i < explosionCount; i++)
     {
-
         if (explosions[i] == nullptr || explosions[i]->getActive() == false || explosions[i]->canDamage() == false
             || explosions[i]->getFriendly() == false)continue;
-
-
 
         float expX = explosions[i]->getX();
         float expY = explosions[i]->getY();
         float expRadX = explosions[i]->getRadiusX() * cell_size;
         float expRadY = explosions[i]->getRadiusY() * cell_size;
 
-
         float topLeftX = expX - expRadX;
         float topLeftY = expY - expRadY;
-
-
 
         bool overlap = false;
         overlap = (topLeftX < enemy_width + enemy_x) && (expX + expRadX > enemy_x) && (topLeftY < enemy_height + enemy_y)
             && (expY + expRadY > enemy_y);
 
         if (overlap)
-        {   
+        {
             e->takeDamage(explosions[i]->getDamage());
             if (e->isAlive() == false)
             {
                 lvlManager.addScore(e);
             }
         }
-
-
-
     }
 
-
-
-
-
-
-    fireArms* weapon = p->getWeapon();
-    if (weapon == nullptr)
-        return;
-    for (int i = 0; i < weapon->getAmmo(); i++)
-    {
-        bullet* b = weapon->bullets[i];
-        collisionWithTiles(b);
-        if (b == nullptr || !b->getActive() || !b->getFriendly()) continue;
-
-        float bullet_x = b->getX();
-        float bullet_y = b->getY();
-        float bullet_height = b->getHeight();
-        float bullet_width = b->getWidth();
-
-        bool collided = false;
-        if ((bullet_x < enemy_x + enemy_width) && (bullet_x + bullet_width > enemy_x) && (bullet_y + bullet_height > enemy_y) && (bullet_y < enemy_y + enemy_height))
-            collided = true;
-
-        bool blocks = false;
-        if (isShielded && collided)
-        {
-            if (((b->getInitialX() > enemy_x + enemy_width / 2 && e->getDirection() == 1)
-                || (b->getInitialX() < enemy_x + enemy_width / 2 && e->getDirection() == 2)) && (b->getInitialY() > enemy_y))
-            {
-                blocks = true;
-            }
-        }
-        if (collided)
-        {
-            if (!blocks)
-                e->takeDamage(b->getDamage());
-            if (!e->isAlive())
-            {
-                lvlManager.addScore(e);// to update the score accordingly depending on the enemy killed
-            }
-            int idx = getSlot();
-            if (idx == -1)
-            {
-                delete explosions[0];
-                explosions[0] = nullptr;
-                idx = 0;
-            }
-            explosions[idx] = b->setActive(false, lvl, width, height);//explosion for rpg 
-
-        }
-
-
-
-    }
-    //explosion
-
-
-
-
-
-
+    // grenades
     for (int i = 0; i < p->getGrenadeCount(); i++)
     {
         if (p->getGrenade(i) == nullptr)
@@ -395,15 +346,9 @@ void metalSlug::bulletCollisionWithEnemy(Player* p, enemies* e)
                 explosions[0] = nullptr;
                 idx = 0;
             }
-            explosions[idx] = g->setActive(false, lvl, width, height);//explosion for rpg 
+            explosions[idx] = g->setActive(false, lvl, width, height);
         }
-
     }
-
-
-
-
-
 }
 
 void metalSlug::bulletCollisionWithPlayer(Player* p, bullet* b)
@@ -443,24 +388,20 @@ void metalSlug::checkCollisions()
 {
     Player* p = players[currentPlayer];
     if (p->isAlive() == false) return;
-    //explosion checks
+
+    // explosion checks
     for (int i = 0; i < explosionCount; i++)
     {
         if (explosions[i] == nullptr || explosions[i]->getActive() == false || explosions[i]->canDamage() == false
-            || explosions[i]->getFriendly() == true)continue;
+            || explosions[i]->getFriendly() == true) continue;
 
-
-      
         float expX = explosions[i]->getX();
         float expY = explosions[i]->getY();
-        float expRadX = explosions[i]->getRadiusX()*cell_size;
-        float expRadY = explosions[i]->getRadiusY()*cell_size;
-
+        float expRadX = explosions[i]->getRadiusX() * cell_size;
+        float expRadY = explosions[i]->getRadiusY() * cell_size;
 
         float LeftX = expX - expRadX;
         float topY = expY - expRadY;
-
-
 
         bool overlap = false;
         overlap = (LeftX < p->getWidth() + p->getX()) && (expX + expRadX > p->getX()) && (topY < p->getHeight() + p->getY())
@@ -472,18 +413,23 @@ void metalSlug::checkCollisions()
         }
     }
 
-    //pistol against tiles
-    for (int i = 0; i < p->getPistol()->getAmmo(); i++)
+    // --- REPLACED PISTOL/WEAPON CHECKS WITH GUNS ARRAY LOGIC ---
+    // i loops through the weapon slots, j loops through the bullets of that weapon
+    for (int i = 0; i < 3; i++)
     {
-        collisionWithTiles(p->getPistol()->bullets[i]);
-    }
-    //weapon against tiles
-    for (int i = 0; i < p->getWeapon()->getAmmo(); i++)
-    {
-        collisionWithTiles(p->getWeapon()->bullets[i]);
+        if (p->guns[i] != nullptr)
+        {
+            for (int j = 0; j < p->guns[i]->getAmmo(); j++)
+            {
+                if (p->guns[i]->bullets[j] != nullptr && p->guns[i]->bullets[j]->getActive())
+                {
+                    collisionWithTiles(p->guns[i]->bullets[j]);
+                }
+            }
+        }
     }
 
-    //grenades against tiles
+    // grenades against tiles
     for (int i = 0; i < p->getGrenadeCount(); i++)
     {
         if (p->getGrenade(i) != nullptr)
@@ -493,19 +439,12 @@ void metalSlug::checkCollisions()
                 continue;
             collisionWithTiles(g);
         }
-
-
     }
 
-
-
-    
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
         if (lvlManager.getEnemies()[i] == nullptr) continue;
-
         if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
-
 
         bulletCollisionWithEnemy(p, lvlManager.getEnemies()[i]);
 
@@ -520,21 +459,15 @@ void metalSlug::checkCollisions()
             }
         }
 
-        //guns
-
-       
-        //add grenades
-  
-        for (int j = 0; j <lvlManager.getEnemies()[i]->getGrenadeCount();j++)
+        // enemy grenades
+        for (int j = 0; j < lvlManager.getEnemies()[i]->getGrenadeCount(); j++)
         {
             Grenade* g = lvlManager.getEnemies()[i]->getGrenades(j);
-   
 
             if (g == nullptr || !g->getActive() || !g->getThrown()) continue;
             collisionWithTiles(g);
             bulletCollisionWithPlayer(p, g);
         }
-
     }
 }
 
@@ -591,12 +524,59 @@ void metalSlug::collisionWithTiles(bullet* b)
     }
 
 }
+
+
+void metalSlug::cheeckForVehicleDeath()
+{
+    if (!players[currentPlayer]->isVehicle())
+        return;
+
+    if (players[currentPlayer]->isAlive())
+        return;
+
+    players[currentPlayer] = players[currentPlayer]->returnPassenger();
+
+
+
+
+}
+
 void metalSlug::applyGravity(char** lvl, int cell_size, int height, int width)
 {
     players[currentPlayer]->gravity(lvl, cell_size, height, width);
+
+    for (int i = 0; i < collectibleCount; i++)
+    {
+        if (collectibles[i] == nullptr || collectibles[i]->isActive() == false) continue;
+
+        collectibles[i]->gravity(lvl, cell_size, width, height);
+    }
+    for (int i = 0; i < lvlManager.getVehicleCount(); i++)
+    {
+
+        playerVehicles* p = lvlManager.getVehicle(i);
+        if (p == nullptr || !p->isAlive())
+            continue;
+        p->gravity(lvl, cell_size, height, width);
+    }
+    
 }
 void metalSlug::updateWorld()
 {
+    cheeckForVehicleDeath();
+    for (int i = 0; i < lvlManager.getVehicleCount(); i++)
+    {
+
+        playerVehicles* p = lvlManager.getVehicle(i);
+        if (p == nullptr || !p->isAlive() || !p->occupied())
+            continue;
+
+        p->update(MouseX, MouseY, offset);
+        p->updateBulltes();
+        p->updateGrenades();
+     
+    }
+
     players[currentPlayer]->update(MouseX, MouseY, offset);
 
     Player* p = players[currentPlayer];
@@ -605,10 +585,9 @@ void metalSlug::updateWorld()
 
     for (int i = 0; i < lvlManager.getEnemyCount(); i++)
     {
-        if (lvlManager.getEnemies()[i] == nullptr|| !lvlManager.getEnemies()[i]->isAlive()) continue;
+        if (lvlManager.getEnemies()[i] == nullptr || !lvlManager.getEnemies()[i]->isAlive()) continue;
         if (p->isAlive())
         {
-            
             lvlManager.getEnemies()[i]->update(p->getX() + p->getWidth() / 2, p->getY() + p->getHeight() / 2, lvl, cell_size);
         }
         else
@@ -651,9 +630,57 @@ void metalSlug::updateWorld()
         explosions[i]->update();
     }
 
+    for (int i = 0; i < collectibleCount; i++)
+    {
+        if (collectibles[i] == nullptr) continue;
+
+        char* type = collectibles[i]->getType();
+        if (strCmp("POW", type))
+        {
+            collectibles[i]->update(players[currentPlayer]->getX(), players[currentPlayer]->getY());
+        }
+    }
+
     checkCollisions();
+
     lvlManager.spawnEnemyFromPara();
-    hud.update(p->getHp(), p->getPistol()->ammoCount, currentPlayer, players);
+
+    int currentAmmo = 0;
+    char* wType = (char*)"Pistol"; 
+
+    if (p->getWeapon() != nullptr)
+    {
+        wType = p->getWeapon()->weaponType;
+        if (strCmp(wType, (char*)"Pistol"))
+        {
+            currentAmmo = 2000;
+        }
+        else
+        {
+            currentAmmo = p->getWeapon()->ammoCount;
+        }
+    }
+
+    hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
+}
+
+void metalSlug::checkForEnteringVehicle()
+{
+    for (int i = 0; i < lvlManager.getVehicleCount(); i++)
+    {
+        playerVehicles* p;
+        p = lvlManager.getVehicle(i);
+        if (p == nullptr || !p->isAlive())
+            continue;
+        
+        Player* temp = p;
+        p->enterVehicle(players[currentPlayer]);
+        players[currentPlayer] = temp;
+        vehicleIdx = i;
+       // players[currentPlayer]->
+
+
+    }
 }
 
 void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int level)
@@ -680,6 +707,17 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int
         explosions[i]->draw(window, offset);
     }
 
+    for (int i = 0; i < lvlManager.getVehicleCount(); i++)
+    {
+        playerVehicles* p;
+        p = lvlManager.getVehicle(i);
+        if (p == nullptr || !p->isAlive())
+            continue;
+        p->draw(window, offset);
+
+
+    }
+
     hud.draw(window);
     if (gamePaused)
     {
@@ -701,6 +739,12 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int
     if (devMode)
     {
         hud.devModeDraw(window);
+    }
+
+    for (int i = 0; i < collectibleCount; i++)
+    {
+        if (collectibles[i] == nullptr) continue;
+        collectibles[i]->draw(window, offset);
     }
 }
 
@@ -844,9 +888,87 @@ void metalSlug::run()
             {
                 shoot = true;
             }
+
+            if (Keyboard::isKeyPressed(Keyboard::L))
+            {
+
+
+                if (switchGunClock.getElapsedTime().asSeconds() > 0.3f && !players[currentPlayer]->isVehicle())
+                {
+                    players[currentPlayer]->switchGun();
+                    switchGunClock.restart();
+                }
+            }
+            if (Keyboard::isKeyPressed(Keyboard::F))
+            {
+                if (collectibleClock.getElapsedTime().asSeconds() > 0.4)
+                {
+                    //to check if there is pow close, if yes , then free him
+
+                    for (int i = 0; i < collectibleCount; i++)
+                    {
+                        if (collectibles[i] == nullptr || collectibles[i]->isActive() == false) continue;
+
+                        char* type = collectibles[i]->getType();
+                        if (strCmp(type, "POW"))
+                        {
+                            //pow
+
+                            if (collectibles[i]->isInRange(players[currentPlayer]->getX(), players[currentPlayer]->getY()))
+                            {
+                                //spawn new supplyCrate dropped bvy the pow
+                                if (collectibleCount < 48)
+                                {
+                                    collectibles[collectibleCount] = new supplyCrate(players[currentPlayer]->getX(), players[currentPlayer]->getY());
+                                    collectibleCount++;
+                                }
+                                collectibles[i]->setActive(false);
+
+                                collectibleClock.restart();
+                                break;
+                            }
+                        }
+                        else if (strCmp(type, "crate"))
+                        {
+                            //suply crate
+                            if (collectibles[i]->isInRange(players[currentPlayer]->getX(), players[currentPlayer]->getY()))
+                            {
+                                players[currentPlayer]->getWeapon()->ammoCount += 10;
+
+                                supplyCrate* crate = (supplyCrate*)collectibles[i];
+                                int count = crate->getGrenadeCount();
+
+                                players[currentPlayer]->addGrenades(count);
+                                collectibles[i]->setActive(false);
+
+                                collectibleClock.restart();
+                                break;
+                            }
+                        }
+
+                    }
+                }
+            }
+
+            if (Keyboard::isKeyPressed(Keyboard::E))
+            {
+                if (enteringVehicleClock.getElapsedTime().asSeconds() > 1 && !players[currentPlayer]->isVehicle())
+                {
+                    checkForEnteringVehicle();
+                    enteringVehicleClock.restart();
+                }
+                if (enteringVehicleClock.getElapsedTime().asSeconds() > 1 && players[currentPlayer]->isVehicle())
+                {
+                    players[currentPlayer] = players[currentPlayer]->returnPassenger();
+                    enteringVehicleClock.restart();
+                }
+
+
+
+            }
             if (Keyboard::isKeyPressed(Keyboard::Z))
             {
-                if (switchClock.getElapsedTime().asSeconds() > 0.5f)
+                if (switchClock.getElapsedTime().asSeconds() > 0.5f && !players[currentPlayer]->isVehicle())
                 {
                     int attempts = 0;
 
@@ -865,10 +987,16 @@ void metalSlug::run()
 
             if (lvlManager.isLevelComplete())
             {
-                if (currentLevel == 1)
+                if (currentLevel == 1 && powSpawned==false)
                 {
                     level2Loaded = true;
                     currentLevel = 2;
+
+                    int groundY = 500;
+                    collectibles[collectibleCount++] = new POW(1700, groundY);
+                    collectibles[collectibleCount++] = new POW(2950, groundY);
+                    collectibles[collectibleCount++] = new POW(4000, groundY);
+                    powSpawned = true;
                 }
                 else if (currentLevel == 2)
                 {
@@ -887,7 +1015,7 @@ void metalSlug::run()
 
             if (Keyboard::isKeyPressed(Keyboard::G))
             {
-                if (grenadeThrow.getElapsedTime().asSeconds() > 2 || firstThrow == true)
+                if ((grenadeThrow.getElapsedTime().asSeconds() > 2 || firstThrow == true)&& !players[currentPlayer]->isVehicle())
                 {
                     grenadeThrow.restart();
                     players[currentPlayer]->throwGrenade();

@@ -14,6 +14,10 @@ private:
     int maxEnemyCount;
     enemies** activeEnemies;
     enemies* enemyList[100];
+
+    playerVehicles* playerVehicle[6];
+    int vehicleCount=0;
+    int maxVehicles = 6;
     int currentEnemyCount = 0;
     Clock levelChangeDelay;
     bool delayActivated = false;
@@ -36,8 +40,22 @@ public:
     void loadLevel3();
     int getCurrentScore();
     void spawnEnemyFromPara();
+    void setVehicle(int i,Player* p);
+    int getVehicleCount();
+    playerVehicles* getVehicle(int i)
+    {
+	   return playerVehicle[i];
+    }
 
 };
+void levelManager::setVehicle(int i,Player* p)
+{
+    playerVehicle[i] = (playerVehicles*)p;
+}
+int levelManager::getVehicleCount()
+{
+    return vehicleCount;
+}
 
 int levelManager::getCurrentScore()
 {
@@ -68,6 +86,13 @@ levelManager::levelManager()
 
     for (int i = 0; i < 100; i++)
 	   enemyList[i] = nullptr;
+
+    vehicleCount = 0;
+    for (int i = 0; i < maxVehicles; i++)
+    {
+	   playerVehicle[i] = nullptr;
+    }
+    
 }
 
 enemies** levelManager::getEnemies()
@@ -151,6 +176,10 @@ void levelManager::loadLevel1()
     targetLevelScore += 0;
     activeEnemies[enemyCount++] = new flyingTara(plainsX + 100, 128);
     activeEnemies[enemyCount++] = new bradley(plainsX + 100, 128);
+
+
+    playerVehicle[vehicleCount++] = new MetalSlugVe(plainsX + 100, 120);
+
 
     //batch 2
     activeEnemies[enemyCount++] = new RebelSoldier(plainsX + 500, 300);
