@@ -64,10 +64,26 @@ int levelManager::getCurrentScore()
 }
 levelManager::~levelManager()
 {
+    if (playerVehicle != nullptr)
+    {
+	   for (int i = 0; i < maxVehicles; i++)
+	   {
+		  if (playerVehicle[i] == nullptr)
+			 continue;
+		  delete playerVehicle[i];
+	   }
+    }
+
+
+
     if (enemyCount == 0) return;
 
-    for (int i = 0; i < enemyCount; i++)
+    if (activeEnemies == nullptr)
+	   return;
+    for (int i = 0; i < maxEnemyCount; i++)
     {
+	   if (activeEnemies[i] == nullptr)
+		  continue;
 	   delete activeEnemies[i];
     }
     delete[] activeEnemies;

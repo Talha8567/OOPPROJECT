@@ -185,6 +185,9 @@ protected:
 public:	
     bullet(float xx = 0, float yy = 0, bool activ = false, float dmg = 1, float sx = 50000, float sy = 0, int dir = 1, bool friendly = 1,bool inf=0)
 	   : x(xx), y(yy), active(activ), damage(dmg), speedX(sx), speedY(sy), direction(dir), friendly(friendly),inf(inf) {}
+    virtual ~bullet() {
+
+    }
     virtual bool getFriendly()
     {
 	   return friendly;
@@ -255,6 +258,10 @@ void bullet::setActive(bool val)
 class pistolBullet : public bullet
 {
 public:
+    virtual ~pistolBullet()
+    {
+
+    }
 	pistolBullet(float xx, float yy, int dir,float speedX,float speedY,bool friendly,bool inf)
 		: bullet(xx, yy, true, 1, speedX, speedY, dir,friendly,inf)
 	{
@@ -307,6 +314,10 @@ private:
     int explosionRadiusY = 1;
 
 public:
+    virtual ~rocketBullet()
+    {
+
+    }
 	rocketBullet(float xx, float yy,int dir,float speedX,float speedY,bool friendly,bool inf)
 		: bullet(xx, yy, true, 50, speedX, speedY, dir,friendly,inf)
 	{
@@ -392,6 +403,10 @@ protected:
    float accX = 0, accY = 0;
     bool thrown = false;
 public:
+    virtual ~Grenade()
+    {
+
+    }
 	Grenade(float xx, float yy, int direction,bool friendly)
 		: bullet(xx, yy, false, 5,5, 10, direction,friendly)
 	{	
