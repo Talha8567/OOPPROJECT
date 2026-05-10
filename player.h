@@ -101,7 +101,10 @@ public:
     {
         return pistol;
     }
-
+    int getDirection() 
+    { 
+        return direction; 
+    }
     void activateSpawnProtection()
     {
         spawnProtectionClock.restart();

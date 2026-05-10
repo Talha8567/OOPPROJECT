@@ -12,6 +12,7 @@
 #include "HUD.h"
 #include "levelManager.h"
 #include "collectibles.h"
+#include "fusionCompanion.h"
 using namespace std;
 using namespace sf;
 
@@ -81,7 +82,8 @@ private:
 
     Clock enteringVehicleClock;
 
-
+    fusionCompanion* fc;
+    bool fcSpawnable = true;
 public:
     void run();
     metalSlug();
@@ -236,8 +238,7 @@ metalSlug::metalSlug() : lvl(nullptr), window(VideoMode(1600, 900), "Metal Slug 
     for (int i = 0; i < explosionCount; i++)
         explosions[i] = nullptr;
 
-
-
+    fc = new fusionCompanion(0, 0);
 
     offset = 0;
     createLevel(currentLevel);
@@ -463,8 +464,12 @@ void metalSlug::checkCollisions()
     {
         if (lvlManager.getEnemies()[i] == nullptr) continue;
         if (lvlManager.getEnemies()[i]->isAlive() == false) continue;
-
         bulletCollisionWithEnemy(p, lvlManager.getEnemies()[i]);
+        
+        if (fc->getActive() == true)
+        {
+            bulletCollisionWithEnemy(fc, lvlManager.getEnemies()[i]);
+        }
 
         fireArms* enemy_gun = lvlManager.getEnemies()[i]->getWeapon();
 
@@ -679,6 +684,24 @@ void metalSlug::updateWorld()
         }
     }
 
+
+    if (fc->getActive() == true)
+    {
+        if (fc->hasExpired())
+        {
+            fc->setActive(false);
+        }
+        else
+        {
+            fc->gravity(lvl, cell_size, height, width);
+            fc->update(players[currentPlayer]->getX(), players[currentPlayer]->getY(), offset);
+            fc->updateBulltes();
+            int enemyCount = lvlManager.getEnemyCount();
+            enemies** enemy = lvlManager.getEnemies();
+
+            fc->shoot(enemyCount, enemy, offset);
+        }
+    }
     hud.update(p->getHp(), currentAmmo, currentPlayer, players, wType);
 }
 
@@ -763,6 +786,12 @@ void metalSlug::drawWorld(RenderWindow& window, int offset, bool gamePaused, int
     {
         if (collectibles[i] == nullptr) continue;
         collectibles[i]->draw(window, offset);
+    }
+
+    if(fc->getActive()==true)
+    {
+        fc->draw(window, offset);
+        fc->drawBullets(window, offset);
     }
 }
 
@@ -893,14 +922,31 @@ void metalSlug::run()
             if (Keyboard::isKeyPressed(Keyboard::D))
             {
                 players[currentPlayer]->moveRight(width, cell_size, lvl, height);
+                //fc copies movement
+                if (fc->getActive())
+                {
+                    fc->moveRight(width, cell_size, lvl, height);
+                    fc->setDirection(1);
+                }
             }
             if (Keyboard::isKeyPressed(Keyboard::A))
             {
                 players[currentPlayer]->moveLeft(width, cell_size, lvl, height);
+                //fc copies movement
+                if (fc->getActive())
+                {
+                    fc->moveLeft(width, cell_size, lvl, height);
+                    fc->setDirection(2);
+                }
             }
             if (Keyboard::isKeyPressed(Keyboard::Space))
             {
                 players[currentPlayer]->jump();
+                //fc copies movement
+                if (fc->getActive())
+                {
+                    fc->jump();
+                }
             }
             if (Mouse::isButtonPressed(Mouse::Left))
             {
@@ -915,6 +961,26 @@ void metalSlug::run()
                 {
                     players[currentPlayer]->switchGun();
                     switchGunClock.restart();
+                }
+            }
+
+            if (Keyboard::isKeyPressed(Keyboard::Tab))
+            {
+                if (fc->getActive() == false && fcSpawnable)
+                {
+                    fc->setActive(true);
+                    fc->resetTimer();
+
+                    if (players[currentPlayer]->getDirection() == 1)
+                    {
+                        fc->setX(players[currentPlayer]->getX() - 100);
+                    }
+                    else if (players[currentPlayer]->getDirection() == 2)
+                    {
+                        fc->setX(players[currentPlayer]->getX() + 100);
+                    }
+                    fc->setY(players[currentPlayer]->getY());
+                    fcSpawnable = false;
                 }
             }
             if (Keyboard::isKeyPressed(Keyboard::F))
@@ -1015,11 +1081,13 @@ void metalSlug::run()
                     collectibles[collectibleCount++] = new POW(2950, groundY);
                     collectibles[collectibleCount++] = new POW(4000, groundY);
                     powSpawned = true;
+                    fcSpawnable = true;
                 }
                 else if (currentLevel == 2)
                 {
                     level3Loaded = true;
                     currentLevel = 3;
+                    fcSpawnable = true;
                 }
             }
             if (currentLevel == 2)
